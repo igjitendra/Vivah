@@ -15,6 +15,9 @@ import '../../../domain/entities/entities.dart';
 import '../../../shared/widgets/express_button.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/full_screen_image_viewer.dart';
+import '../../printing/data/printer_settings_notifier.dart';
+import '../../printing/presentation/thermal_print_sheet.dart';
+import '../../printing/services/thermal_receipt_service.dart';
 import '../domain/budget_models.dart';
 import 'budget_providers.dart';
 
@@ -936,6 +939,24 @@ Future<void> showExpenseDetailSheet({
               const SizedBox(width: 8),
             ],
             ExpressIconButton(
+              icon: Icons.print_outlined,
+              tooltip: l10n.printReceiptBtn,
+              onPressed: () {
+                final family = ref.read(familyProfileProvider).value ??
+                    const FamilyProfile();
+                final config = ref.read(printerSettingsProvider);
+                final receipt = ThermalReceiptService.buildExpenseReceipt(
+                  expense: expense,
+                  family: family,
+                  config: config,
+                  l10n: l10n,
+                );
+                Navigator.pop(ctx);
+                ThermalPrintSheet.show(context, receipt: receipt);
+              },
+            ),
+            const SizedBox(width: 8),
+            ExpressIconButton(
               icon: Icons.delete_outline_rounded,
               tint: semantic.diya,
               onPressed: () async {
@@ -1483,6 +1504,25 @@ Future<void> showArrangementDetailSheet({
               ),
               const SizedBox(width: 8),
             ],
+            ExpressIconButton(
+              icon: Icons.print_outlined,
+              tooltip: l10n.printReceiptBtn,
+              onPressed: () {
+                final family = ref.read(familyProfileProvider).value ??
+                    const FamilyProfile();
+                final config = ref.read(printerSettingsProvider);
+                final receipt = ThermalReceiptService.buildBorrowReceipt(
+                  arrangement: arrangement,
+                  eventTitle: eventName,
+                  family: family,
+                  config: config,
+                  l10n: l10n,
+                );
+                Navigator.pop(ctx);
+                ThermalPrintSheet.show(context, receipt: receipt);
+              },
+            ),
+            const SizedBox(width: 8),
             ExpressIconButton(
               icon: Icons.delete_outline_rounded,
               tint: semantic.diya,

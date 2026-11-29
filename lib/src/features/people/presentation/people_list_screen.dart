@@ -618,16 +618,17 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
     }
   }
 
-  Future<void> _handleBulkExportVCard(List<Person> allPeople) async {
+  void _openBulkShareSheet(
+    List<Person> allPeople,
+    Map<String, ({int totalMila, int totalDiya, int count})> personStats,
+  ) {
     final selected = allPeople.where((p) => _selectedPersonIds.contains(p.id)).toList();
     if (selected.isEmpty) return;
-    await ContactsService.exportAndShareVCard(selected);
-  }
-
-  Future<void> _handleBulkExportCsv(List<Person> allPeople) async {
-    final selected = allPeople.where((p) => _selectedPersonIds.contains(p.id)).toList();
-    if (selected.isEmpty) return;
-    await ContactsService.exportAndShareCsv(selected);
+    ProfileShareActions.showBulkRelativesShareSheet(
+      context,
+      selected,
+      personStats: personStats,
+    );
   }
 
   Future<void> _handleBulkDeleteSelected(AppLocalizations l10n) async {
@@ -654,7 +655,7 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
     if (confirmed != true) return;
 
     try {
-      final res = await ref.read(peopleRepositoryProvider).bulkDeleteSafely(_selectedPersonIds.toList());
+      await ref.read(peopleRepositoryProvider).bulkArchive(_selectedPersonIds.toList());
       ref.invalidate(activePeopleListProvider);
       ref.invalidate(activeFamiliesListProvider);
       ref.invalidate(dashboardSummaryProvider);
@@ -663,11 +664,10 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
         _isMultiSelectMode = false;
         _selectedPersonIds.clear();
       });
-      final totalRemoved = res.deleted + res.archived;
       _showShellSnackBar(
         l10n.isEnglish
-            ? 'Removed $totalRemoved relative(s) (${res.deleted} deleted, ${res.archived} archived).'
-            : '$totalRemoved रिश्तेदार हटाए गए (${res.deleted} स्थायी, ${res.archived} सुरक्षित आर्काइव)।',
+            ? '$count relative(s) moved to Archive.'
+            : '$count रिश्तेदार आर्काइव किए गए।',
       );
     } catch (e) {
       _showShellSnackBar('${l10n.errorGeneric}: $e', backgroundColor: Colors.red);
@@ -731,47 +731,65 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                 ),
                 const Spacer(),
                 peopleAsync.when(
-                  data: (people) => Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: 'vCard निर्यात',
-                        icon: const Icon(Icons.share, size: 20),
-                        onPressed: () => _handleBulkExportVCard(people),
-                      ),
-                      IconButton(
-                        tooltip: 'CSV निर्यात',
-                        icon: const Icon(Icons.file_download, size: 20),
-                        onPressed: () => _handleBulkExportCsv(people),
-                      ),
-                      IconButton(
-                        tooltip: l10n.deletePerson,
-                        icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                        onPressed: _selectedPersonIds.isEmpty ? null : () => _handleBulkDeleteSelected(l10n),
-                      ),
-                      familiesAsync.when(
-                        data: (fams) => PopupMenuButton<String>(
-                          useRootNavigator: true,
-                          icon: const Icon(Icons.more_vert, size: 20),
-                          onSelected: (val) {
-                            if (val == 'family') _handleBulkAssignFamily(people, fams);
-                            if (val == 'tag') _handleBulkAddTag();
-                            if (val == 'delete') _handleBulkDeleteSelected(l10n);
-                          },
-                          itemBuilder: (ctx) => [
-                            const PopupMenuItem(value: 'family', child: Text('परिवार से जोड़ें')),
-                            const PopupMenuItem(value: 'tag', child: Text('टैग लगाएं')),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text(l10n.deletePerson, style: const TextStyle(color: Colors.red)),
-                            ),
-                          ],
+                  data: (people) {
+                    final allSelected = people.isNotEmpty && _selectedPersonIds.length == people.length;
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: allSelected ? 'चयन हटाएं' : 'सभी चुनें',
+                          icon: Icon(
+                            allSelected ? Icons.deselect_outlined : Icons.select_all_rounded,
+                            size: 20,
+                          ),
+                          onPressed: people.isEmpty
+                              ? null
+                              : () => setState(() {
+                                    if (allSelected) {
+                                      _selectedPersonIds.clear();
+                                    } else {
+                                      _selectedPersonIds.addAll(people.map((p) => p.id));
+                                    }
+                                  }),
                         ),
-                        loading: () => const SizedBox.shrink(),
-                        error: (_, __) => const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
+                        IconButton(
+                          tooltip: l10n.shareContactAction,
+                          icon: Icon(Icons.share_rounded, size: 20, color: primaryAccent),
+                          onPressed: _selectedPersonIds.isEmpty
+                              ? null
+                              : () => _openBulkShareSheet(people, personStats),
+                        ),
+                        IconButton(
+                          tooltip: l10n.deletePerson,
+                          icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                          onPressed: _selectedPersonIds.isEmpty ? null : () => _handleBulkDeleteSelected(l10n),
+                        ),
+                        familiesAsync.when(
+                          data: (fams) => PopupMenuButton<String>(
+                            useRootNavigator: true,
+                            icon: const Icon(Icons.more_vert, size: 20),
+                            onSelected: (val) {
+                              if (val == 'share') _openBulkShareSheet(people, personStats);
+                              if (val == 'family') _handleBulkAssignFamily(people, fams);
+                              if (val == 'tag') _handleBulkAddTag();
+                              if (val == 'delete') _handleBulkDeleteSelected(l10n);
+                            },
+                            itemBuilder: (ctx) => [
+                              PopupMenuItem(value: 'share', child: Text(l10n.shareContactAction)),
+                              const PopupMenuItem(value: 'family', child: Text('परिवार से जोड़ें')),
+                              const PopupMenuItem(value: 'tag', child: Text('टैग लगाएं')),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text(l10n.deletePerson, style: const TextStyle(color: Colors.red)),
+                              ),
+                            ],
+                          ),
+                          loading: () => const SizedBox.shrink(),
+                          error: (_, __) => const SizedBox.shrink(),
+                        ),
+                      ],
+                    );
+                  },
                   loading: () => const SizedBox.shrink(),
                   error: (_, __) => const SizedBox.shrink(),
                 ),

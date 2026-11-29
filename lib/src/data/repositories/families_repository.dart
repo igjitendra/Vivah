@@ -5,11 +5,14 @@ import '../database/app_database.dart';
 abstract class FamiliesRepository {
   Future<List<Family>> getAllActiveFamilies();
   Stream<List<Family>> watchActiveFamilies();
+  Stream<List<Family>> watchArchivedFamilies();
   Future<List<Family>> searchFamilies(String query);
   Future<Family?> getFamilyById(String id);
   Future<void> createFamily(Family family);
   Future<void> updateFamily(Family family);
   Future<void> archiveFamily(String id);
+  Future<void> restoreFamily(String id);
+  Future<void> permanentlyDeleteFamily(String id);
   Future<int> countPeopleInFamily(String familyId);
 }
 
@@ -27,6 +30,11 @@ class DriftFamiliesRepository implements FamiliesRepository {
   @override
   Stream<List<Family>> watchActiveFamilies() {
     return _db.familiesDao.watchActiveFamilies().map((rows) => rows.map(_mapToEntity).toList());
+  }
+
+  @override
+  Stream<List<Family>> watchArchivedFamilies() {
+    return _db.familiesDao.watchArchivedFamilies().map((rows) => rows.map(_mapToEntity).toList());
   }
 
   @override
@@ -68,6 +76,16 @@ class DriftFamiliesRepository implements FamiliesRepository {
   @override
   Future<void> archiveFamily(String id) async {
     await _db.familiesDao.archiveFamily(id);
+  }
+
+  @override
+  Future<void> restoreFamily(String id) async {
+    await _db.familiesDao.restoreFamily(id);
+  }
+
+  @override
+  Future<void> permanentlyDeleteFamily(String id) async {
+    await _db.familiesDao.permanentlyDeleteFamily(id);
   }
 
   @override

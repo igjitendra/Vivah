@@ -3263,9 +3263,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Tick
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () async {
               Navigator.pop(ctx);
-              await ref.read(eventsRepositoryProvider).deleteEventSafely(event.id);
+              await ref.read(eventsRepositoryProvider).archiveEvent(event.id);
+              ref.invalidate(activeEventsListProvider);
+              ref.invalidate(archivedEventsListProvider);
+              ref.invalidate(dashboardSummaryProvider);
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('कार्यक्रम सुरक्षित रूप से हटा दिया गया')));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('कार्यक्रम आर्काइव किया गया')));
                 Navigator.of(context).pop();
               }
             },

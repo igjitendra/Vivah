@@ -5,7 +5,7 @@ import 'package:drift/drift.dart';
 class SchemaMigrations {
   SchemaMigrations._();
 
-  static const int currentSchemaVersion = 11;
+  static const int currentSchemaVersion = 12;
 
   /// Executes all required migrations sequentially from `from` to `to`.
   static Future<void> migrate(
@@ -64,6 +64,11 @@ class SchemaMigrations {
       await _migrateToV11(m, db);
     }
 
+    // Migration v11 -> v12: Soft-archive support for Reminders, Budget Expenses & Borrowed Funds
+    if (from < 12) {
+      await _migrateToV12(m, db);
+    }
+
     // Ensure foreign key integrity verification after migration
     await db.customStatement('PRAGMA foreign_key_check;');
   }
@@ -81,6 +86,7 @@ class SchemaMigrations {
     await _migrateToV9(migrator, db);
     await _migrateToV10(migrator, db);
     await _migrateToV11(migrator, db);
+    await _migrateToV12(migrator, db);
     await createAllIndexes(db);
     try {
       await db.customStatement('PRAGMA foreign_key_check;');
@@ -633,5 +639,19 @@ class SchemaMigrations {
         FOREIGN KEY (arrangement_id) REFERENCES event_fund_arrangements(id) ON DELETE CASCADE
       );
     ''');
+  }
+
+  /// Migration v11 -> v12: Add soft-archive columns for Reminders, Budget Expenses & Borrowed Funds
+  static Future<void> _migrateToV12(Migrator m, GeneratedDatabase db) async {
+    final alterStatements = [
+      'ALTER TABLE reminders ADD COLUMN archived_at TEXT;',
+      'ALTER TABLE event_budget_expenses ADD COLUMN archived_at TEXT;',
+      'ALTER TABLE event_fund_arrangements ADD COLUMN archived_at TEXT;',
+    ];
+    for (final sql in alterStatements) {
+      try {
+        await db.customStatement(sql);
+      } catch (_) {}
+    }
   }
 }

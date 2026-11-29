@@ -1230,6 +1230,43 @@ class AppLocalizations {
   String bulkDeleteConfirmMsg(int count) => isEnglish
       ? 'Remove $count selected relative(s)? Those without transactions will be deleted permanently; those with ledger history will be archived safely.'
       : (isUrdu ? 'کیا $count منتخب افراد کو ہٹایا جائے؟ بغیر لین دین والے مکمل حذف ہوں گے اور لین دین والے محفوظ آرکائیو ہوں گے۔' : '$count चयनित रिश्तेदारों को हटाएं? बिना लेन-देन वाले स्थायी रूप से हट जाएंगे, और लेन-देन वाले बही-खाता सुरक्षित रखते हुए सूची से हटेंगे।');
+
+  // Thermal Printer & Smart Receipt System
+  String get thermalPrinterTitle => isEnglish ? 'Thermal Printer' : (isUrdu ? 'تھرمل پرنٹر' : 'थर्मल प्रिंटर');
+  String get thermalPrinterSubtitle => isEnglish
+      ? '58mm / 80mm receipt setup & PDF roll'
+      : (isUrdu ? '58mm / 80mm رسید اور PDF پرنٹ سیٹنگ' : '58mm / 80mm पर्ची व PDF प्रिंट सेटअप');
+  String get printReceiptBtn => isEnglish ? 'Print Slip' : (isUrdu ? 'پرچی پرنٹ' : 'पर्ची प्रिंट');
+  String get thermalPrintAction => isEnglish ? 'Thermal Print' : (isUrdu ? 'تھرمل پرنٹ' : 'थर्मल प्रिंट');
+  String get printPdfAction => isEnglish ? 'Print PDF' : (isUrdu ? 'PDF پرنٹ' : 'PDF प्रिंट');
+  String get savePdfAction => isEnglish ? 'Save PDF' : (isUrdu ? 'PDF محفوظ' : 'PDF सेव करें');
+  String get shareImageAction => isEnglish ? 'Share Image' : (isUrdu ? 'تصویر شیئر' : 'इमेज शेयर');
+  String get sharePdfAction => isEnglish ? 'Share PDF' : (isUrdu ? 'PDF شیئر' : 'PDF शेयर');
+  String get paperSizeLabel => isEnglish ? 'Paper Size' : (isUrdu ? 'پیپر سائز' : 'पेपर साइज');
+  String get savedPrinterLabel => isEnglish ? 'Saved Printer' : (isUrdu ? 'محفوظ پرنٹر' : 'सेव किया प्रिंटर');
+  String get noPrinterSelected => isEnglish ? 'Not selected' : (isUrdu ? 'منتخب نہیں' : 'चयनित नहीं');
+  String get selectPrinterBtn => isEnglish ? 'Select Printer' : (isUrdu ? 'پرنٹر چنیں' : 'प्रिंटर चुनें');
+  String get scanPrintersBtn => isEnglish ? 'Refresh Paired Printers' : (isUrdu ? 'پرنٹر تلاش کریں' : 'पेयर्ड प्रिंटर खोजें');
+  String get testPrintBtn => isEnglish ? 'Test Print' : (isUrdu ? 'ٹیسٹ پرنٹ' : 'टेस्ट प्रिंट');
+  String get receiptHeaderLabel => isEnglish ? 'Receipt Greeting (Optional)' : (isUrdu ? 'اوپر کا پیغام (اختیاری)' : 'ऊपर का शुभ संदेश (ऐच्छिक)');
+  String get receiptFooterLabel => isEnglish ? 'Footer Note (Optional)' : (isUrdu ? 'نیچے کا پیغام (اختیاری)' : 'नीचे का संदेश (ऐच्छिक)');
+  String get includeQrToggle => isEnglish ? 'Show QR on Receipt' : (isUrdu ? 'رسید پر QR دکھائیں' : 'पर्ची पर QR जोड़ें');
+  String get showBalanceToggle => isEnglish ? 'Show Total Balance on Shagun Slip' : (isUrdu ? 'شگون پرچی پر کل حساب دکھائیں' : 'शगुन पर्ची पर कुल हिसाब दिखाएं');
+  String get autoPrintToggle => isEnglish ? 'Open Print Sheet After Save' : (isUrdu ? 'محفوظ کرنے کے بعد پرنٹ کھولیں' : 'सेव के बाद तुरंत प्रिंट दिखाएं');
+  String get printerBluetoothOffHint => isEnglish
+      ? 'Turn on Bluetooth & pair your thermal printer in phone settings first.'
+      : (isUrdu ? 'پہلے بلوٹوتھ آن کر کے پرنٹر پیئر کریں۔' : 'पहले फ़ोन में Bluetooth ऑन करके प्रिंटर पेयर करें।');
+  String get printSuccessMsg => isEnglish ? 'Sent to thermal printer' : (isUrdu ? 'پرنٹ بھیج دیا گیا' : 'प्रिंटर पर भेज दिया गया');
+  String get printFailedMsg => isEnglish ? 'Printer not connected — try Print PDF or Share' : (isUrdu ? 'پرنٹر منسلک نہیں — PDF پرنٹ یا شیئر آزمائیں' : 'प्रिंटर कनेक्ट नहीं हुआ — PDF प्रिंट या शेयर चुनें');
+  String get pdfSavedSuccessMsg => isEnglish ? 'PDF saved successfully' : (isUrdu ? 'PDF محفوظ ہو گئی' : 'PDF सफलतापूर्वक सेव हुई');
+  String get receiptNoShort => isEnglish ? 'Slip' : (isUrdu ? 'پرچی' : 'पर्ची');
+  String get receiptEventShort => isEnglish ? 'Event' : (isUrdu ? 'تقریب' : 'समारोह');
+  String get receiptDateShort => isEnglish ? 'Date' : (isUrdu ? 'تاریخ' : 'तिथि');
+  String get receiptVillageShort => isEnglish ? 'Village' : (isUrdu ? 'گاؤں' : 'गाँव');
+  String get receiptModeShort => isEnglish ? 'Mode' : (isUrdu ? 'طریقہ' : 'माध्यम');
+  String get receiptGiftShort => isEnglish ? 'Gift' : (isUrdu ? 'تحفہ' : 'उपहार');
+  String get receiptWorkShort => isEnglish ? 'Work' : (isUrdu ? 'کام' : 'काम');
+  String get receiptRunningTotalShort => isEnglish ? 'Running Total' : (isUrdu ? 'کل حساب' : 'कुल हिसाब');
 }
 
 class _AppLocalizationsDelegate

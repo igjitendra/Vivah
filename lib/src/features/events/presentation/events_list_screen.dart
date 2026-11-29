@@ -1667,7 +1667,7 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
           ),
         );
         if (confirm == true) {
-          await repo.deleteEventSafely(ev.id);
+          await repo.archiveEvent(ev.id);
           if (_selectedEventId == ev.id && mounted) {
             setState(() => _selectedEventId = null);
           }

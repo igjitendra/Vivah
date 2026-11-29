@@ -30,6 +30,13 @@ abstract class EntriesRepository {
   Future<void> cancelPlannedEntry(String id);
   Future<void> markPlannedEntryRecorded(String id);
   Future<void> archiveEntry(String id);
+  Stream<List<TransactionEntry>> watchArchivedEntries();
+  Future<void> restoreEntry(
+    String id, {
+    bool restoreLinkedPerson = false,
+    bool restoreLinkedEvent = false,
+  });
+  Future<void> permanentlyDeleteEntry(String id);
   Future<void> updateEntryItemPhoto(String itemId, String? photoPath);
   Future<Map<String, int>> getPersonHistoryStats(String personId);
   Stream<Map<String, int>> watchPersonHistoryStats(String personId);
@@ -111,6 +118,42 @@ class DriftEntriesRepository implements EntriesRepository {
     }
   }
 
+  Future<List<TransactionEntry>> _hydrateEntryRows(List<EntryRow> rows) async {
+    if (rows.isEmpty) return <TransactionEntry>[];
+
+    final personIds = rows.map((r) => r.personId).toSet().toList();
+    final eventIds = rows.map((r) => r.eventId).whereType<String>().toSet().toList();
+    final entryIds = rows.map((r) => r.id).toList();
+
+    final futures = await Future.wait([
+      (_db.select(_db.people)..where((t) => t.id.isIn(personIds))).get(),
+      eventIds.isNotEmpty
+          ? (_db.select(_db.events)..where((t) => t.id.isIn(eventIds))).get()
+          : Future.value(<EventRow>[]),
+      (_db.select(_db.entryItems)..where((t) => t.entryId.isIn(entryIds))).get(),
+      _db.entryItemsDao.getPhotoPathsForEntries(entryIds),
+    ]);
+
+    final peopleMap = {for (final p in (futures[0] as List<PersonRow>)) p.id: p};
+    final eventsMap = {for (final e in (futures[1] as List<EventRow>)) e.id: e};
+    final itemsMap = <String, List<EntryItemRow>>{};
+    for (final item in (futures[2] as List<EntryItemRow>)) {
+      itemsMap.putIfAbsent(item.entryId, () => []).add(item);
+    }
+    final itemPhotoMap = futures[3] as Map<String, String>;
+
+    return [
+      for (final row in rows)
+        _mapToEntity(
+          row,
+          itemsMap[row.id] ?? const [],
+          peopleMap[row.personId],
+          row.eventId != null ? eventsMap[row.eventId] : null,
+          itemPhotoMap,
+        ),
+    ];
+  }
+
   @override
   Stream<List<TransactionEntry>> watchEntries({
     TransactionDirection? direction,
@@ -131,40 +174,12 @@ class DriftEntriesRepository implements EntriesRepository {
           startDate: startDate,
           endDate: endDate,
         )
-        .asyncMap((rows) async {
-          if (rows.isEmpty) return <TransactionEntry>[];
+        .asyncMap(_hydrateEntryRows);
+  }
 
-          final personIds = rows.map((r) => r.personId).toSet().toList();
-          final eventIds = rows.map((r) => r.eventId).whereType<String>().toSet().toList();
-          final entryIds = rows.map((r) => r.id).toList();
-
-          final futures = await Future.wait([
-            (_db.select(_db.people)..where((t) => t.id.isIn(personIds))).get(),
-            eventIds.isNotEmpty
-                ? (_db.select(_db.events)..where((t) => t.id.isIn(eventIds))).get()
-                : Future.value(<EventRow>[]),
-            (_db.select(_db.entryItems)..where((t) => t.entryId.isIn(entryIds))).get(),
-            _db.entryItemsDao.getPhotoPathsForEntries(entryIds),
-          ]);
-
-          final peopleMap = {for (final p in (futures[0] as List<PersonRow>)) p.id: p};
-          final eventsMap = {for (final e in (futures[1] as List<EventRow>)) e.id: e};
-          final itemsMap = <String, List<EntryItemRow>>{};
-          for (final item in (futures[2] as List<EntryItemRow>)) {
-            itemsMap.putIfAbsent(item.entryId, () => []).add(item);
-          }
-          final itemPhotoMap = futures[3] as Map<String, String>;
-
-          final results = <TransactionEntry>[];
-          for (final row in rows) {
-            final items = itemsMap[row.id] ?? const [];
-            final person = peopleMap[row.personId];
-            final event = row.eventId != null ? eventsMap[row.eventId] : null;
-
-            results.add(_mapToEntity(row, items, person, event, itemPhotoMap));
-          }
-          return results;
-        });
+  @override
+  Stream<List<TransactionEntry>> watchArchivedEntries() {
+    return _db.entriesDao.watchArchivedEntries().asyncMap(_hydrateEntryRows);
   }
 
   @override
@@ -299,6 +314,30 @@ class DriftEntriesRepository implements EntriesRepository {
   @override
   Future<void> archiveEntry(String id) async {
     await _db.entriesDao.archiveEntry(id);
+  }
+
+  @override
+  Future<void> restoreEntry(
+    String id, {
+    bool restoreLinkedPerson = false,
+    bool restoreLinkedEvent = false,
+  }) async {
+    await _db.transaction(() async {
+      final row = await _db.entriesDao.getEntryById(id);
+      if (row == null) return;
+      if (restoreLinkedPerson) {
+        await _db.peopleDao.restorePerson(row.personId);
+      }
+      if (restoreLinkedEvent && row.eventId != null && row.eventId!.isNotEmpty) {
+        await _db.eventsDao.restoreEvent(row.eventId!);
+      }
+      await _db.entriesDao.restoreEntry(id);
+    });
+  }
+
+  @override
+  Future<void> permanentlyDeleteEntry(String id) async {
+    await _db.entriesDao.permanentlyDeleteEntry(id);
   }
 
   @override

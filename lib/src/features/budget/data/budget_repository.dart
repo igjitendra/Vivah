@@ -23,6 +23,9 @@ abstract class BudgetRepository {
   });
 
   Future<void> deleteExpense(String expenseId);
+  Stream<List<({BudgetExpense expense, DateTime? archivedAt})>> watchArchivedExpenses();
+  Future<void> restoreExpense(String expenseId);
+  Future<void> permanentlyDeleteExpense(String expenseId);
 
   Future<void> saveFundArrangement({
     required FundArrangement arrangement,
@@ -35,6 +38,9 @@ abstract class BudgetRepository {
   });
 
   Future<void> deleteFundArrangement(String arrangementId);
+  Stream<List<({FundArrangement arrangement, DateTime? archivedAt})>> watchArchivedArrangements();
+  Future<void> restoreFundArrangement(String arrangementId);
+  Future<void> permanentlyDeleteFundArrangement(String arrangementId);
 
   Future<int> createCategoriesFromPresets({
     required String eventId,
@@ -120,38 +126,10 @@ class DriftBudgetRepository implements BudgetRepository {
     }
 
     final expenseRows = await _safeSelect(
-      'SELECT * FROM event_budget_expenses ORDER BY expense_date DESC, created_at DESC',
+      "SELECT * FROM event_budget_expenses WHERE (archived_at IS NULL OR archived_at = '') ORDER BY expense_date DESC, created_at DESC",
     );
     final expenses = expenseRows
-        .map((d) {
-          final id = d['id'] as String;
-          return BudgetExpense(
-            id: id,
-            eventId: d['event_id'] as String,
-            categoryId: d['category_id'] as String?,
-            categoryName: (d['category_name'] as String?) ?? '',
-            vendorName: (d['vendor_name'] as String?) ?? '',
-            vendorPhone: d['vendor_phone'] as String?,
-            personId: d['person_id'] as String?,
-            title: (d['title'] as String?) ?? '',
-            agreedAmountPaise: (d['agreed_amount_paise'] as num?)?.toInt() ?? 0,
-            paidAmountPaise: (d['paid_amount_paise'] as num?)?.toInt() ?? 0,
-            paymentMode: (d['payment_mode'] as String?) ?? 'cash',
-            upiApp: d['upi_app'] as String?,
-            upiRef: d['upi_ref'] as String?,
-            expenseDate: (d['expense_date'] as String?) ?? '',
-            targetPayDate: d['target_pay_date'] as String?,
-            billPhotoPath: d['bill_photo_path'] as String?,
-            notes: d['notes'] as String?,
-            createdAt:
-                DateTime.tryParse(d['created_at']?.toString() ?? '') ??
-                    DateTime.now(),
-            updatedAt:
-                DateTime.tryParse(d['updated_at']?.toString() ?? '') ??
-                    DateTime.now(),
-            payments: paymentsByExpense[id] ?? const [],
-          );
-        })
+        .map((d) => _mapExpenseRow(d, paymentsByExpense[d['id'] as String] ?? const []))
         .where((e) => activeEventIds.isEmpty || activeEventIds.contains(e.eventId))
         .toList();
 
@@ -180,35 +158,11 @@ class DriftBudgetRepository implements BudgetRepository {
     }
 
     final arrRows = await _safeSelect(
-      'SELECT * FROM event_fund_arrangements ORDER BY is_settled ASC, taken_date DESC, created_at DESC',
+      "SELECT * FROM event_fund_arrangements WHERE (archived_at IS NULL OR archived_at = '') ORDER BY is_settled ASC, taken_date DESC, created_at DESC",
     );
-    final arrangements = arrRows.map((d) {
-      final id = d['id'] as String;
-      return FundArrangement(
-        id: id,
-        eventId: d['event_id'] as String?,
-        lenderName: (d['lender_name'] as String?) ?? '',
-        lenderPhone: d['lender_phone'] as String?,
-        personId: d['person_id'] as String?,
-        principalPaise: (d['principal_paise'] as num?)?.toInt() ?? 0,
-        extraAgreedPaise: (d['extra_agreed_paise'] as num?)?.toInt() ?? 0,
-        returnedPaise: (d['returned_paise'] as num?)?.toInt() ?? 0,
-        paymentMode: (d['payment_mode'] as String?) ?? 'cash',
-        upiApp: d['upi_app'] as String?,
-        upiRef: d['upi_ref'] as String?,
-        takenDate: (d['taken_date'] as String?) ?? '',
-        returnTargetDate: d['return_target_date'] as String?,
-        notes: d['notes'] as String?,
-        isSettled: ((d['is_settled'] as num?)?.toInt() ?? 0) == 1,
-        createdAt:
-            DateTime.tryParse(d['created_at']?.toString() ?? '') ??
-                DateTime.now(),
-        updatedAt:
-            DateTime.tryParse(d['updated_at']?.toString() ?? '') ??
-                DateTime.now(),
-        repayments: repaymentsByArrangement[id] ?? const [],
-      );
-    }).toList();
+    final arrangements = arrRows
+        .map((d) => _mapArrangementRow(d, repaymentsByArrangement[d['id'] as String] ?? const []))
+        .toList();
 
     return BudgetDashboardSnapshot(
       events: events,
@@ -403,6 +357,79 @@ class DriftBudgetRepository implements BudgetRepository {
   @override
   Future<void> deleteExpense(String expenseId) async {
     await _ensureReady();
+    final nowIso = DateTime.now().toIso8601String();
+    await _db.transaction(() async {
+      final catRows = await _db.customSelect(
+        'SELECT category_id FROM event_budget_expenses WHERE id = ?',
+        variables: [Variable.withString(expenseId)],
+      ).get();
+      final categoryId = catRows.isNotEmpty
+          ? (catRows.first.data['category_id'] as String?)
+          : null;
+
+      await _db.customUpdate(
+        'UPDATE event_budget_expenses SET archived_at = ?, updated_at = ? WHERE id = ?',
+        variables: [
+          Variable.withString(nowIso),
+          Variable.withString(nowIso),
+          Variable.withString(expenseId),
+        ],
+        updates: {_db.events},
+      );
+
+      if (categoryId != null && categoryId.isNotEmpty) {
+        await _recalculateCategoryActualSpent(categoryId);
+      }
+    });
+  }
+
+  @override
+  Stream<List<({BudgetExpense expense, DateTime? archivedAt})>> watchArchivedExpenses() {
+    return _db
+        .customSelect(
+          "SELECT * FROM event_budget_expenses WHERE archived_at IS NOT NULL AND archived_at != '' ORDER BY archived_at DESC",
+          readsFrom: {_db.events},
+        )
+        .watch()
+        .map((rows) => rows
+            .map((r) => (
+                  expense: _mapExpenseRow(r.data, const []),
+                  archivedAt: DateTime.tryParse(r.data['archived_at']?.toString() ?? ''),
+                ))
+            .toList());
+  }
+
+  @override
+  Future<void> restoreExpense(String expenseId) async {
+    await _ensureReady();
+    final nowIso = DateTime.now().toIso8601String();
+    await _db.transaction(() async {
+      final catRows = await _db.customSelect(
+        'SELECT category_id FROM event_budget_expenses WHERE id = ?',
+        variables: [Variable.withString(expenseId)],
+      ).get();
+      final categoryId = catRows.isNotEmpty
+          ? (catRows.first.data['category_id'] as String?)
+          : null;
+
+      await _db.customUpdate(
+        'UPDATE event_budget_expenses SET archived_at = NULL, updated_at = ? WHERE id = ?',
+        variables: [
+          Variable.withString(nowIso),
+          Variable.withString(expenseId),
+        ],
+        updates: {_db.events},
+      );
+
+      if (categoryId != null && categoryId.isNotEmpty) {
+        await _recalculateCategoryActualSpent(categoryId);
+      }
+    });
+  }
+
+  @override
+  Future<void> permanentlyDeleteExpense(String expenseId) async {
+    await _ensureReady();
     await _db.transaction(() async {
       final catRows = await _db.customSelect(
         'SELECT category_id FROM event_budget_expenses WHERE id = ?',
@@ -422,6 +449,66 @@ class DriftBudgetRepository implements BudgetRepository {
         await _recalculateCategoryActualSpent(categoryId);
       }
     });
+  }
+
+  BudgetExpense _mapExpenseRow(
+    Map<String, dynamic> d,
+    List<BudgetExpensePayment> payments,
+  ) {
+    final id = d['id'] as String;
+    return BudgetExpense(
+      id: id,
+      eventId: d['event_id'] as String,
+      categoryId: d['category_id'] as String?,
+      categoryName: (d['category_name'] as String?) ?? '',
+      vendorName: (d['vendor_name'] as String?) ?? '',
+      vendorPhone: d['vendor_phone'] as String?,
+      personId: d['person_id'] as String?,
+      title: (d['title'] as String?) ?? '',
+      agreedAmountPaise: (d['agreed_amount_paise'] as num?)?.toInt() ?? 0,
+      paidAmountPaise: (d['paid_amount_paise'] as num?)?.toInt() ?? 0,
+      paymentMode: (d['payment_mode'] as String?) ?? 'cash',
+      upiApp: d['upi_app'] as String?,
+      upiRef: d['upi_ref'] as String?,
+      expenseDate: (d['expense_date'] as String?) ?? '',
+      targetPayDate: d['target_pay_date'] as String?,
+      billPhotoPath: d['bill_photo_path'] as String?,
+      notes: d['notes'] as String?,
+      createdAt:
+          DateTime.tryParse(d['created_at']?.toString() ?? '') ?? DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(d['updated_at']?.toString() ?? '') ?? DateTime.now(),
+      payments: payments,
+    );
+  }
+
+  FundArrangement _mapArrangementRow(
+    Map<String, dynamic> d,
+    List<FundRepayment> repayments,
+  ) {
+    final id = d['id'] as String;
+    return FundArrangement(
+      id: id,
+      eventId: d['event_id'] as String?,
+      lenderName: (d['lender_name'] as String?) ?? '',
+      lenderPhone: d['lender_phone'] as String?,
+      personId: d['person_id'] as String?,
+      principalPaise: (d['principal_paise'] as num?)?.toInt() ?? 0,
+      extraAgreedPaise: (d['extra_agreed_paise'] as num?)?.toInt() ?? 0,
+      returnedPaise: (d['returned_paise'] as num?)?.toInt() ?? 0,
+      paymentMode: (d['payment_mode'] as String?) ?? 'cash',
+      upiApp: d['upi_app'] as String?,
+      upiRef: d['upi_ref'] as String?,
+      takenDate: (d['taken_date'] as String?) ?? '',
+      returnTargetDate: d['return_target_date'] as String?,
+      notes: d['notes'] as String?,
+      isSettled: ((d['is_settled'] as num?)?.toInt() ?? 0) == 1,
+      createdAt:
+          DateTime.tryParse(d['created_at']?.toString() ?? '') ?? DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(d['updated_at']?.toString() ?? '') ?? DateTime.now(),
+      repayments: repayments,
+    );
   }
 
   @override
@@ -540,6 +627,50 @@ class DriftBudgetRepository implements BudgetRepository {
   @override
   Future<void> deleteFundArrangement(String arrangementId) async {
     await _ensureReady();
+    final nowIso = DateTime.now().toIso8601String();
+    await _db.customUpdate(
+      'UPDATE event_fund_arrangements SET archived_at = ?, updated_at = ? WHERE id = ?',
+      variables: [
+        Variable.withString(nowIso),
+        Variable.withString(nowIso),
+        Variable.withString(arrangementId),
+      ],
+      updates: {_db.events},
+    );
+  }
+
+  @override
+  Stream<List<({FundArrangement arrangement, DateTime? archivedAt})>> watchArchivedArrangements() {
+    return _db
+        .customSelect(
+          "SELECT * FROM event_fund_arrangements WHERE archived_at IS NOT NULL AND archived_at != '' ORDER BY archived_at DESC",
+          readsFrom: {_db.events},
+        )
+        .watch()
+        .map((rows) => rows
+            .map((r) => (
+                  arrangement: _mapArrangementRow(r.data, const []),
+                  archivedAt: DateTime.tryParse(r.data['archived_at']?.toString() ?? ''),
+                ))
+            .toList());
+  }
+
+  @override
+  Future<void> restoreFundArrangement(String arrangementId) async {
+    await _ensureReady();
+    await _db.customUpdate(
+      'UPDATE event_fund_arrangements SET archived_at = NULL, updated_at = ? WHERE id = ?',
+      variables: [
+        Variable.withString(DateTime.now().toIso8601String()),
+        Variable.withString(arrangementId),
+      ],
+      updates: {_db.events},
+    );
+  }
+
+  @override
+  Future<void> permanentlyDeleteFundArrangement(String arrangementId) async {
+    await _ensureReady();
     await _db.customUpdate(
       'DELETE FROM event_fund_arrangements WHERE id = ?',
       variables: [Variable.withString(arrangementId)],
@@ -657,7 +788,7 @@ class DriftBudgetRepository implements BudgetRepository {
 
   Future<void> _recalculateCategoryActualSpent(String categoryId) async {
     final rows = await _db.customSelect(
-      'SELECT COALESCE(SUM(paid_amount_paise), 0) AS sum_paid FROM event_budget_expenses WHERE category_id = ?',
+      "SELECT COALESCE(SUM(paid_amount_paise), 0) AS sum_paid FROM event_budget_expenses WHERE category_id = ? AND (archived_at IS NULL OR archived_at = '')",
       variables: [Variable.withString(categoryId)],
     ).get();
     final sumPaid = (rows.first.data['sum_paid'] as num?)?.toInt() ?? 0;

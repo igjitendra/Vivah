@@ -20,6 +20,7 @@ import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/budget/presentation/budget_hub_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/more/presentation/more_screen.dart';
+import '../../features/archive/presentation/archive_hub_screen.dart';
 import '../../features/family_profile/presentation/family_profile_screen.dart';
 import '../../features/family_profile/presentation/edit_family_profile_screen.dart';
 import '../../features/reminders/presentation/reminders_screen.dart';
@@ -342,6 +343,11 @@ final GoRouter appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/reminders',
       builder: (context, state) => const RemindersScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/archive',
+      builder: (context, state) => const ArchiveHubScreen(),
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,

@@ -17,6 +17,8 @@ import '../../../shared/widgets/express_settings_kit.dart';
 import '../../../shared/widgets/express_shapes.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
+import '../../printing/data/printer_settings_notifier.dart';
+import '../../printing/presentation/printer_settings_page.dart';
 import '../services/backup_service.dart';
 import 'widgets/app_style_picker.dart';
 
@@ -319,6 +321,19 @@ class PreferencesSettingsPage extends ConsumerWidget {
                 description: l10n.currencyInfoSubtitle,
                 badgeValue: l10n.currencyName,
                 tint: semantic.mila,
+              ),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.print_outlined,
+              tint: semantic.primary,
+              title: l10n.thermalPrinterTitle,
+              subtitle: l10n.thermalPrinterSubtitle,
+              value: '${ref.watch(printerSettingsProvider).paperWidthMm}mm',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PrinterSettingsPage(),
+                ),
               ),
             ),
             SettingsAdaptiveRow(

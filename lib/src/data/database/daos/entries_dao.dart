@@ -146,7 +146,8 @@ class EntriesDao extends DatabaseAccessor<AppDatabase> with _$EntriesDaoMixin {
     String? startDate,
     String? endDate,
   }) {
-    final query = select(entries)..where((tbl) => tbl.archivedAt.isNull());
+    final query = select(entries)
+      ..where((tbl) => tbl.archivedAt.isNull() | tbl.archivedAt.equals(''));
 
     if (direction != null) {
       if (direction == 'given' || direction == 'diya') {
@@ -218,6 +219,29 @@ class EntriesDao extends DatabaseAccessor<AppDatabase> with _$EntriesDaoMixin {
         updatedAt: Value(DateTime.now().toIso8601String()),
       ),
     );
+  }
+
+  /// Restore an archived entry back into active ledger
+  Future<int> restoreEntry(String id) {
+    return (update(entries)..where((tbl) => tbl.id.equals(id))).write(
+      EntriesCompanion(
+        archivedAt: const Value(null),
+        updatedAt: Value(DateTime.now().toIso8601String()),
+      ),
+    );
+  }
+
+  /// Permanently delete an entry (only invoked from Archive / Trash)
+  Future<int> permanentlyDeleteEntry(String id) {
+    return (delete(entries)..where((tbl) => tbl.id.equals(id))).go();
+  }
+
+  /// Watch all soft-archived entries (newest archived first)
+  Stream<List<EntryRow>> watchArchivedEntries() {
+    return (select(entries)
+          ..where((tbl) => tbl.archivedAt.isNotNull() & tbl.archivedAt.isNotValue(''))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.archivedAt)]))
+        .watch();
   }
 
   // Alias

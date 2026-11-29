@@ -5,6 +5,7 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/profile_qr_service.dart';
 import '../../core/theme/app_semantic_colors.dart';
+import '../../core/utils/currency_utils.dart';
 import '../../domain/entities/entities.dart';
 import '../../features/people/services/contacts_service.dart';
 import 'vyavahaar_qr_share_sheet.dart';
@@ -203,6 +204,149 @@ class ProfileShareActions {
       secondaryActionLabel: l10n.shareTextCardLabel,
       secondaryActionIcon: Icons.share_outlined,
       onSecondaryAction: () => ContactsService.sharePersonCard(person),
+    );
+  }
+
+  /// Opens a clean share options sheet for multiple marked/selected relatives.
+  static Future<void> showBulkRelativesShareSheet(
+    BuildContext context,
+    List<Person> selectedPeople, {
+    Map<String, ({int totalMila, int totalDiya, int count})> personStats = const {},
+  }) async {
+    if (selectedPeople.isEmpty) return;
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final semantic = AppSemanticColors.of(context);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: theme.scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: semantic.cardBorder,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: semantic.primary.withValues(alpha: 0.14),
+                    child: Icon(Icons.share_rounded, color: semantic.primary, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.shareContactAction,
+                          style: TextStyle(fontSize: 12, color: semantic.textSecondary, fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          '${selectedPeople.length} ${l10n.selectedCount}',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: semantic.textPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: semantic.infoContainer,
+                  child: Icon(Icons.chat_outlined, color: semantic.info),
+                ),
+                title: Text(
+                  l10n.tr('Share Contacts List (Text)', 'संपर्क सूची (टेक्स्ट / WhatsApp)', 'رابطہ فہرست شیئر کریں'),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: semantic.textPrimary),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  final buf = StringBuffer();
+                  for (var i = 0; i < selectedPeople.length; i++) {
+                    final p = selectedPeople[i];
+                    final details = <String>[
+                      if (p.relationshipLabel != null && p.relationshipLabel!.trim().isNotEmpty)
+                        p.relationshipLabel!.trim(),
+                      if (p.primaryOrAnyPhone != null) p.primaryOrAnyPhone!,
+                      if (p.fullAddress.isNotEmpty) p.fullAddress,
+                    ];
+                    buf.writeln('${i + 1}. ${p.displayName}${details.isNotEmpty ? " (${details.join(" • ")})" : ""}');
+                  }
+                  Share.share(buf.toString().trim(), subject: '${selectedPeople.length} ${l10n.tabPeople}');
+                },
+              ),
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: semantic.primary.withValues(alpha: 0.14),
+                  child: Icon(Icons.account_balance_wallet_outlined, color: semantic.primary),
+                ),
+                title: Text(
+                  l10n.tr('Share Shagun Summary (Text)', 'शगुन हिसाब सारांश (टेक्स्ट)', 'شگون حساب خلاصہ'),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: semantic.textPrimary),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  final buf = StringBuffer();
+                  for (var i = 0; i < selectedPeople.length; i++) {
+                    final p = selectedPeople[i];
+                    final st = personStats[p.id];
+                    final mila = CurrencyUtils.formatPaise(st?.totalMila ?? 0);
+                    final diya = CurrencyUtils.formatPaise(st?.totalDiya ?? 0);
+                    buf.writeln('${i + 1}. ${p.displayName} — ${l10n.received}: $mila | ${l10n.given}: $diya');
+                  }
+                  Share.share(buf.toString().trim(), subject: l10n.appName);
+                },
+              ),
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: semantic.milaContainer,
+                  child: Icon(Icons.contact_page_outlined, color: semantic.mila),
+                ),
+                title: Text(
+                  l10n.exportVCardAction,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: semantic.textPrimary),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  ContactsService.exportAndShareVCard(selectedPeople);
+                },
+              ),
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: semantic.warningContainer,
+                  child: Icon(Icons.table_chart_outlined, color: semantic.warning),
+                ),
+                title: Text(
+                  l10n.exportCsvAction,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: semantic.textPrimary),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  ContactsService.exportAndShareCsv(selectedPeople);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

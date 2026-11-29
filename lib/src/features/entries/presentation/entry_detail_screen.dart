@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -13,6 +14,7 @@ import '../../../domain/enums/transaction_enums.dart';
 import '../../../app/app_providers.dart';
 import '../../../shared/widgets/direction_badge.dart';
 import '../../../shared/widgets/full_screen_image_viewer.dart';
+import '../../printing/presentation/thermal_print_sheet.dart';
 import 'widgets/proof_image_section.dart';
 
 /// Transaction Detail & Actions Screen
@@ -243,6 +245,20 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
         scrolledUnderElevation: 0,
         iconTheme: IconThemeData(color: textPrimary),
         actions: [
+          IconButton(
+            icon: Icon(Icons.print_outlined, color: textPrimary),
+            tooltip: l10n.printReceiptBtn,
+            onPressed: () async {
+              final loaded = await entriesRepo.getEntryById(widget.entryId);
+              if (loaded != null && context.mounted) {
+                await openShagunThermalPrintSheet(
+                  context: context,
+                  ref: ref,
+                  entry: loaded,
+                );
+              }
+            },
+          ),
           if (widget.onClose != null)
             IconButton(
               icon: Icon(Icons.close, color: textPrimary),
@@ -310,6 +326,29 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
                                 ),
                               ),
                               const SizedBox(width: 8),
+                              IconButton(
+                                icon: Icon(Icons.share_outlined, size: 20, color: textSecondary),
+                                tooltip: l10n.shareContactAction,
+                                onPressed: () {
+                                  final buf = StringBuffer();
+                                  final dirLabel = isReceived ? l10n.received : l10n.given;
+                                  final amtStr = entry.amountPaise != null
+                                      ? CurrencyUtils.formatPaiseToRupees(entry.amountPaise!)
+                                      : l10n.itemOnly;
+                                  buf.writeln('${entry.personName ?? l10n.relativeDefault} — $dirLabel ($amtStr)');
+                                  buf.writeln(AppDateUtils.formatIsoDate(entry.transactionDate, l10n.locale.languageCode));
+                                  if (entry.eventTitle != null && entry.eventTitle!.isNotEmpty) {
+                                    buf.writeln(entry.eventTitle!);
+                                  }
+                                  if (entry.items.isNotEmpty) {
+                                    buf.writeln(entry.items.map((it) => '${it.itemName} (${it.quantity})').join(', '));
+                                  }
+                                  if (entry.notes != null && entry.notes!.trim().isNotEmpty) {
+                                    buf.writeln(entry.notes!.trim());
+                                  }
+                                  Share.share(buf.toString().trim(), subject: l10n.appName);
+                                },
+                              ),
                               IconButton(
                                 icon: Icon(Icons.edit_outlined, size: 20, color: textSecondary),
                                 tooltip: l10n.editTransaction,

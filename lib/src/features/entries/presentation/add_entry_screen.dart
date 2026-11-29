@@ -19,6 +19,8 @@ import '../../../shared/widgets/full_screen_image_viewer.dart';
 import '../../../app/app_providers.dart';
 import '../../people/presentation/add_person_screen.dart';
 import '../../events/presentation/add_event_screen.dart';
+import '../../printing/data/printer_settings_notifier.dart';
+import '../../printing/presentation/thermal_print_sheet.dart';
 
 /// Modern Card-Based Screen to Record New Transaction (मिला या दिया व्यवहार)
 /// Distinct Received (मिला) and Given (दिया) experiences with color theming,
@@ -66,6 +68,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
   String? _proofPhotoSizeLabel;
   bool _isPickingProof = false;
   bool _isSaving = false;
+  TransactionEntry? _lastSavedEntry;
 
   // Traditional cultural shagun denominations
   static const List<int> _shagunAmounts = [101, 251, 501, 1100, 2100, 5100, 11000];
@@ -1028,6 +1031,20 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
       );
 
       await repo.saveEntryWithItemsAtomic(entry: entry, items: preparedItems);
+      _lastSavedEntry = TransactionEntry(
+        id: entry.id,
+        personId: entry.personId,
+        eventId: entry.eventId,
+        direction: entry.direction,
+        transactionType: entry.transactionType,
+        status: entry.status,
+        amountPaise: entry.amountPaise,
+        transactionDate: entry.transactionDate,
+        notes: entry.notes,
+        createdAt: entry.createdAt,
+        updatedAt: entry.updatedAt,
+        items: preparedItems,
+      );
 
       if (_proofPhotoPath != null && _proofPhotoPath!.isNotEmpty) {
         final attachmentsDao = ref.read(databaseProvider).attachmentsDao;
@@ -1072,7 +1089,15 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
           backgroundColor: _direction == TransactionDirection.received ? AppColors.milaGreen : AppColors.diyaRed,
         ),
       );
-      Navigator.pop(context);
+      final saved = _lastSavedEntry;
+      if (saved != null && ref.read(printerSettingsProvider).autoOpenPrintAfterShagun) {
+        await openShagunThermalPrintSheet(
+          context: context,
+          ref: ref,
+          entry: saved,
+        );
+      }
+      if (mounted) Navigator.pop(context);
     }
   }
 
@@ -1080,11 +1105,27 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     final l10n = context.l10n;
     final success = await _executeSave();
     if (success && mounted) {
+      final saved = _lastSavedEntry;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.rapidEntrySuccess),
           backgroundColor: AppColors.milaGreen,
-          duration: const Duration(seconds: 2),
+          duration: const Duration(seconds: 3),
+          action: saved == null
+              ? null
+              : SnackBarAction(
+                  label: l10n.printReceiptBtn,
+                  textColor: Colors.white,
+                  onPressed: () {
+                    if (mounted) {
+                      openShagunThermalPrintSheet(
+                        context: context,
+                        ref: ref,
+                        entry: saved,
+                      );
+                    }
+                  },
+                ),
         ),
       );
 
@@ -1098,6 +1139,14 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
         _proofPhotoSizeLabel = null;
         _items.clear();
       });
+
+      if (saved != null && ref.read(printerSettingsProvider).autoOpenPrintAfterShagun) {
+        await openShagunThermalPrintSheet(
+          context: context,
+          ref: ref,
+          entry: saved,
+        );
+      }
     }
   }
 

@@ -15,10 +15,11 @@ import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
 import '../../budget/domain/budget_models.dart';
 import '../../budget/presentation/budget_providers.dart';
+import '../../archive/presentation/archive_providers.dart';
 
 /// Clean Hub screen for the 5th bottom navigation tab ("More" / "अधिक").
 /// Focused strictly on non-settings household tools: Family Profile,
-/// Budget & Returnable Funds Planner, Reports & Exports, and Reminders,
+/// Budget & Returnable Funds Planner, Reports & Exports, Reminders, and Archive,
 /// with a direct header shortcut to Settings.
 class MoreScreen extends ConsumerWidget {
   final VoidCallback onOpenSettings;
@@ -26,6 +27,7 @@ class MoreScreen extends ConsumerWidget {
   final VoidCallback onOpenReminders;
   final ValueChanged<bool> onOpenFamilyProfile;
   final VoidCallback? onOpenBudgetPlanner;
+  final VoidCallback? onOpenArchive;
 
   const MoreScreen({
     super.key,
@@ -34,6 +36,7 @@ class MoreScreen extends ConsumerWidget {
     required this.onOpenReminders,
     required this.onOpenFamilyProfile,
     this.onOpenBudgetPlanner,
+    this.onOpenArchive,
   });
 
   @override
@@ -46,6 +49,7 @@ class MoreScreen extends ConsumerWidget {
     final familyProfile =
         ref.watch(familyProfileProvider).value ?? const FamilyProfile();
     final pendingCount = ref.watch(pendingRemindersCountProvider).value ?? 0;
+    final archivedCount = ref.watch(archivedTotalCountProvider);
     final budgetSnapshot = ref.watch(budgetDashboardProvider).asData?.value;
     final budgetStats = budgetSnapshot == null
         ? const BudgetOverviewStats()
@@ -187,6 +191,95 @@ class MoreScreen extends ConsumerWidget {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: uiPrefs.compactMode ? 10 : 12),
+
+                // 4. Archive & Recovery Card
+                ExpressReveal(
+                  index: 4,
+                  child: ExpressSquish(
+                    scale: 0.97,
+                    onTap: onOpenArchive ?? () => context.push('/archive'),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: semantic.cardBg,
+                        borderRadius: BorderRadius.circular(isExpress ? 22 : 18),
+                        border: Border.all(color: semantic.cardBorder),
+                        boxShadow: [
+                          BoxShadow(
+                            color: semantic.shadow,
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          ExpressBlob(
+                            size: 42,
+                            color: semantic.infoContainer,
+                            shape: ExpressShape.cookie,
+                            child: Icon(
+                              Icons.inventory_2_outlined,
+                              size: 20,
+                              color: semantic.info,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.tr('Archive', 'आर्काइव', 'آرکائیو'),
+                                  style: ExpressType.titleMedium(
+                                    color: semantic.textPrimary,
+                                    weight: FontWeight.w800,
+                                  ).copyWith(fontSize: 15),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  archivedCount > 0
+                                      ? '$archivedCount ${l10n.items}'
+                                      : l10n.tr('Empty', 'खाली', 'خالی'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: semantic.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (archivedCount > 0) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: semantic.infoContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '$archivedCount',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: semantic.info,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 18,
+                            color: semantic.textSecondary,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

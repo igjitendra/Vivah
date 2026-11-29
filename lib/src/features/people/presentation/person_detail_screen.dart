@@ -12,6 +12,7 @@ import '../../../app/app_providers.dart';
 import '../../../shared/widgets/direction_badge.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
+import '../../reports/services/pdf_service.dart';
 import '../services/contacts_service.dart';
 
 /// Person Profile & Personal Ledger History Screen
@@ -486,18 +487,14 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
             onPressed: () async {
               Navigator.pop(ctx);
               try {
-                final hardDeleted = await repo.deletePersonSafely(person.id);
+                await repo.archivePerson(person.id);
                 ref.invalidate(activePeopleListProvider);
                 ref.invalidate(activeFamiliesListProvider);
                 ref.invalidate(entriesListProvider(null));
                 ref.invalidate(dashboardSummaryProvider);
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text(
-                      hardDeleted
-                          ? l10n.personDeletedSuccess
-                          : l10n.personArchivedSuccess,
-                    ),
+                    content: Text(l10n.personDeletedSuccess),
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
@@ -576,15 +573,27 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
               return PopupMenuButton<String>(
                 useRootNavigator: true,
                 icon: Icon(Icons.more_vert, color: textPrimary),
-                onSelected: (val) {
+                onSelected: (val) async {
                   if (val == 'edit') _showEditPersonDialog(context, person, l10n);
                   if (val == 'share') ProfileShareActions.showRelativeShareSheet(context, person);
                   if (val == 'vcard') ContactsService.exportAndShareVCard([person]);
+                  if (val == 'pdf') {
+                    final all = ref.read(entriesListProvider(null)).value ?? const <TransactionEntry>[];
+                    final list = all.where((e) => e.personId == person.id && e.archivedAt == null).toList();
+                    final file = await PdfService.generateLedgerPdf(
+                      entries: list,
+                      title: person.displayName,
+                      subtitle: l10n.personDetails,
+                      l10n: l10n,
+                    );
+                    await PdfService.printOrSharePdf(file);
+                  }
                   if (val == 'delete') _confirmDeletePerson(context, person, l10n);
                 },
                 itemBuilder: (ctx) => [
                   PopupMenuItem(value: 'edit', child: Text(l10n.editPerson)),
                   PopupMenuItem(value: 'share', child: Text(l10n.shareContactAction)),
+                  PopupMenuItem(value: 'pdf', child: Text(l10n.tr('Passbook PDF', 'पासबुक PDF', 'پاس بک PDF'))),
                   PopupMenuItem(value: 'vcard', child: Text(l10n.exportVCardAction)),
                   PopupMenuItem(value: 'delete', child: Text(l10n.deletePerson, style: const TextStyle(color: Colors.red))),
                 ],

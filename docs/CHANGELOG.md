@@ -5,6 +5,34 @@
 
 ---
 
+## [1.4.25] — 2026-11-29
+
+### Added
+- **58mm / 80mm Thermal Printer, Roll PDF (Print & Save), and Receipt Sharing (`lib/src/features/printing/`)**:
+  - Added `ThermalPrinterConfig`, `ReceiptLineItem`, and minimal `ThermalReceiptData` models in `lib/src/features/printing/domain/thermal_printer_config.dart`, persisted via `PrinterSettingsNotifier` (`lib/src/features/printing/data/printer_settings_notifier.dart`).
+  - Added `ThermalReceiptService` (`lib/src/features/printing/services/thermal_receipt_service.dart`) with smart zero-fluff receipt builders (`buildShagunReceipt`, `buildExpenseReceipt`, `buildBorrowReceipt`, `buildEventSummaryReceipt`, `buildTestReceipt`), high-contrast monochrome PNG bitmap rendering (`384px` for 58mm / `576px` for 80mm) supporting Devanagari/Urdu/English/`₹`/QR, pure-Dart chunked `GS v 0` ESC/POS encoder (`encodeEscPosRaster`), 58mm/80mm Roll PDF generation, Bluetooth thermal printing via `print_bluetooth_thermal`, system `Print PDF` (`Printing.layoutPdf`), native `Save PDF` (`FilePicker.platform.saveFile`), and `Share Image` / `Share PDF` (`Share.shareXFiles`).
+  - Added `ThermalPrintSheet` (`lib/src/features/printing/presentation/thermal_print_sheet.dart`) and `PrinterSettingsPage` (`lib/src/features/printing/presentation/printer_settings_page.dart`) with Bluetooth paired printer picker, paper width toggle, optional greeting/footer, QR/running-balance/auto-print toggles, and Test Print.
+  - Integrated Print buttons into `EntryDetailScreen`, `AddEntryScreen` (optional auto-print + rapid-entry SnackBar action), `BudgetHubScreen` (event summary slip), `budget_sheets.dart` (vendor & borrowed slips), and `PreferencesSettingsPage` (`settings_subpages.dart`), plus Bluetooth permissions in `android/app/src/main/AndroidManifest.xml` and `print_bluetooth_thermal` in `pubspec.yaml`.
+  - Added unit & widget tests in `test/unit/thermal_receipt_test.dart`.
+
+---
+
+## [1.4.24] — 2026-11-29
+
+### Added & Changed
+- **Unified Archive & Data Recovery Hub (`ArchiveHubScreen`, `/archive` via `More`)**:
+  - Upgraded database schema to **v12** in `lib/src/data/database/migrations/schema_migrations.dart` adding idempotent `archived_at` soft-delete columns for `reminders`, `event_budget_expenses`, and `event_fund_arrangements`.
+  - Switched UI deletes across Events (`EventDetailScreen`, `EventsListScreen`), People (`PersonDetailScreen`, `PeopleListScreen`), Reminders (`RemindersDao`), and Budget / Borrowed funds (`BudgetRepository`) to soft-archive so deleted records and attached proof photos are safely preserved until explicit permanent deletion inside Archive.
+  - Added reactive archive streams, restore methods, and permanent-delete methods across `EntriesDao`/`EntriesRepository`, `FamiliesDao`/`FamiliesRepository`, `RemindersDao`, and `BudgetRepository` (including smart linked `Person`/`Event` recovery when restoring an entry, and automatic category spending recalculation).
+  - Built `ArchiveHubScreen` (`lib/src/features/archive/presentation/archive_hub_screen.dart`) with live category count filter chips, search, 1-tap Recover, confirmation-guarded Delete Forever, and long-press multi-select bulk actions; wired live total count tile into `MoreScreen`.
+- **Relative Bulk Share & Entry/Passbook Sharing**:
+  - Added `ProfileShareActions.showBulkRelativesShareSheet` (`lib/src/shared/widgets/profile_share_actions.dart`) and updated `PeopleListScreen` multi-select toolbar with Select All and Share sheet options (`Contacts List Text`, `Shagun Summary Text`, `Export vCard .vcf`, `Export CSV`).
+  - Added 1-tap transaction summary Share in `EntryDetailScreen` and `Passbook PDF` share option in `PersonDetailScreen`.
+- **Tests**:
+  - Added `test/unit/archive_recovery_test.dart` covering v12 soft-delete/restore/permanent-delete across all 6 entity categories, `ArchiveHubScreen`, and `showBulkRelativesShareSheet`.
+
+---
+
 ## [1.4.23] — 2026-11-29
 
 ### Changed & Improved

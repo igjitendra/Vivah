@@ -14,6 +14,9 @@ import '../../../shared/widgets/express_button.dart';
 import '../../../shared/widgets/express_settings_kit.dart';
 import '../../../shared/widgets/express_shapes.dart';
 import '../../../shared/widgets/express_squish.dart';
+import '../../printing/data/printer_settings_notifier.dart';
+import '../../printing/presentation/thermal_print_sheet.dart';
+import '../../printing/services/thermal_receipt_service.dart';
 import '../domain/budget_models.dart';
 import '../services/budget_pdf_service.dart';
 import 'budget_providers.dart';
@@ -324,6 +327,30 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
               ),
             ),
             actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Center(
+                  child: ExpressIconButton(
+                    icon: Icons.print_outlined,
+                    tooltip: l10n.printReceiptBtn,
+                    onPressed: () {
+                      final family = ref.read(familyProfileProvider).value ??
+                          const FamilyProfile();
+                      final config = ref.read(printerSettingsProvider);
+                      final receipt =
+                          ThermalReceiptService.buildEventSummaryReceipt(
+                        eventTitle:
+                            selectedEventTitle ?? l10n.budgetAllEventsFilter,
+                        stats: stats,
+                        family: family,
+                        config: config,
+                        l10n: l10n,
+                      );
+                      ThermalPrintSheet.show(context, receipt: receipt);
+                    },
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: 16),
                 child: Center(

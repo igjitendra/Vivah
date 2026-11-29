@@ -92,6 +92,36 @@ class FamiliesDao extends DatabaseAccessor<AppDatabase> with _$FamiliesDaoMixin 
     });
   }
 
+  /// Watch all archived families stream
+  Stream<List<FamilyRow>> watchArchivedFamilies() {
+    return (select(families)
+          ..where((t) => t.archivedAt.isNotNull() & t.archivedAt.isNotValue(''))
+          ..orderBy([(t) => OrderingTerm.desc(t.archivedAt)]))
+        .watch();
+  }
+
+  /// Restore an archived family back into active list
+  Future<int> restoreFamily(String id) {
+    return (update(families)..where((t) => t.id.equals(id))).write(
+      FamiliesCompanion(
+        archivedAt: const Value(null),
+        updatedAt: Value(DateTime.now().toIso8601String()),
+      ),
+    );
+  }
+
+  /// Permanently delete an archived family row safely (unlinks any remaining people refs)
+  Future<void> permanentlyDeleteFamily(String id) async {
+    await transaction(() async {
+      await customUpdate(
+        'UPDATE people SET family_id = NULL WHERE family_id = ?',
+        variables: [Variable.withString(id)],
+        updates: {people},
+      );
+      await (delete(families)..where((t) => t.id.equals(id))).go();
+    });
+  }
+
   /// Count number of people belonging to this family
   Future<int> countPeopleInFamily(String familyId) async {
     final count = people.id.count();

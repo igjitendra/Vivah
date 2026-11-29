@@ -9,6 +9,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../domain/entities/family_profile.dart';
 import '../../../app/app_providers.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
+import '../domain/family_relation_helper.dart';
 import 'widgets/add_edit_member_dialog.dart';
 
 /// Screen displaying the complete Profile of the user's own family (हमारा परिवार)
@@ -847,20 +848,10 @@ class _FamilyMemberCard extends StatelessWidget {
     required this.onDelete,
   });
 
-  Color _getRelationColor(String rel) {
-    final lower = rel.toLowerCase();
-    if (lower.contains('mukhiya') || lower.contains('self')) return AppColors.terracotta;
-    if (lower.contains('spouse') || lower.contains('wife') || lower.contains('husband')) {
-      return const Color(0xFF8B5CF6);
-    }
-    if (lower.contains('son') || lower.contains('daughter')) return AppColors.milaGreen;
-    if (lower.contains('father') || lower.contains('mother')) return const Color(0xFFD97706);
-    return const Color(0xFF0284C7);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final relColor = _getRelationColor(member.relationship);
+    final relColor = FamilyRelationHelper.badgeColor(member.relationship);
+    final relLabel = FamilyRelationHelper.displayLabel(member.relationship, l10n);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -911,7 +902,7 @@ class _FamilyMemberCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        member.relationship,
+                        relLabel,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -970,7 +961,7 @@ class _FamilyMemberCard extends StatelessWidget {
                 if (member.gender != null && member.gender!.isNotEmpty)
                   _MemberChip(
                     icon: Icons.person_outline,
-                    label: member.gender!,
+                    label: FamilyRelationHelper.displayGender(member.gender!, l10n),
                     textSecondary: textSecondary,
                   ),
                 if (member.dateOfBirth != null && member.dateOfBirth!.isNotEmpty)

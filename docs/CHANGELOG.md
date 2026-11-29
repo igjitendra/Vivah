@@ -5,6 +5,20 @@
 
 ---
 
+## [1.4.26] — 2026-11-30
+
+### Added & Fixed
+- **Interactive 4-Slide Onboarding (`lib/src/features/onboarding/`)**:
+  - Redesigned **Slide 1 (Welcome + Live Language Switcher)** with a festive gradient hero banner, glowing `AppSymbol`, trust/value pills, instant 1-tap language chips (`हिन्दी`, `English`, `اردو`, `मराठी`, `ગુજરાતી`, `ਪੰਜਾਬੀ`, `বাংলা`, `தமிழ்`), and a searchable all-languages bottom sheet (`OnboardingLanguageSheet`) translating the entire onboarding UI immediately.
+  - Added **Slide 2 (Family Profile Setup)** collecting Family Name, Head of Family (Mukhiya), Native Village/City, Primary Mobile, plus expandable Current City & Gotra fields, hydrating cleanly from any existing `FamilyProfile`.
+  - Added **Slide 3 (Quick Add Family Members)** featuring 1-tap relation chips (`Wife`, `Husband`, `Son`, `Daughter`, `Father`, `Mother`), inline quick-add, 1-tap `"Add Head as Member"`, live member preview/delete/edit, and full `AddEditMemberDialog` launch.
+  - Added **Slide 4 (Setup Summary & Offline Privacy)** showing configured language, family profile, and member summary before persisting via `DriftFamilyProfileRepository` and navigating cleanly to `/`.
+- **Wife / Husband & Localized Family Member Relationships (`lib/src/features/family_profile/`)**:
+  - Added `FamilyRelationHelper` (`lib/src/features/family_profile/domain/family_relation_helper.dart`) with explicit `Wife` (`पत्नी` / `بیوی`) and `Husband` (`पति` / `شوہر`) options, full EN/HI/UR localization for all 16 relationships, backward-compatible normalization (`Spouse`, `Self / Mukhiya`, custom strings), smart gender auto-selection, and localized badge colors/gender chips in `FamilyProfileScreen` and `AddEditMemberDialog`.
+  - Added unit & widget tests in `test/unit/onboarding_and_family_relation_test.dart` (verifying 360px responsive layout, live language switching, end-to-end onboarding family creation, and Wife relationship selection).
+
+---
+
 ## [1.4.25] — 2026-11-29
 
 ### Added

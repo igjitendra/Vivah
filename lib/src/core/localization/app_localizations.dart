@@ -1267,6 +1267,109 @@ class AppLocalizations {
   String get receiptGiftShort => isEnglish ? 'Gift' : (isUrdu ? 'تحفہ' : 'उपहार');
   String get receiptWorkShort => isEnglish ? 'Work' : (isUrdu ? 'کام' : 'काम');
   String get receiptRunningTotalShort => isEnglish ? 'Running Total' : (isUrdu ? 'کل حساب' : 'कुल हिसाब');
+
+  // Family Member Relationships (including Wife / Husband explicitly)
+  String get famRelSelf => isEnglish ? 'Self / Mukhiya' : (isUrdu ? 'خود / سربراہ' : 'स्वयं / मुखिया');
+  String get famRelWife => isEnglish ? 'Wife' : (isUrdu ? 'بیوی' : 'पत्नी');
+  String get famRelHusband => isEnglish ? 'Husband' : (isUrdu ? 'شوہر' : 'पति');
+  String get famRelSpouse => isEnglish ? 'Spouse' : (isUrdu ? 'شریکِ حیات' : 'जीवनसाथी');
+  String get famRelSon => isEnglish ? 'Son' : (isUrdu ? 'بیٹا' : 'पुत्र (बेटा)');
+  String get famRelDaughter => isEnglish ? 'Daughter' : (isUrdu ? 'بیٹی' : 'पुत्री (बेटी)');
+  String get famRelFather => isEnglish ? 'Father' : (isUrdu ? 'والد' : 'पिता');
+  String get famRelMother => isEnglish ? 'Mother' : (isUrdu ? 'والدہ' : 'माता');
+  String get famRelBrother => isEnglish ? 'Brother' : (isUrdu ? 'بھائی' : 'भाई');
+  String get famRelSister => isEnglish ? 'Sister' : (isUrdu ? 'بہن' : 'बहन');
+  String get famRelDaughterInLaw => isEnglish ? 'Daughter-in-law' : (isUrdu ? 'بہو' : 'बहू (पुत्रवधू)');
+  String get famRelSonInLaw => isEnglish ? 'Son-in-law' : (isUrdu ? 'داماد' : 'दामाद');
+  String get famRelGrandfather => isEnglish ? 'Grandfather' : (isUrdu ? 'دادا' : 'दादा');
+  String get famRelGrandmother => isEnglish ? 'Grandmother' : (isUrdu ? 'دادی' : 'दादी');
+  String get famRelGrandson => isEnglish ? 'Grandson' : (isUrdu ? 'پوتا' : 'पोता');
+  String get famRelGranddaughter => isEnglish ? 'Granddaughter' : (isUrdu ? 'پوتی' : 'पोती');
+  String get famRelOther => isEnglish ? 'Other' : (isUrdu ? 'دیگر' : 'अन्य');
+
+  // Interactive Onboarding & Family Setup
+  String get onboardingWelcomeBadge => isEnglish
+      ? 'Family Shagun & Event Ledger'
+      : (isUrdu ? 'خاندانی شگون اور تقاریب کھاتہ' : 'पारिवारिक शगुन व कार्यक्रम बही');
+  String get onboardingChooseLang => isEnglish
+      ? 'Choose Your Language'
+      : (isUrdu ? 'اپنی زبان منتخب کریں' : 'अपनी भाषा चुनें');
+  String get onboardingAllLanguagesBtn => isEnglish
+      ? 'All Languages'
+      : (isUrdu ? 'تمام زبانیں' : 'सभी भाषाएं देखें');
+  String get onboardingLangInstantHint => isEnglish
+      ? 'App updates immediately'
+      : (isUrdu ? 'ایپ کی زبان فوراً بدل جائے گی' : 'ऐप की भाषा तुरंत बदल जाएगी');
+  String get onboardingPillLedger => isEnglish
+      ? 'Mila & Diya Separate'
+      : (isUrdu ? 'ملا اور دیا الگ' : 'मिला व दिया अलग');
+  String get onboardingPillSlip => isEnglish
+      ? 'Thermal Slip & PDF'
+      : (isUrdu ? 'تھرمل پرچی اور PDF' : 'थर्मल पर्ची व PDF');
+  String get onboardingPillOffline => isEnglish
+      ? '100% Offline'
+      : (isUrdu ? '100% آف لائن' : '100% ऑफ़लाइन');
+  String get onboardingStepFamilyBadge => isEnglish
+      ? 'Family Identity'
+      : (isUrdu ? 'خاندانی شناخت' : 'परिवार पहचान');
+  String get onboardingStepFamilyTitle => isEnglish
+      ? 'Setup Your Family Profile'
+      : (isUrdu ? 'اپنی خاندانی پروفائل بنائیں' : 'अपने परिवार की प्रोफ़ाइल बनाएं');
+  String get onboardingStepFamilySubtitle => isEnglish
+      ? 'Shown on your shagun slips, PDFs & Family QR card.'
+      : (isUrdu ? 'یہ تفصیلات رسید، PDF اور فیملی QR پر نظر آئیں گی۔' : 'यह जानकारी शगुन पर्ची, PDF और QR कार्ड पर दिखेगी।');
+  String get onboardingMoreFamilyDetails => isEnglish
+      ? 'Add Current City & Gotra (Optional)'
+      : (isUrdu ? 'موجودہ شہر اور گوتر شامل کریں' : 'वर्तमान शहर व गोत्र जोड़ें (ऐच्छिक)');
+  String get onboardingHideMoreDetails => isEnglish
+      ? 'Hide optional fields'
+      : (isUrdu ? 'اضافی خانے چھپائیں' : 'अतिरिक्त विवरण छिपाएं');
+  String get onboardingStepMembersBadge => isEnglish
+      ? 'Family Members'
+      : (isUrdu ? 'خاندان کے اراکین' : 'परिवार के सदस्य');
+  String get onboardingStepMembersTitle => isEnglish
+      ? 'Add Family Members'
+      : (isUrdu ? 'خاندان کے اراکین شامل کریں' : 'परिवार के सदस्य जोड़ें');
+  String get onboardingStepMembersSubtitle => isEnglish
+      ? 'Add wife, kids or parents now — or anytime later.'
+      : (isUrdu ? 'بیوی، بچے یا والدین ابھی شامل کریں یا بعد میں۔' : 'पत्नी, बच्चे या माता-पिता जोड़ें (बाद में भी जोड़ सकते हैं)।');
+  String get onboardingQuickAddBtn => isEnglish
+      ? 'Add Member'
+      : (isUrdu ? 'رکن شامل کریں' : 'सदस्य जोड़ें');
+  String get onboardingFullDetailsAdd => isEnglish
+      ? 'Add with full details (Age, Blood group...)'
+      : (isUrdu ? 'مکمل تفصیلات کے ساتھ شامل کریں' : 'पूरे विवरण के साथ जोड़ें');
+  String get onboardingAddHeadAsMember => isEnglish
+      ? 'Add head as member'
+      : (isUrdu ? 'سربراہ کو شامل کریں' : 'मुखिया को सदस्य में जोड़ें');
+  String get onboardingStepReadyBadge => isEnglish
+      ? '100% Offline & Secure'
+      : (isUrdu ? '100% آف لائن اور محفوظ' : '100% ऑफ़लाइन व सुरक्षित');
+  String get onboardingStepReadyTitle => isEnglish
+      ? 'Everything is Set!'
+      : (isUrdu ? 'سب کچھ تیار ہے!' : 'आपकी बही तैयार है!');
+  String get onboardingStepReadySubtitle => isEnglish
+      ? 'Your data stays only on your phone — no login, no internet needed.'
+      : (isUrdu ? 'آپ کا ڈیٹا صرف آپ کے فون میں محفوظ رہتا ہے۔' : 'आपका सारा डेटा सिर्फ़ आपके फ़ोन में सुरक्षित रहता है।');
+  String get onboardingSummaryTitle => isEnglish
+      ? 'Your Setup Summary'
+      : (isUrdu ? 'آپ کی سیٹ اپ سمری' : 'आपकी प्रोफ़ाइल सारांश');
+  String get onboardingNotEnteredYet => isEnglish
+      ? 'Can be added later in My Family'
+      : (isUrdu ? 'بعد میں خاندان سیکشن میں شامل کر سکتے ہیں' : 'बाद में "हमारा परिवार" से जोड़ सकते हैं');
+  String get onboardingBack => isEnglish ? 'Back' : (isUrdu ? 'پیچھے' : 'पीछे');
+  String get onboardingFinishCta => isEnglish
+      ? 'Start Using App'
+      : (isUrdu ? 'ایپ شروع کریں' : 'ऐप شروع کریں');
+  String get onboardingFeatureSlipTitle => isEnglish
+      ? 'Thermal Print & PDF Slips'
+      : (isUrdu ? 'تھرمل پرنٹ اور PDF رسید' : 'थर्मल प्रिंट व PDF पर्ची');
+  String get onboardingFeatureSlipDesc => isEnglish
+      ? 'Print 58mm/80mm receipts or share PDF on WhatsApp.'
+      : (isUrdu ? 'تھرمل پرنٹر سے پرنٹ کریں یا واٹس ایپ پر شیئر کریں۔' : '58mm/80mm पर्ची प्रिंट करें या WhatsApp पर शेयर करें।');
+  String onboardingAddedCount(int count) => isEnglish
+      ? 'Added ($count)'
+      : (isUrdu ? 'شامل اراکین ($count)' : 'जुड़े सदस्य ($count)');
 }
 
 class _AppLocalizationsDelegate

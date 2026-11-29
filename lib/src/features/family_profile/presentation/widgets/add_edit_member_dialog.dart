@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../domain/entities/family_profile.dart';
+import '../../domain/family_relation_helper.dart';
 
 /// Modal bottom sheet dialog to Add or Edit a Family Member
 class AddEditMemberDialog extends StatefulWidget {
   final FamilyMember? existingMember;
+  final String? initialRelationKey;
   final Function(FamilyMember member) onSave;
 
   const AddEditMemberDialog({
     super.key,
     this.existingMember,
+    this.initialRelationKey,
     required this.onSave,
   });
 
   static Future<void> show(
     BuildContext context, {
     FamilyMember? existingMember,
+    String? initialRelationKey,
     required Function(FamilyMember member) onSave,
   }) {
     return showModalBottomSheet(
@@ -28,6 +31,7 @@ class AddEditMemberDialog extends StatefulWidget {
       backgroundColor: Colors.transparent,
       builder: (ctx) => AddEditMemberDialog(
         existingMember: existingMember,
+        initialRelationKey: initialRelationKey,
         onSave: onSave,
       ),
     );
@@ -45,25 +49,9 @@ class _AddEditMemberDialogState extends State<AddEditMemberDialog> {
   late TextEditingController _occupationController;
   late TextEditingController _notesController;
 
-  late String _relationship;
+  late String _relationKey;
   String? _gender;
   String? _bloodGroup;
-
-  final List<String> _relations = [
-    'Self / Mukhiya',
-    'Spouse',
-    'Son',
-    'Daughter',
-    'Father',
-    'Mother',
-    'Brother',
-    'Sister',
-    'Daughter-in-law',
-    'Son-in-law',
-    'Grandson',
-    'Granddaughter',
-    'Other',
-  ];
 
   final List<String> _bloodGroups = [
     'A+',
@@ -86,9 +74,27 @@ class _AddEditMemberDialogState extends State<AddEditMemberDialog> {
     _occupationController = TextEditingController(text: m?.occupation ?? '');
     _notesController = TextEditingController(text: m?.notes ?? '');
 
-    _relationship = m?.relationship ?? 'Self / Mukhiya';
-    _gender = m?.gender ?? 'Male';
+    if (m != null) {
+      _relationKey = FamilyRelationHelper.normalizeKey(m.relationship) ??
+          m.relationship;
+      _gender = m.gender ??
+          FamilyRelationHelper.suggestedGender(_relationKey) ??
+          'Male';
+    } else {
+      _relationKey = widget.initialRelationKey ?? 'wife';
+      _gender = FamilyRelationHelper.suggestedGender(_relationKey) ?? 'Male';
+    }
     _bloodGroup = m?.bloodGroup;
+  }
+
+  void _selectRelation(String key) {
+    setState(() {
+      _relationKey = key;
+      final suggested = FamilyRelationHelper.suggestedGender(key);
+      if (suggested != null) {
+        _gender = suggested;
+      }
+    });
   }
 
   @override
@@ -104,13 +110,19 @@ class _AddEditMemberDialogState extends State<AddEditMemberDialog> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
+    final l10n = context.l10n;
     final id = widget.existingMember?.id ??
         'mem_${DateTime.now().millisecondsSinceEpoch}';
+
+    final relationLabel = FamilyRelationHelper.relationKeys.contains(_relationKey) ||
+            _relationKey == 'spouse'
+        ? FamilyRelationHelper.labelForKey(_relationKey, l10n)
+        : _relationKey;
 
     final member = FamilyMember(
       id: id,
       name: _nameController.text.trim(),
-      relationship: _relationship,
+      relationship: relationLabel,
       phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
       dateOfBirth: _ageController.text.trim().isEmpty ? null : _ageController.text.trim(),
       gender: _gender,
@@ -231,7 +243,7 @@ class _AddEditMemberDialogState extends State<AddEditMemberDialog> {
                 ),
                 const SizedBox(height: 14),
 
-                // Relationship
+                // Relationship (quick chips + full localized dropdown)
                 Text(
                   l10n.relationship,
                   style: TextStyle(
@@ -240,32 +252,89 @@ class _AddEditMemberDialogState extends State<AddEditMemberDialog> {
                     color: textSecondary,
                   ),
                 ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
-                  value: _relations.contains(_relationship) ? _relationship : _relations.first,
-                  dropdownColor: bg,
-                  style: TextStyle(color: textPrimary, fontSize: 15),
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: inputBg,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: borderColor),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: borderColor),
-                    ),
-                  ),
-                  items: _relations.map((rel) {
-                    return DropdownMenuItem(
-                      value: rel,
-                      child: Text(rel),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: FamilyRelationHelper.quickRelationKeys.map((key) {
+                    final selected = _relationKey == key;
+                    return InkWell(
+                      onTap: () => _selectRelation(key),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? AppColors.terracotta.withValues(alpha: 0.14)
+                              : inputBg,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: selected ? AppColors.terracotta : borderColor,
+                            width: selected ? 1.4 : 1.0,
+                          ),
+                        ),
+                        child: Text(
+                          FamilyRelationHelper.labelForKey(key, l10n),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            color: selected ? AppColors.terracotta : textPrimary,
+                          ),
+                        ),
+                      ),
                     );
                   }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _relationship = val);
+                ),
+                const SizedBox(height: 10),
+                Builder(
+                  builder: (context) {
+                    final options = <String>[
+                      ...FamilyRelationHelper.relationKeys,
+                      if (_relationKey == 'spouse') 'spouse',
+                      if (!FamilyRelationHelper.relationKeys.contains(_relationKey) &&
+                          _relationKey != 'spouse' &&
+                          _relationKey.trim().isNotEmpty)
+                        _relationKey,
+                    ];
+                    final selectedVal = options.contains(_relationKey)
+                        ? _relationKey
+                        : options.first;
+                    return DropdownButtonFormField<String>(
+                      key: ValueKey('rel_$selectedVal'),
+                      value: selectedVal,
+                      dropdownColor: bg,
+                      style: TextStyle(color: textPrimary, fontSize: 15),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: inputBg,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: borderColor),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: borderColor),
+                        ),
+                      ),
+                      items: options.map((relKey) {
+                        return DropdownMenuItem(
+                          value: relKey,
+                          child: Text(
+                            FamilyRelationHelper.relationKeys.contains(relKey) ||
+                                    relKey == 'spouse'
+                                ? FamilyRelationHelper.labelForKey(relKey, l10n)
+                                : relKey,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) _selectRelation(val);
+                      },
+                    );
                   },
                 ),
                 const SizedBox(height: 14),

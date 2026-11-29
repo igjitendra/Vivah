@@ -5,6 +5,18 @@
 
 ---
 
+## [1.4.23] — 2026-11-29
+
+### Changed & Improved
+- **Scope-Aware Relative Event vs Our Family Event UX (`EventDetailScreen`, `EventsListScreen`, `AddEventScreen`)**:
+  - Split `EventDetailScreen` cleanly by `EventScope`: **Our Family Events** retain all 8 full organizer tabs (`Overview`, `Functions`, `People`, `Guests`, `Tasks`, `Budget`, `Notes`, `Reminders`) and vendor/checklist cards, while **Relative Events** now present a focused 4-tab attendee & shagun mode (`Overview`, `Shagun & Gifts`, `Functions`, `Notes & Alerts`).
+  - Removed organizer clutter (`+ Guests`, `+ Tasks`, `Checklist`, `Invitations`, vendor/halwai budget categories, `BudgetHubScreen` links, and invite sharing actions) from Relative Event screens.
+  - Added prominent `+ Give Shagun / Gift` CTA, `Shagun Given` vs `Planned Shagun` summary cards, and interactive Host Relative `Reciprocal History` (`personHistoryStatsProvider`) directly on Relative Event Overview & Shagun tabs.
+  - Updated `EventsListScreen` Relative Event cards to hide task checklists and expose a direct 1-tap `+ Shagun` entry action; collapsed Sub-Events presets by default on `AddEventScreen` when `EventScope.relative` is selected.
+  - Removed unused `package:characters` import in `event_detail_screen.dart` and added widget tests in `test/unit/event_scope_ui_test.dart`.
+
+---
+
 ## [1.4.22] — 2026-11-29
 
 ### Changed & Polished

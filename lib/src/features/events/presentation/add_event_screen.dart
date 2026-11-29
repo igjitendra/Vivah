@@ -65,6 +65,7 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
   TimeOfDay? _endTime;
   bool _isAllDay = false;
   bool _isSaving = false;
+  bool _showRelativeFunctions = false;
 
   final List<_SubEventItem> _subEvents = [];
   List<String> _conflictWarnings = [];
@@ -1795,8 +1796,40 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
 
                   const SizedBox(height: 14),
 
-                  // 3. Sub-Events & Ceremonies Card (उप-कार्यक्रम व रस्में)
-                  _buildSectionCard(
+                  // 3. Sub-Events & Ceremonies Card (Own Family expanded; Relative collapsed unless opened/added)
+                  if (_eventScope == EventScope.relative &&
+                      _subEvents.isEmpty &&
+                      !_showRelativeFunctions)
+                    InkWell(
+                      onTap: () => setState(() => _showRelativeFunctions = true),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: cardBg,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: cardBorder),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.event_note_outlined, size: 18, color: primaryAccent),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '${l10n.eventFunctions} (${l10n.tr('Optional', 'ऐच्छिक', 'اختیاری')})',
+                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5, color: textPrimary),
+                              ),
+                            ),
+                            Text(
+                              '+ ${l10n.addShort}',
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: primaryAccent),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    _buildSectionCard(
                     title: 'उप-कार्यक्रम व रस्में (${_subEvents.length})',
                     icon: Icons.event_note_outlined,
                     cardBg: cardBg,
@@ -1988,9 +2021,11 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
 
                   const SizedBox(height: 14),
 
-                  // 4. Location, Budget, Priority & Notes Card
+                  // 4. Location, Budget/Shagun, Priority & Notes Card
                   _buildSectionCard(
-                    title: 'स्थान, बजट व प्राथमिकता',
+                    title: _eventScope == EventScope.relative
+                        ? 'स्थान, शगुन व प्राथमिकता'
+                        : 'स्थान, बजट व प्राथमिकता',
                     icon: Icons.location_on_outlined,
                     cardBg: cardBg,
                     cardBorder: cardBorder,

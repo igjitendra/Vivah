@@ -1028,8 +1028,8 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                     ),
                   ),
 
-                // Checklist count
-                if (ev.tasks.isNotEmpty)
+                // Checklist count (Own Family events only)
+                if (!ev.isRelativeEvent && ev.tasks.isNotEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                     decoration: BoxDecoration(
@@ -1125,65 +1125,95 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                             style: TextStyle(fontSize: 11, color: textSecondary),
                           ),
                   ),
-                  PopupMenuButton<String>(
-                    useRootNavigator: true,
-                    padding: EdgeInsets.zero,
-                    color: cardBg,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    onSelected: (direction) {
-                      final hostParam = (ev.hostPersonId != null && ev.hostPersonId!.isNotEmpty)
-                          ? '&personId=${ev.hostPersonId}'
-                          : '';
-                      context.push('/entry/new?direction=$direction&eventId=${ev.id}$hostParam');
-                    },
-                    itemBuilder: (ctx) => [
-                      PopupMenuItem<String>(
-                        value: 'received',
+                  if (ev.isRelativeEvent)
+                    ExpressSquish(
+                      scale: 0.94,
+                      onTap: () {
+                        final hostParam = (ev.hostPersonId != null && ev.hostPersonId!.isNotEmpty)
+                            ? '&personId=${ev.hostPersonId}'
+                            : '';
+                        context.push('/entry/new?direction=given&eventId=${ev.id}$hostParam');
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: semantic.diyaContainer,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: semantic.diyaBorder),
+                        ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.arrow_downward_rounded, color: semantic.mila, size: 18),
-                            const SizedBox(width: 8),
+                            Icon(Icons.arrow_upward_rounded, size: 13, color: semantic.diya),
+                            const SizedBox(width: 4),
                             Text(
-                              l10n.quickAddMilaBtn,
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textPrimary),
+                              l10n.tr('+ Shagun', '+ शगुन दें', '+ شگون'),
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: semantic.diya),
                             ),
                           ],
                         ),
                       ),
-                      PopupMenuItem<String>(
-                        value: 'given',
-                        child: Row(
-                          children: [
-                            Icon(Icons.arrow_upward_rounded, color: semantic.diya, size: 18),
-                            const SizedBox(width: 8),
-                            Text(
-                              l10n.quickAddDiyaBtn,
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textPrimary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: primaryAccent.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: primaryAccent.withValues(alpha: 0.25)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.add_rounded, size: 14, color: primaryAccent),
-                          const SizedBox(width: 3),
-                          Text(
-                            l10n.shagunLabel,
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: primaryAccent),
+                    )
+                  else
+                    PopupMenuButton<String>(
+                      useRootNavigator: true,
+                      padding: EdgeInsets.zero,
+                      color: cardBg,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      onSelected: (direction) {
+                        final hostParam = (ev.hostPersonId != null && ev.hostPersonId!.isNotEmpty)
+                            ? '&personId=${ev.hostPersonId}'
+                            : '';
+                        context.push('/entry/new?direction=$direction&eventId=${ev.id}$hostParam');
+                      },
+                      itemBuilder: (ctx) => [
+                        PopupMenuItem<String>(
+                          value: 'received',
+                          child: Row(
+                            children: [
+                              Icon(Icons.arrow_downward_rounded, color: semantic.mila, size: 18),
+                              const SizedBox(width: 8),
+                              Text(
+                                l10n.quickAddMilaBtn,
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textPrimary),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'given',
+                          child: Row(
+                            children: [
+                              Icon(Icons.arrow_upward_rounded, color: semantic.diya, size: 18),
+                              const SizedBox(width: 8),
+                              Text(
+                                l10n.quickAddDiyaBtn,
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textPrimary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: primaryAccent.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: primaryAccent.withValues(alpha: 0.25)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add_rounded, size: 14, color: primaryAccent),
+                            const SizedBox(width: 3),
+                            Text(
+                              l10n.shagunLabel,
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: primaryAccent),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),

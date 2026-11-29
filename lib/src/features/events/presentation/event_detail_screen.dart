@@ -1,4 +1,3 @@
-import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,7 +42,7 @@ class EventDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<EventDetailScreen> createState() => _EventDetailScreenState();
 }
 
-class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with SingleTickerProviderStateMixin {
+class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with TickerProviderStateMixin {
   late TabController _tabController;
   String _guestFilter = 'all';
   String _guestSearchQuery = '';
@@ -53,6 +52,19 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
   void initState() {
     super.initState();
     _tabController = TabController(length: 8, vsync: this);
+  }
+
+  void _ensureTabController(int neededLength) {
+    if (_tabController.length == neededLength) return;
+    final old = _tabController;
+    _tabController = TabController(
+      length: neededLength,
+      vsync: this,
+      initialIndex: old.index.clamp(0, neededLength - 1),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      old.dispose();
+    });
   }
 
   @override
@@ -107,6 +119,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
           data: (all) => all.where((e) => e.eventId == event.id && e.archivedAt == null).toList(),
           orElse: () => <TransactionEntry>[],
         );
+        final isRelative = event.isRelativeEvent;
+        _ensureTabController(isRelative ? 4 : 8);
 
         return Scaffold(
           backgroundColor: scaffoldBg,
@@ -144,23 +158,30 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
                 ),
                 const SizedBox(height: 2),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                      decoration: BoxDecoration(
-                        color: primaryAccent.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        l10n.eventTypeLabel(event.eventType, customCategory: event.category),
-                        style: TextStyle(fontSize: 10, color: primaryAccent, fontWeight: FontWeight.w600),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: primaryAccent.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          l10n.eventTypeLabel(event.eventType, customCategory: event.category),
+                          style: TextStyle(fontSize: 10, color: primaryAccent, fontWeight: FontWeight.w600),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      '• ${event.eventDate}',
-                      style: TextStyle(fontSize: 11, color: textSecondary, fontWeight: FontWeight.w400),
+                    Flexible(
+                      child: Text(
+                        '• ${event.eventDate}',
+                        style: TextStyle(fontSize: 11, color: textSecondary, fontWeight: FontWeight.w400),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -206,7 +227,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
                   PopupMenuItem(value: 'qr', child: Text(l10n.viewEventQr)),
                   const PopupMenuItem(value: 'edit', child: Text('संपादित करें')),
                   const PopupMenuItem(value: 'duplicate', child: Text('प्रतिलिपि बनाएं')),
-                  const PopupMenuItem(value: 'share', child: Text('साझा करें')),
+                  if (!isRelative)
+                    const PopupMenuItem(value: 'share', child: Text('साझा करें')),
                   const PopupMenuItem(value: 'export_pdf', child: Text('PDF निर्यात')),
                   const PopupMenuItem(value: 'export_csv', child: Text('CSV निर्यात')),
                   const PopupMenuDivider(),
@@ -239,47 +261,61 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
                   indicatorColor: primaryAccent,
                   indicatorWeight: 3,
                   labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  tabs: [
-                    Tab(text: l10n.eventOverview),
-                    Tab(text: '${l10n.eventFunctions} (${event.functions.length})'),
-                    Tab(text: '${l10n.eventPeople} (${event.participants.length})'),
-                    Tab(text: '${l10n.eventGuests} (${event.guests.length})'),
-                    Tab(text: '${l10n.eventTasks} (${event.completedTasksCount}/${event.tasks.length})'),
-                    Tab(text: '${l10n.eventBudget} (${linkedEntries.length})'),
-                    Tab(text: '${l10n.eventNotesTab} (${event.notesList.length})'),
-                    Tab(text: l10n.eventRemindersTab),
-                  ],
+                  tabs: isRelative
+                      ? [
+                          Tab(text: l10n.eventOverview),
+                          Tab(text: '${l10n.shagunLabel} (${linkedEntries.length})'),
+                          Tab(text: '${l10n.eventFunctions} (${event.functions.length})'),
+                          Tab(text: l10n.tr('Notes & Alerts', 'नोट्स व यादें', 'نوٹس اور یادیں')),
+                        ]
+                      : [
+                          Tab(text: l10n.eventOverview),
+                          Tab(text: '${l10n.eventFunctions} (${event.functions.length})'),
+                          Tab(text: '${l10n.eventPeople} (${event.participants.length})'),
+                          Tab(text: '${l10n.eventGuests} (${event.guests.length})'),
+                          Tab(text: '${l10n.eventTasks} (${event.completedTasksCount}/${event.tasks.length})'),
+                          Tab(text: '${l10n.eventBudget} (${linkedEntries.length})'),
+                          Tab(text: '${l10n.eventNotesTab} (${event.notesList.length})'),
+                          Tab(text: l10n.eventRemindersTab),
+                        ],
                 ),
               ),
             ),
           ),
           body: TabBarView(
             controller: _tabController,
-            children: [
-              // 1. Overview Tab
-              _buildOverviewTab(event, linkedEntries, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+            children: isRelative
+                ? [
+                    _buildOverviewTab(event, linkedEntries, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    _buildRelativeShagunTab(event, linkedEntries, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    _buildFunctionsTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    _buildRelativeNotesAndRemindersTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                  ]
+                : [
+                    // 1. Overview Tab
+                    _buildOverviewTab(event, linkedEntries, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
 
-              // 2. Functions & Schedule Tab
-              _buildFunctionsTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    // 2. Functions & Schedule Tab
+                    _buildFunctionsTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
 
-              // 3. People & Families Tab
-              _buildPeopleTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    // 3. People & Families Tab
+                    _buildPeopleTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
 
-              // 4. Guests & Invitations Tab
-              _buildGuestsTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    // 4. Guests & Invitations Tab
+                    _buildGuestsTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
 
-              // 5. Tasks & Checklist Tab
-              _buildTasksTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    // 5. Tasks & Checklist Tab
+                    _buildTasksTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
 
-              // 6. Budget & Transactions Tab
-              _buildBudgetAndLedgerTab(event, linkedEntries, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    // 6. Budget & Transactions Tab
+                    _buildBudgetAndLedgerTab(event, linkedEntries, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
 
-              // 7. Notes & Attachments Tab
-              _buildNotesTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                    // 7. Notes & Attachments Tab
+                    _buildNotesTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
 
-              // 8. Reminders & Activity History Tab
-              _buildRemindersAndHistoryTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
-            ],
+                    // 8. Reminders & Activity History Tab
+                    _buildRemindersAndHistoryTab(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+                  ],
           ),
         );
       },
@@ -466,8 +502,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
                     Icon(Icons.account_balance_wallet_outlined, size: 16, color: AppColors.milaGreen),
                     const SizedBox(width: 6),
                     Text(
-                      'अनुमानित बजट: ${CurrencyUtils.formatPaise(event.budgetEstimatedPaise!)}',
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.milaGreen),
+                      '${event.isRelativeEvent ? l10n.tr('Planned Shagun', 'तय शगुन', 'طے شدہ شگون') : 'अनुमानित बजट'}: ${CurrencyUtils.formatPaise(event.budgetEstimatedPaise!)}',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: semantic.mila),
                     ),
                   ],
                 ),
@@ -587,286 +623,382 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
                 ],
               ],
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: semantic.mila,
-                        backgroundColor: semantic.milaContainer,
-                        side: BorderSide(color: semantic.milaBorder),
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () => context.push('/entry/new?direction=received&eventId=${event.id}$hostParam'),
-                      icon: const Icon(Icons.arrow_downward_rounded, size: 16),
-                      label: Text(
-                        l10n.tr('+ Received', '+ शगुन मिला', '+ ملا شگون'),
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
+              if (event.isRelativeEvent)
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: semantic.diya,
+                      foregroundColor: semantic.onVibrant,
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      elevation: 0,
+                    ),
+                    onPressed: () => context.push('/entry/new?direction=given&eventId=${event.id}$hostParam'),
+                    icon: const Icon(Icons.card_giftcard_rounded, size: 18),
+                    label: Text(
+                      l10n.tr('+ Give Shagun / Gift', '+ शगुन / उपहार दें', '+ شگون / تحفہ دیں'),
+                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: semantic.diya,
-                        backgroundColor: semantic.diyaContainer,
-                        side: BorderSide(color: semantic.diyaBorder),
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () => context.push('/entry/new?direction=given&eventId=${event.id}$hostParam'),
-                      icon: const Icon(Icons.arrow_upward_rounded, size: 16),
-                      label: Text(
-                        l10n.tr('+ Given', '+ शगुन दिया', '+ دیا شگون'),
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: semantic.info,
-                        side: BorderSide(color: cardBorder),
-                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () => _tabController.animateTo(3),
-                      icon: const Icon(Icons.group_add_outlined, size: 15),
-                      label: Text(
-                        '+ ${l10n.eventGuests} (${event.guests.length})',
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
-                        overflow: TextOverflow.ellipsis,
+                )
+              else ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: semantic.mila,
+                          backgroundColor: semantic.milaContainer,
+                          side: BorderSide(color: semantic.milaBorder),
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: () => context.push('/entry/new?direction=received&eventId=${event.id}$hostParam'),
+                        icon: const Icon(Icons.arrow_downward_rounded, size: 16),
+                        label: Text(
+                          l10n.tr('+ Received', '+ शगुन मिला', '+ ملا شگون'),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: primaryAccent,
-                        side: BorderSide(color: cardBorder),
-                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () => _tabController.animateTo(4),
-                      icon: const Icon(Icons.checklist_rounded, size: 15),
-                      label: Text(
-                        '+ ${l10n.eventTasks} (${event.completedTasksCount}/${event.tasks.length})',
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
-                        overflow: TextOverflow.ellipsis,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: semantic.diya,
+                          backgroundColor: semantic.diyaContainer,
+                          side: BorderSide(color: semantic.diyaBorder),
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: () => context.push('/entry/new?direction=given&eventId=${event.id}$hostParam'),
+                        icon: const Icon(Icons.arrow_upward_rounded, size: 16),
+                        label: Text(
+                          l10n.tr('+ Given', '+ शगुन दिया', '+ دیا شگون'),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: semantic.info,
+                          side: BorderSide(color: cardBorder),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: () => _tabController.animateTo(3),
+                        icon: const Icon(Icons.group_add_outlined, size: 15),
+                        label: Text(
+                          '+ ${l10n.eventGuests} (${event.guests.length})',
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: primaryAccent,
+                          side: BorderSide(color: cardBorder),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: () => _tabController.animateTo(4),
+                        icon: const Icon(Icons.checklist_rounded, size: 15),
+                        label: Text(
+                          '+ ${l10n.eventTasks} (${event.completedTasksCount}/${event.tasks.length})',
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
 
         const SizedBox(height: AppSpacing.md),
 
-        // A-to-Z Budget & Expense Live Progress Card (Tap jumps to Budget Tab)
-        if (effectiveBudgetPaise > 0 || effectiveSpentPaise > 0) ...[
-          InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () => _tabController.animateTo(5),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: cardBg,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: cardBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.account_balance_wallet_outlined, size: 16, color: primaryAccent),
-                          const SizedBox(width: 6),
-                          Text(
-                            'बजट व खर्च स्थिति',
-                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: textPrimary),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            remainingBudgetPaise >= 0
-                                ? 'बचा: ${CurrencyUtils.formatPaise(remainingBudgetPaise)}'
-                                : 'अधिक: ${CurrencyUtils.formatPaise(remainingBudgetPaise.abs())}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12.5,
-                              color: remainingBudgetPaise >= 0 ? semantic.mila : semantic.diya,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(Icons.chevron_right_rounded, size: 18, color: textSecondary),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: effectiveBudgetPaise > 0
-                          ? (effectiveSpentPaise / effectiveBudgetPaise).clamp(0.0, 1.0)
-                          : 0.0,
-                      minHeight: 7,
-                      backgroundColor: semantic.cardSubtleBg,
-                      color: remainingBudgetPaise < 0 ? semantic.diya : semantic.primary,
+        if (event.isRelativeEvent) ...[
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _tabController.animateTo(1),
+                  child: _buildMetricCard(
+                    title: l10n.tr('Shagun Given', 'दिया गया शगुन', 'دیا گیا شگون'),
+                    value: CurrencyUtils.formatPaise(totalGiven),
+                    subtext: l10n.entryCount(
+                      linkedEntries.where((e) => e.direction.isGiven && e.status == TransactionStatus.recorded).length,
                     ),
+                    color: semantic.diya,
+                    cardBg: cardBg,
+                    cardBorder: cardBorder,
+                    textPrimary: textPrimary,
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'खर्च: ${CurrencyUtils.formatPaise(effectiveSpentPaise)}',
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: semantic.diya),
-                      ),
-                      Text(
-                        'बजट: ${CurrencyUtils.formatPaise(effectiveBudgetPaise)}',
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: textSecondary),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: (event.budgetEstimatedPaise ?? 0) > 0
+                    ? InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => _showFullEditEventDialog(event),
+                        child: _buildMetricCard(
+                          title: l10n.tr('Planned Shagun', 'तय शगुन', 'طے شدہ شگون'),
+                          value: CurrencyUtils.formatPaise(event.budgetEstimatedPaise!),
+                          subtext: totalGiven >= event.budgetEstimatedPaise!
+                              ? l10n.tr('Done', 'पूर्ण', 'مکمل')
+                              : '${l10n.balanceRemainingLabel}: ${CurrencyUtils.formatPaise(event.budgetEstimatedPaise! - totalGiven)}',
+                          color: semantic.info,
+                          cardBg: cardBg,
+                          cardBorder: cardBorder,
+                          textPrimary: textPrimary,
+                        ),
+                      )
+                    : InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => _tabController.animateTo(1),
+                        child: _buildMetricCard(
+                          title: totalReceived > 0 ? l10n.received : l10n.shagunLabel,
+                          value: totalReceived > 0
+                              ? CurrencyUtils.formatPaise(totalReceived)
+                              : '${linkedEntries.length}',
+                          subtext: l10n.viewShort,
+                          color: totalReceived > 0 ? semantic.mila : primaryAccent,
+                          cardBg: cardBg,
+                          cardBorder: cardBorder,
+                          textPrimary: textPrimary,
+                        ),
+                      ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-
-        // Quick Stats Strip (4 Tappable A-to-Z Pillars)
-        Row(
-          children: [
-            Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _tabController.animateTo(4),
-                child: _buildMetricCard(
-                  title: 'चेकलिस्ट (Tasks)',
-                  value: '${event.completedTasksCount}/${event.tasks.length}',
-                  subtext: '${event.taskCompletionPercentage.toInt()}% कार्य पूर्ण',
-                  color: semantic.secondary,
-                  cardBg: cardBg,
-                  cardBorder: cardBorder,
-                  textPrimary: textPrimary,
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _tabController.animateTo(3),
-                child: _buildMetricCard(
-                  title: 'मेहमान व निमंत्रण',
-                  value: '$sentInvitesCount/${event.guests.length}',
-                  subtext: event.guests.isEmpty
-                      ? 'निमंत्रण सूची जोड़ें'
-                      : '$pendingInvitesCount बाकी • ${event.confirmedGuestCount} आएंगे',
-                  color: semantic.info,
-                  cardBg: cardBg,
-                  cardBorder: cardBorder,
-                  textPrimary: textPrimary,
-                ),
-              ),
-            ),
+          if (event.hostPersonId != null && event.hostPersonId!.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _buildReciprocalPeekCard(event, semantic, primaryAccent, cardBg, cardBorder, textPrimary, textSecondary),
           ],
-        ),
-
-        const SizedBox(height: AppSpacing.xs),
-
-        Row(
-          children: [
-            Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _tabController.animateTo(5),
-                child: _buildMetricCard(
-                  title: 'कुल मिला (Mila)',
-                  value: CurrencyUtils.formatPaise(totalReceived),
-                  subtext: 'शगुन प्राप्त (विवरण देखें)',
-                  color: semantic.mila,
-                  cardBg: cardBg,
-                  cardBorder: cardBorder,
-                  textPrimary: textPrimary,
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _tabController.animateTo(5),
-                child: _buildMetricCard(
-                  title: 'कुल दिया / खर्च',
-                  value: CurrencyUtils.formatPaise(totalGiven),
-                  subtext: 'लेन-देन विवरण देखें',
-                  color: semantic.diya,
-                  cardBg: cardBg,
-                  cardBorder: cardBorder,
-                  textPrimary: textPrimary,
-                ),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: AppSpacing.md),
-
-        // Key Associated People Preview
-        if (event.participants.isNotEmpty) ...[
-          Text('मुख्य आयोजन भूमिकाएं', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: event.participants.map((p) {
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          const SizedBox(height: AppSpacing.md),
+        ] else ...[
+          // A-to-Z Budget & Expense Live Progress Card (Tap jumps to Budget Tab)
+          if (effectiveBudgetPaise > 0 || effectiveSpentPaise > 0) ...[
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _tabController.animateTo(5),
+              child: Container(
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: cardBg,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: cardBorder),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CircleAvatar(
-                      radius: 12,
-                      backgroundColor: primaryAccent.withValues(alpha: 0.15),
-                      child: Text(
-                        p.name.trim().isNotEmpty ? p.name.trim().characters.first : '?',
-                        style: TextStyle(fontSize: 10, color: primaryAccent, fontWeight: FontWeight.bold),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(Icons.account_balance_wallet_outlined, size: 16, color: primaryAccent),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'बजट व खर्च स्थिति',
+                                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: textPrimary),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  remainingBudgetPaise >= 0
+                                      ? 'बचा: ${CurrencyUtils.formatPaise(remainingBudgetPaise)}'
+                                      : 'अधिक: ${CurrencyUtils.formatPaise(remainingBudgetPaise.abs())}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12.5,
+                                    color: remainingBudgetPaise >= 0 ? semantic.mila : semantic.diya,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(Icons.chevron_right_rounded, size: 18, color: textSecondary),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: effectiveBudgetPaise > 0
+                            ? (effectiveSpentPaise / effectiveBudgetPaise).clamp(0.0, 1.0)
+                            : 0.0,
+                        minHeight: 7,
+                        backgroundColor: semantic.cardSubtleBg,
+                        color: remainingBudgetPaise < 0 ? semantic.diya : semantic.primary,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(p.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: textPrimary)),
-                    const SizedBox(width: 4),
-                    Text('(${p.role.labelForLocale(l10n.locale.languageCode)})', style: TextStyle(fontSize: 11, color: textSecondary)),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'खर्च: ${CurrencyUtils.formatPaise(effectiveSpentPaise)}',
+                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: semantic.diya),
+                        ),
+                        Text(
+                          'बजट: ${CurrencyUtils.formatPaise(effectiveBudgetPaise)}',
+                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: textSecondary),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-              );
-            }).toList(),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+
+          // Quick Stats Strip (4 Tappable A-to-Z Pillars)
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _tabController.animateTo(4),
+                  child: _buildMetricCard(
+                    title: 'चेकलिस्ट (Tasks)',
+                    value: '${event.completedTasksCount}/${event.tasks.length}',
+                    subtext: '${event.taskCompletionPercentage.toInt()}% कार्य पूर्ण',
+                    color: semantic.secondary,
+                    cardBg: cardBg,
+                    cardBorder: cardBorder,
+                    textPrimary: textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _tabController.animateTo(3),
+                  child: _buildMetricCard(
+                    title: 'मेहमान व निमंत्रण',
+                    value: '$sentInvitesCount/${event.guests.length}',
+                    subtext: event.guests.isEmpty
+                        ? 'निमंत्रण सूची जोड़ें'
+                        : '$pendingInvitesCount बाकी • ${event.confirmedGuestCount} आएंगे',
+                    color: semantic.info,
+                    cardBg: cardBg,
+                    cardBorder: cardBorder,
+                    textPrimary: textPrimary,
+                  ),
+                ),
+              ),
+            ],
           ),
+
+          const SizedBox(height: AppSpacing.xs),
+
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _tabController.animateTo(5),
+                  child: _buildMetricCard(
+                    title: 'कुल मिला (Mila)',
+                    value: CurrencyUtils.formatPaise(totalReceived),
+                    subtext: 'शगुन प्राप्त (विवरण देखें)',
+                    color: semantic.mila,
+                    cardBg: cardBg,
+                    cardBorder: cardBorder,
+                    textPrimary: textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _tabController.animateTo(5),
+                  child: _buildMetricCard(
+                    title: 'कुल दिया / खर्च',
+                    value: CurrencyUtils.formatPaise(totalGiven),
+                    subtext: 'लेन-देन विवरण देखें',
+                    color: semantic.diya,
+                    cardBg: cardBg,
+                    cardBorder: cardBorder,
+                    textPrimary: textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
           const SizedBox(height: AppSpacing.md),
+
+          // Key Associated People Preview
+          if (event.participants.isNotEmpty) ...[
+            Text('मुख्य आयोजन भूमिकाएं', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: event.participants.map((p) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: cardBorder),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 12,
+                        backgroundColor: primaryAccent.withValues(alpha: 0.15),
+                        child: Text(
+                          p.name.trim().isNotEmpty ? p.name.trim().characters.first : '?',
+                          style: TextStyle(fontSize: 10, color: primaryAccent, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(p.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: textPrimary)),
+                      const SizedBox(width: 4),
+                      Text('(${p.role.labelForLocale(l10n.locale.languageCode)})', style: TextStyle(fontSize: 11, color: textSecondary)),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
         ],
 
         // Upcoming Activities / Next Function
@@ -2307,53 +2439,500 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
         ),
 
         const SizedBox(height: 16),
-        Text('लेन-देन (${linkedEntries.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
-        const SizedBox(height: 10),
+        ..._buildLinkedEntriesWidgets(
+          linkedEntries,
+          l10n,
+          semantic,
+          cardBg,
+          cardBorder,
+          textPrimary,
+          textSecondary,
+        ),
+      ],
+    );
+  }
 
-        if (linkedEntries.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(l10n.noTransactionsForEvent, style: TextStyle(color: textSecondary)),
+  List<Widget> _buildLinkedEntriesWidgets(
+    List<TransactionEntry> linkedEntries,
+    AppLocalizations l10n,
+    AppSemanticColors semantic,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    Color textSecondary,
+  ) {
+    return [
+      Text('लेन-देन (${linkedEntries.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
+      const SizedBox(height: 10),
+      if (linkedEntries.isEmpty)
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(l10n.noTransactionsForEvent, style: TextStyle(color: textSecondary)),
+          ),
+        )
+      else
+        ...linkedEntries.map((e) => ExpressSquish(
+              onTap: () => context.push('/entry/${e.id}'),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: cardBorder)),
+                child: Row(
+                  children: [
+                    DirectionBadge(direction: e.direction),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(e.personName ?? 'अज्ञात', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary)),
+                          Text(
+                            '${AppDateUtils.formatIsoDate(e.transactionDate, l10n.locale.languageCode)}${e.notes != null && e.notes!.isNotEmpty ? " • ${e.notes!}" : ""}',
+                            style: TextStyle(fontSize: 11, color: textSecondary),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      CurrencyUtils.formatPaise(e.amountPaise ?? 0),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        color: e.direction.isReceived ? semantic.mila : semantic.diya,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )),
+    ];
+  }
+
+  Widget _buildReciprocalPeekCard(
+    Event event,
+    AppSemanticColors semantic,
+    Color primaryAccent,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    Color textSecondary,
+  ) {
+    final hostId = event.hostPersonId;
+    if (hostId == null || hostId.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final historyAsync = ref.watch(personHistoryStatsProvider(hostId));
+
+    return historyAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (stats) {
+        final receivedPaise = stats['received_paise'] ?? 0;
+        final givenPaise = stats['given_paise'] ?? 0;
+
+        return InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => context.push('/person/$hostId'),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: cardBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: cardBorder),
             ),
-          )
-        else
-          ...linkedEntries.map((e) => ExpressSquish(
-                onTap: () => context.push('/entry/${e.id}'),
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: cardBorder)),
-                  child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.history_rounded, size: 16, color: primaryAccent),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        l10n.reciprocalHistory,
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: textPrimary),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right_rounded, size: 18, color: textSecondary),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (receivedPaise == 0 && givenPaise == 0)
+                  Text(
+                    l10n.firstExchangeWithPerson,
+                    style: TextStyle(fontSize: 12, color: textSecondary),
+                  )
+                else
+                  Row(
                     children: [
-                      DirectionBadge(direction: e.direction),
-                      const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.personName ?? 'अज्ञात', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary)),
-                            Text(
-                              '${AppDateUtils.formatIsoDate(e.transactionDate, l10n.locale.languageCode)}${e.notes != null && e.notes!.isNotEmpty ? " • ${e.notes!}" : ""}',
-                              style: TextStyle(fontSize: 11, color: textSecondary),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: semantic.milaContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.reciprocalReceivedFromThem,
+                                style: TextStyle(fontSize: 10.5, color: textSecondary, fontWeight: FontWeight.w600),
+                              ),
+                              Text(
+                                CurrencyUtils.formatPaise(receivedPaise),
+                                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: semantic.mila),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      Text(
-                        CurrencyUtils.formatPaise(e.amountPaise ?? 0),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          color: e.direction.isReceived ? semantic.mila : semantic.diya,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: semantic.diyaContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.reciprocalGivenToThem,
+                                style: TextStyle(fontSize: 10.5, color: textSecondary, fontWeight: FontWeight.w600),
+                              ),
+                              Text(
+                                CurrencyUtils.formatPaise(givenPaise),
+                                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: semantic.diya),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Dedicated Shagun & Gifts tab for Relative Events (no tent/halwai budget clutter).
+  Widget _buildRelativeShagunTab(
+    Event event,
+    List<TransactionEntry> linkedEntries,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    Color textSecondary,
+    Color primaryAccent,
+  ) {
+    final l10n = context.l10n;
+    final semantic = AppSemanticColors.of(context);
+    final totalReceived = linkedEntries
+        .where((e) => e.direction.isReceived && e.status == TransactionStatus.recorded)
+        .fold(0, (sum, e) => sum + (e.amountPaise ?? 0));
+    final totalGiven = linkedEntries
+        .where((e) => e.direction.isGiven && e.status == TransactionStatus.recorded)
+        .fold(0, (sum, e) => sum + (e.amountPaise ?? 0));
+    final hostParam = (event.hostPersonId != null && event.hostPersonId!.isNotEmpty)
+        ? '&personId=${event.hostPersonId}'
+        : '';
+    final plannedPaise = event.budgetEstimatedPaise ?? 0;
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: cardBorder),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.tr('Shagun Given', 'दिया गया शगुन', 'دیا گیا شگون'),
+                      style: TextStyle(fontSize: 12, color: textSecondary, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      CurrencyUtils.formatPaise(totalGiven),
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: semantic.diya),
+                    ),
+                  ],
                 ),
-              )),
+              ),
+              if (plannedPaise > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: semantic.infoContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        l10n.tr('Planned', 'तय शगुन', 'طے شدہ'),
+                        style: TextStyle(fontSize: 10.5, color: textSecondary),
+                      ),
+                      Text(
+                        CurrencyUtils.formatPaise(plannedPaise),
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: semantic.info),
+                      ),
+                    ],
+                  ),
+                ),
+              if (totalReceived > 0) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: semantic.milaContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(l10n.received, style: TextStyle(fontSize: 10.5, color: textSecondary)),
+                      Text(
+                        CurrencyUtils.formatPaise(totalReceived),
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: semantic.mila),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (event.hostPersonId != null && event.hostPersonId!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _buildReciprocalPeekCard(event, semantic, primaryAccent, cardBg, cardBorder, textPrimary, textSecondary),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () => context.push('/entry/new?direction=given&eventId=${event.id}$hostParam'),
+                icon: const Icon(Icons.card_giftcard_rounded, size: 17),
+                label: Text(
+                  l10n.tr('+ Give Shagun / Gift', '+ शगुन / उपहार दें', '+ شگون دیں'),
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: semantic.diya,
+                  foregroundColor: semantic.onVibrant,
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/entry/new?direction=received&eventId=${event.id}$hostParam'),
+              icon: Icon(Icons.arrow_downward_rounded, size: 16, color: semantic.mila),
+              label: Text(l10n.recordMilaShort, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: semantic.mila)),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: semantic.milaBorder),
+                padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              icon: Icon(Icons.picture_as_pdf_outlined, color: primaryAccent),
+              tooltip: 'PDF',
+              onPressed: () => _exportPdf(event, linkedEntries),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        ..._buildLinkedEntriesWidgets(
+          linkedEntries,
+          l10n,
+          semantic,
+          cardBg,
+          cardBorder,
+          textPrimary,
+          textSecondary,
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildNotesWidgets(
+    Event event,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    Color textSecondary,
+    Color primaryAccent,
+  ) {
+    final semantic = AppSemanticColors.of(context);
+    return [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('नोट्स (${event.notesList.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
+          ElevatedButton.icon(
+            onPressed: () => _showAddNoteDialog(event),
+            icon: const Icon(Icons.note_add, size: 16),
+            label: const Text('नया नोट'),
+            style: ElevatedButton.styleFrom(backgroundColor: primaryAccent, foregroundColor: semantic.onVibrant),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      if (event.notesList.isEmpty)
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('कोई नोट नहीं', style: TextStyle(color: textSecondary)),
+          ),
+        )
+      else
+        ...event.notesList.map((n) => Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: cardBorder)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.notes, color: semantic.warning, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => _showEditNoteDialog(event, n),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(n.title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textPrimary)),
+                          const SizedBox(height: 3),
+                          Text(n.content, style: TextStyle(fontSize: 12, color: textSecondary)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.edit_outlined, size: 16, color: primaryAccent),
+                    tooltip: 'संपादित करें',
+                    onPressed: () => _showEditNoteDialog(event, n),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close, size: 16, color: textSecondary),
+                    tooltip: 'हटाएं',
+                    onPressed: () async {
+                      await ref.read(eventsRepositoryProvider).deleteNote(n.id);
+                      _triggerRefresh();
+                    },
+                  ),
+                ],
+              ),
+            )),
+    ];
+  }
+
+  List<Widget> _buildRemindersWidgets(
+    Event event,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    Color textSecondary,
+    Color primaryAccent,
+  ) {
+    final semantic = AppSemanticColors.of(context);
+    return [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('अनुस्मारक (${event.reminders.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5, color: textPrimary)),
+          TextButton.icon(
+            icon: const Icon(Icons.alarm_add, size: 16),
+            label: const Text('अनुस्मारक जोड़ें'),
+            onPressed: () => _showAddReminderDialog(event),
+          ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      ...event.reminders.map((r) => Container(
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(10), border: Border.all(color: cardBorder)),
+            child: Row(
+              children: [
+                Icon(
+                  r.isEnabled ? Icons.notifications_active : Icons.notifications_off_outlined,
+                  color: r.isEnabled ? semantic.warning : textSecondary,
+                  size: 18,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(r.title, style: TextStyle(fontSize: 13, color: textPrimary, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          AppDateUtils.formatIsoDate(r.reminderDate, context.l10n.locale.languageCode),
+                          if (r.reminderTime != null && r.reminderTime!.isNotEmpty) r.reminderTime!,
+                        ].join(' • '),
+                        style: TextStyle(fontSize: 11, color: textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: r.isEnabled,
+                  activeColor: primaryAccent,
+                  onChanged: (val) async {
+                    await ref.read(eventsRepositoryProvider).toggleReminder(r.id, val);
+                    _triggerRefresh();
+                  },
+                ),
+                IconButton(
+                  icon: Icon(Icons.close, size: 16, color: textSecondary),
+                  onPressed: () async {
+                    await ref.read(eventsRepositoryProvider).deleteReminder(r.id);
+                    _triggerRefresh();
+                  },
+                ),
+              ],
+            ),
+          )),
+    ];
+  }
+
+  /// Combined Notes & Reminders tab for Relative Events (without full Organizer audit trail).
+  Widget _buildRelativeNotesAndRemindersTab(
+    Event event,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    Color textSecondary,
+    Color primaryAccent,
+  ) {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      children: [
+        ..._buildRemindersWidgets(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
+        const SizedBox(height: 18),
+        ..._buildNotesWidgets(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
       ],
     );
   }
@@ -2371,68 +2950,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
   ) {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('नोट्स (${event.notesList.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
-            ElevatedButton.icon(
-              onPressed: () => _showAddNoteDialog(event),
-              icon: const Icon(Icons.note_add, size: 16),
-              label: const Text('नया नोट'),
-              style: ElevatedButton.styleFrom(backgroundColor: primaryAccent, foregroundColor: Colors.white),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (event.notesList.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Text('कोई नोट नहीं', style: TextStyle(color: textSecondary)),
-            ),
-          )
-        else
-          ...event.notesList.map((n) => Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: cardBorder)),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.notes, color: Colors.amber, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _showEditNoteDialog(event, n),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(n.title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textPrimary)),
-                            const SizedBox(height: 3),
-                            Text(n.content, style: TextStyle(fontSize: 12, color: textSecondary)),
-                          ],
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.edit_outlined, size: 16, color: primaryAccent),
-                      tooltip: 'संपादित करें',
-                      onPressed: () => _showEditNoteDialog(event, n),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close, size: 16, color: Colors.grey),
-                      tooltip: 'हटाएं',
-                      onPressed: () async {
-                        await ref.read(eventsRepositoryProvider).deleteNote(n.id);
-                        _triggerRefresh();
-                      },
-                    ),
-                  ],
-                ),
-              )),
-      ],
+      children: _buildNotesWidgets(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
     );
   }
 
@@ -2450,65 +2968,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        // Reminders Section
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('अनुस्मारक (${event.reminders.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5, color: textPrimary)),
-            TextButton.icon(
-              icon: const Icon(Icons.alarm_add, size: 16),
-              label: const Text('अनुस्मारक जोड़ें'),
-              onPressed: () => _showAddReminderDialog(event),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ...event.reminders.map((r) => Container(
-              margin: const EdgeInsets.only(bottom: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(10), border: Border.all(color: cardBorder)),
-              child: Row(
-                children: [
-                  Icon(
-                    r.isEnabled ? Icons.notifications_active : Icons.notifications_off_outlined,
-                    color: r.isEnabled ? const Color(0xFFEAB308) : textSecondary,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(r.title, style: TextStyle(fontSize: 13, color: textPrimary, fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 2),
-                        Text(
-                          [
-                            AppDateUtils.formatIsoDate(r.reminderDate, context.l10n.locale.languageCode),
-                            if (r.reminderTime != null && r.reminderTime!.isNotEmpty) r.reminderTime!,
-                          ].join(' • '),
-                          style: TextStyle(fontSize: 11, color: textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: r.isEnabled,
-                    activeColor: primaryAccent,
-                    onChanged: (val) async {
-                      await ref.read(eventsRepositoryProvider).toggleReminder(r.id, val);
-                      _triggerRefresh();
-                    },
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close, size: 16, color: Colors.grey),
-                    onPressed: () async {
-                      await ref.read(eventsRepositoryProvider).deleteReminder(r.id);
-                      _triggerRefresh();
-                    },
-                  ),
-                ],
-              ),
-            )),
+        ..._buildRemindersWidgets(event, cardBg, cardBorder, textPrimary, textSecondary, primaryAccent),
 
         const SizedBox(height: 18),
 
@@ -3346,7 +3806,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
                     controller: budgetCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: l10n.plannedShagunOrBudget,
+                      labelText: selScope == EventScope.relative
+                          ? l10n.tr('Planned Shagun (₹)', 'तय शगुन (₹)', 'طے شدہ شگون (₹)')
+                          : l10n.tr('Estimated Budget (₹)', 'अनुमानित बजट (₹)', 'تخمینی بجٹ (₹)'),
                       prefixText: '₹ ',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     ),

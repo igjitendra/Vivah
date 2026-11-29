@@ -57,15 +57,11 @@ class DriftFamiliesRepository implements FamiliesRepository {
 
   @override
   Future<void> updateFamily(Family family) async {
-    await _db.familiesDao.updateFamily(
-      FamiliesCompanion.insert(
-        id: family.id,
-        name: family.name,
-        description: Value(family.description),
-        notes: Value(family.notes),
-        createdAt: Value(family.createdAt.toIso8601String()),
-        updatedAt: Value(DateTime.now().toIso8601String()),
-      ),
+    await _db.familiesDao.updateFamilyFields(
+      id: family.id,
+      name: family.name,
+      description: family.description,
+      notes: family.notes,
     );
   }
 

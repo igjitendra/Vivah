@@ -126,6 +126,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
 
         final createdEvent = await showModalBottomSheet<Event?>(
           context: context,
+          useRootNavigator: true,
           isScrollControlled: true,
           useSafeArea: true,
           backgroundColor: Colors.transparent,
@@ -167,6 +168,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
 
         final createdPerson = await showModalBottomSheet<Person?>(
           context: context,
+          useRootNavigator: true,
           isScrollControlled: true,
           useSafeArea: true,
           backgroundColor: Colors.transparent,
@@ -194,6 +196,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
       case VyavahaarDecodedFamily(:final payload):
         final importedOk = await showModalBottomSheet<bool>(
           context: context,
+          useRootNavigator: true,
           isScrollControlled: true,
           useSafeArea: true,
           backgroundColor: Colors.transparent,

@@ -61,12 +61,24 @@ class PeopleDao extends DatabaseAccessor<AppDatabase> with _$PeopleDaoMixin {
         .get();
   }
 
-  /// Count transactions associated with this person (used to enforce deletion protection)
+  /// Count active transactions associated with this person
   Future<int> countEntriesForPerson(String personId) async {
     final count = entries.id.count();
     final row = await (selectOnly(entries)
           ..addColumns([count])
-          ..where(entries.personId.equals(personId) & entries.archivedAt.isNull()))
+          ..where(entries.personId.equals(personId) &
+              (entries.archivedAt.isNull() | entries.archivedAt.equals(''))))
+        .getSingleOrNull();
+    return row?.read(count) ?? 0;
+  }
+
+  /// Count ALL transactions referencing this person (active or archived)
+  /// so SQLite ON DELETE RESTRICT foreign keys are always respected.
+  Future<int> countAllEntriesForPerson(String personId) async {
+    final count = entries.id.count();
+    final row = await (selectOnly(entries)
+          ..addColumns([count])
+          ..where(entries.personId.equals(personId)))
         .getSingleOrNull();
     return row?.read(count) ?? 0;
   }
@@ -364,21 +376,49 @@ class PeopleDao extends DatabaseAccessor<AppDatabase> with _$PeopleDaoMixin {
   }
 
   /// Safe deletion preserving financial records:
-  /// If the person is referenced in `entries`, do NOT delete; soft-archive instead to safeguard financial history!
+  /// If ANY entry (active or archived) references this person in `entries`,
+  /// soft-archive instead to safeguard financial history and avoid FK crashes.
   Future<bool> deletePersonSafely(String id) async {
-    final entryCount = await countEntriesForPerson(id);
-    if (entryCount > 0) {
-      // Soft-archive to preserve historical financial ledger integrity
+    final allEntryCount = await countAllEntriesForPerson(id);
+    if (allEntryCount > 0) {
       await archivePerson(id);
-      return false; // Indicating soft-archival rather than hard deletion
+      return false; // Soft-archived rather than hard deleted
     }
 
-    await transaction(() async {
-      await customStatement('DELETE FROM person_phones WHERE person_id = ?', [id]);
-      await customStatement('DELETE FROM person_emails WHERE person_id = ?', [id]);
-      await (delete(people)..where((t) => t.id.equals(id))).go();
-    });
-    return true;
+    try {
+      await transaction(() async {
+        try {
+          await customUpdate(
+            'UPDATE events SET host_person_id = NULL WHERE host_person_id = ?',
+            variables: [Variable.withString(id)],
+            updates: {attachedDatabase.events},
+          );
+        } catch (_) {}
+        await customStatement('DELETE FROM person_phones WHERE person_id = ?', [id]);
+        await customStatement('DELETE FROM person_emails WHERE person_id = ?', [id]);
+        await (delete(people)..where((t) => t.id.equals(id))).go();
+      });
+      return true;
+    } catch (_) {
+      // Fallback so tapping delete never fails silently on unexpected FK constraints
+      await archivePerson(id);
+      return false;
+    }
+  }
+
+  /// Bulk delete or safely archive a batch of selected relatives.
+  Future<({int deleted, int archived})> bulkDeleteSafely(List<String> personIds) async {
+    int deleted = 0;
+    int archived = 0;
+    for (final id in personIds) {
+      final didHardDelete = await deletePersonSafely(id);
+      if (didHardDelete) {
+        deleted++;
+      } else {
+        archived++;
+      }
+    }
+    return (deleted: deleted, archived: archived);
   }
 
   /// Duplicate Detection: Find person by phone number (checks primary and secondary)

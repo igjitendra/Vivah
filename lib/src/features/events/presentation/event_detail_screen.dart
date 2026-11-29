@@ -4277,6 +4277,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
 
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: theme.cardColor,
@@ -4659,6 +4660,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
     final peopleAsync = ref.read(activePeopleListProvider);
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       builder: (ctx) => peopleAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('त्रुटि: $e')),

@@ -1161,6 +1161,56 @@ class AppLocalizations {
   String get moreHubSubtitle => isEnglish
       ? 'Family profile, budget planner, reports & reminders'
       : (isUrdu ? 'خاندانی پروفائل، بجٹ پلانر، رپورٹس اور یاد دہانیاں' : 'परिवार प्रोफ़ाइल, बजट प्लानर, रिपोर्ट व अनुस्मारक');
+
+  // Relative Delete/Archive & Family Edit/Delete labels
+  String get personDeletedSuccess => isEnglish
+      ? 'Relative deleted successfully'
+      : (isUrdu ? 'رشتہ دار کامیابی سے حذف ہو گیا' : 'रिश्तेदार सफलतापूर्वक हटाया गया');
+  String get personArchivedSuccess => isEnglish
+      ? 'Moved out of active list while keeping ledger history safe'
+      : (isUrdu ? 'مالی ریکارڈ محفوظ رکھتے ہوئے فہرست سے ہٹا دیا گیا' : 'वित्तीय रिकॉर्ड सुरक्षित रखते हुए सूची से हटाया गया');
+  String get archiveFromDirectoryBtn => isEnglish
+      ? 'Remove from List'
+      : (isUrdu ? 'فہرست سے ہٹائیں' : 'सूची से हटाएं (Archive)');
+  String personHasTransactionsArchiveMsg(int count) => isEnglish
+      ? 'This relative has $count recorded transaction(s). Permanent deletion is locked to protect your ledger, but you can remove them from the active list (archive) without losing history.'
+      : (isUrdu ? 'اس شخص کے ساتھ $count لین دین درج ہیں، اس لیے مکمل حذف ممکن نہیں؛ البتہ آپ انہیں فعال فہرست سے ہٹا سکتے ہیں۔' : 'इस रिश्तेदार के साथ $count व्यवहार (लेन-देन) दर्ज हैं। बही-खाता सुरक्षित रखने के लिए इन्हें स्थायी रूप से नहीं हटाया जाएगा, लेकिन आप इन्हें सक्रिय सूची से हटा (आर्काइव कर) सकते हैं।');
+  String get editFamily => isEnglish
+      ? 'Edit Family'
+      : (isUrdu ? 'خاندان میں ترمیم کریں' : 'परिवार संपादित करें');
+  String get deleteFamily => isEnglish
+      ? 'Delete Family'
+      : (isUrdu ? 'خاندان حذف کریں' : 'परिवार हटाएं');
+  String get confirmDeleteFamilyTitle => isEnglish
+      ? 'Delete Family?'
+      : (isUrdu ? 'خاندان حذف کریں؟' : 'परिवार हटाएं?');
+  String confirmDeleteFamilyMsg(String name) => isEnglish
+      ? 'Remove "$name"? Linked relatives will stay safe as independent contacts.'
+      : (isUrdu ? 'کیا "$name" کو ہٹایا جائے؟ جڑے ہوئے افراد محفوظ رہیں گے۔' : 'क्या "$name" को हटाना चाहते हैं? इससे जुड़े रिश्तेदार सूची में सुरक्षित रहेंगे (केवल परिवार समूह हटेगा)।');
+  String get familyUpdatedSuccess => isEnglish
+      ? 'Family details updated successfully'
+      : (isUrdu ? 'خاندان کی تفصیل اپ ڈیٹ ہو گئی' : 'परिवार विवरण सफलतापूर्वक अपडेट हुआ');
+  String get familyDeletedSuccess => isEnglish
+      ? 'Family removed successfully'
+      : (isUrdu ? 'خاندان کامیابی سے ہٹا دیا گیا' : 'परिवार सफलतापूर्वक हटाया गया');
+  String get familyNotesLabel => isEnglish
+      ? 'Notes (Optional)'
+      : (isUrdu ? 'نوٹس (اختیاری)' : 'अन्य विवरण / नोट्स (ऐच्छिक)');
+  String get familyNotesHint => isEnglish
+      ? 'e.g. Maternal village, landline or gotra notes'
+      : (isUrdu ? 'مثال: گاؤں یا گوت کی تفصیل' : 'उदा. ननिहाल पक्ष, पता या अन्य जानकारी');
+  String get assignMembersToFamily => isEnglish
+      ? 'Add Members'
+      : (isUrdu ? 'افراد شامل کریں' : 'सदस्य जोड़ें');
+  String get removeFromFamily => isEnglish
+      ? 'Remove from family'
+      : (isUrdu ? 'خاندان سے ہٹائیں' : 'परिवार से हटाएं');
+  String get bulkDeleteSelectedTitle => isEnglish
+      ? 'Delete Selected Relatives?'
+      : (isUrdu ? 'منتخب افراد حذف کریں؟' : 'चयनित रिश्तेदार हटाएं?');
+  String bulkDeleteConfirmMsg(int count) => isEnglish
+      ? 'Remove $count selected relative(s)? Those without transactions will be deleted permanently; those with ledger history will be archived safely.'
+      : (isUrdu ? 'کیا $count منتخب افراد کو ہٹایا جائے؟ بغیر لین دین والے مکمل حذف ہوں گے اور لین دین والے محفوظ آرکائیو ہوں گے۔' : '$count चयनित रिश्तेदारों को हटाएं? बिना लेन-देन वाले स्थायी रूप से हट जाएंगे, और लेन-देन वाले बही-खाता सुरक्षित रखते हुए सूची से हटेंगे।');
 }
 
 class _AppLocalizationsDelegate

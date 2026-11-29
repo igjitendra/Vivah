@@ -129,6 +129,8 @@ class ImageStorageService {
     final theme = Theme.of(context);
     return showModalBottomSheet<ImageSource>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

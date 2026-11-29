@@ -406,22 +406,64 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
     });
   }
 
-  Future<void> _confirmDeletePerson(BuildContext context, Person person, AppLocalizations l10n) async {
+  Future<void> _confirmDeletePerson(
+    BuildContext rootContext,
+    Person person,
+    AppLocalizations l10n,
+  ) async {
     final repo = ref.read(peopleRepositoryProvider);
-    final canDelete = await repo.canDeletePerson(person.id);
+    final txCount = await repo.countPersonTransactions(person.id);
 
-    if (!context.mounted) return;
+    if (!mounted) return;
 
-    if (!canDelete) {
-      showDialog(
-        context: context,
+    final messenger = ScaffoldMessenger.of(this.context);
+    final navigator = Navigator.of(this.context);
+
+    if (txCount > 0) {
+      await showDialog<void>(
+        context: this.context,
         builder: (ctx) => AlertDialog(
           title: Text(l10n.confirmDeletePersonTitle),
-          content: Text(l10n.cannotDeletePersonWithTransactions),
+          content: Text(l10n.personHasTransactionsArchiveMsg(txCount)),
           actions: [
-            ElevatedButton(
+            TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.done),
+              child: Text(l10n.cancel),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: () async {
+                Navigator.pop(ctx);
+                try {
+                  await repo.archivePerson(person.id);
+                  ref.invalidate(activePeopleListProvider);
+                  ref.invalidate(activeFamiliesListProvider);
+                  ref.invalidate(dashboardSummaryProvider);
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.personArchivedSuccess),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  if (widget.onClose != null) {
+                    widget.onClose!();
+                  } else if (mounted && navigator.canPop()) {
+                    navigator.pop();
+                  }
+                } catch (e) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text('${l10n.errorGeneric}: $e'),
+                      backgroundColor: Colors.red,
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+              child: Text(
+                l10n.archiveFromDirectoryBtn,
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -429,8 +471,8 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
       return;
     }
 
-    showDialog(
-      context: context,
+    await showDialog<void>(
+      context: this.context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.confirmDeletePersonTitle),
         content: Text(l10n.confirmDeletePerson),
@@ -443,11 +485,35 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () async {
               Navigator.pop(ctx);
-              await repo.deletePersonSafely(person.id);
-              if (widget.onClose != null) {
-                widget.onClose!();
-              } else if (context.mounted) {
-                Navigator.pop(context);
+              try {
+                final hardDeleted = await repo.deletePersonSafely(person.id);
+                ref.invalidate(activePeopleListProvider);
+                ref.invalidate(activeFamiliesListProvider);
+                ref.invalidate(entriesListProvider(null));
+                ref.invalidate(dashboardSummaryProvider);
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      hardDeleted
+                          ? l10n.personDeletedSuccess
+                          : l10n.personArchivedSuccess,
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+                if (widget.onClose != null) {
+                  widget.onClose!();
+                } else if (mounted && navigator.canPop()) {
+                  navigator.pop();
+                }
+              } catch (e) {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text('${l10n.errorGeneric}: $e'),
+                    backgroundColor: Colors.red,
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
               }
             },
             child: Text(l10n.delete, style: const TextStyle(color: Colors.white)),
@@ -508,6 +574,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
               final person = snapshot.data;
               if (person == null) return const SizedBox.shrink();
               return PopupMenuButton<String>(
+                useRootNavigator: true,
                 icon: Icon(Icons.more_vert, color: textPrimary),
                 onSelected: (val) {
                   if (val == 'edit') _showEditPersonDialog(context, person, l10n);

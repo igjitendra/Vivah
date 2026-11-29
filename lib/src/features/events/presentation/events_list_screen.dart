@@ -186,6 +186,7 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                   const SizedBox(width: 4),
                   // Sort menu button
                   PopupMenuButton<EventSort>(
+                    useRootNavigator: true,
                     icon: Icon(Icons.sort, color: textSecondary, size: 22),
                     tooltip: 'Sort',
                     color: cardBg,
@@ -835,6 +836,7 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                     ),
                   ),
                   PopupMenuButton<String>(
+                    useRootNavigator: true,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                     icon: Icon(Icons.more_vert_rounded, size: 18, color: textSecondary),
@@ -1124,6 +1126,7 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                           ),
                   ),
                   PopupMenuButton<String>(
+                    useRootNavigator: true,
                     padding: EdgeInsets.zero,
                     color: cardBg,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

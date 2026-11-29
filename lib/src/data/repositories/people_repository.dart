@@ -27,7 +27,9 @@ abstract class PeopleRepository {
   Future<void> createPerson(Person person);
   Future<void> updatePerson(Person person);
   Future<bool> canDeletePerson(String id);
+  Future<int> countPersonTransactions(String id);
   Future<bool> deletePersonSafely(String id);
+  Future<({int deleted, int archived})> bulkDeleteSafely(List<String> personIds);
   Future<void> archivePerson(String id);
   Future<void> restorePerson(String id);
 
@@ -120,8 +122,18 @@ class DriftPeopleRepository implements PeopleRepository {
   }
 
   @override
+  Future<int> countPersonTransactions(String id) {
+    return _db.peopleDao.countEntriesForPerson(id);
+  }
+
+  @override
   Future<bool> deletePersonSafely(String id) async {
     return _db.peopleDao.deletePersonSafely(id);
+  }
+
+  @override
+  Future<({int deleted, int archived})> bulkDeleteSafely(List<String> personIds) {
+    return _db.peopleDao.bulkDeleteSafely(personIds);
   }
 
   @override

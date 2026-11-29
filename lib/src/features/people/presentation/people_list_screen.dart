@@ -56,9 +56,26 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
     super.dispose();
   }
 
+  void _showShellSnackBar(String message, {Color? backgroundColor}) {
+    if (!mounted) return;
+    final bottomPad = hasSideRail(context)
+        ? 16.0
+        : MediaQuery.paddingOf(context).bottom + 84.0;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: backgroundColor,
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(16, 0, 16, bottomPad),
+      ),
+    );
+  }
+
   void _openContactImportSheet() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
@@ -66,49 +83,77 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
           color: Theme.of(context).cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        child: ContactImportSheet(
-          onImportCompleted: () {
-            ref.invalidate(activePeopleListProvider);
-          },
+        child: SafeArea(
+          top: false,
+          child: ContactImportSheet(
+            onImportCompleted: () {
+              ref.invalidate(activePeopleListProvider);
+            },
+          ),
         ),
       ),
     );
   }
 
-  void _showAddFamilyDialog(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
-    final nameController = TextEditingController();
-    final descController = TextEditingController();
+  void _showAddOrEditFamilyDialog(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n, {
+    Family? existing,
+  }) {
+    final nameController = TextEditingController(text: existing?.name ?? '');
+    final descController = TextEditingController(text: existing?.description ?? '');
+    final notesController = TextEditingController(text: existing?.notes ?? '');
+    final isEdit = existing != null;
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.addNewFamily, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.familyName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-            const SizedBox(height: 6),
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(
-                hintText: l10n.familyNameHint,
-                filled: true,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+        title: Text(
+          isEdit ? l10n.editFamily : l10n.addNewFamily,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.familyName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: nameController,
+                autofocus: isEdit,
+                decoration: InputDecoration(
+                  hintText: l10n.familyNameHint,
+                  filled: true,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(l10n.familyDescription, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-            const SizedBox(height: 6),
-            TextField(
-              controller: descController,
-              decoration: InputDecoration(
-                hintText: l10n.familyDescriptionHint,
-                filled: true,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+              const SizedBox(height: 12),
+              Text(l10n.familyDescription, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: descController,
+                decoration: InputDecoration(
+                  hintText: l10n.familyDescriptionHint,
+                  filled: true,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Text(l10n.familyNotesLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: notesController,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  hintText: l10n.familyNotesHint,
+                  filled: true,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -119,32 +164,44 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
             onPressed: () async {
               final name = nameController.text.trim();
               if (name.isEmpty) return;
+              final cleanDesc = descController.text.trim();
+              final cleanNotes = notesController.text.trim();
 
               try {
                 final repo = ref.read(familiesRepositoryProvider);
                 final now = DateTime.now();
-                final family = Family(
-                  id: const Uuid().v4(),
-                  name: name,
-                  description: descController.text.trim().isNotEmpty ? descController.text.trim() : null,
-                  createdAt: now,
-                  updatedAt: now,
-                );
-
-                await repo.createFamily(family);
+                if (isEdit) {
+                  await repo.updateFamily(
+                    Family(
+                      id: existing.id,
+                      name: name,
+                      description: cleanDesc.isNotEmpty ? cleanDesc : null,
+                      notes: cleanNotes.isNotEmpty ? cleanNotes : null,
+                      createdAt: existing.createdAt,
+                      updatedAt: now,
+                      archivedAt: existing.archivedAt,
+                    ),
+                  );
+                } else {
+                  await repo.createFamily(
+                    Family(
+                      id: const Uuid().v4(),
+                      name: name,
+                      description: cleanDesc.isNotEmpty ? cleanDesc : null,
+                      notes: cleanNotes.isNotEmpty ? cleanNotes : null,
+                      createdAt: now,
+                      updatedAt: now,
+                    ),
+                  );
+                }
+                ref.invalidate(activeFamiliesListProvider);
 
                 if (ctx.mounted) Navigator.pop(ctx);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.familySavedSuccess)),
-                  );
-                }
+                _showShellSnackBar(
+                  isEdit ? l10n.familyUpdatedSuccess : l10n.familySavedSuccess,
+                );
               } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('${l10n.errorGeneric}: $e'), backgroundColor: Colors.red),
-                  );
-                }
+                _showShellSnackBar('${l10n.errorGeneric}: $e', backgroundColor: Colors.red);
               }
             },
             child: Text(l10n.save, style: const TextStyle(color: Colors.white)),
@@ -154,80 +211,329 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
     ).whenComplete(() {
       nameController.dispose();
       descController.dispose();
+      notesController.dispose();
     });
   }
 
-  void _showFamilyMembersSheet(BuildContext context, Family family, AppLocalizations l10n) {
-    showModalBottomSheet(
+  Future<void> _confirmDeleteFamily(
+    BuildContext context,
+    WidgetRef ref,
+    Family family,
+    AppLocalizations l10n, {
+    VoidCallback? onDeleted,
+  }) async {
+    final confirmed = await showDialog<bool>(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Consumer(
-        builder: (context, ref, _) {
-          final peopleAsync = ref.watch(activePeopleListProvider);
-          return Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.confirmDeleteFamilyTitle),
+        content: Text(l10n.confirmDeleteFamilyMsg(family.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    try {
+      await ref.read(familiesRepositoryProvider).archiveFamily(family.id);
+      ref.invalidate(activeFamiliesListProvider);
+      ref.invalidate(activePeopleListProvider);
+      onDeleted?.call();
+      _showShellSnackBar(l10n.familyDeletedSuccess);
+    } catch (e) {
+      _showShellSnackBar('${l10n.errorGeneric}: $e', backgroundColor: Colors.red);
+    }
+  }
+
+  Future<void> _showAssignMembersSheet(
+    BuildContext context,
+    Family family,
+    AppLocalizations l10n,
+  ) async {
+    final people = ref.read(activePeopleListProvider).value ?? const <Person>[];
+    if (people.isEmpty) return;
+
+    final selectedIds = people
+        .where((p) => p.familyId == family.id)
+        .map((p) => p.id)
+        .toSet();
+    final initialIds = Set<String>.from(selectedIds);
+    String searchQ = '';
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) {
+          final filtered = people.where((p) {
+            if (searchQ.isEmpty) return true;
+            return p.fullName.toLowerCase().contains(searchQ) ||
+                (p.village ?? '').toLowerCase().contains(searchQ);
+          }).toList();
+
+          return SafeArea(
+            top: false,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.78,
+              ),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  MediaQuery.viewInsetsOf(sheetCtx).bottom + AppSpacing.md,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      family.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${l10n.assignMembersToFamily} — ${family.name}',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.pop(ctx),
+                    const SizedBox(height: 8),
+                    TextField(
+                      onChanged: (v) => setSheetState(() => searchQ = v.trim().toLowerCase()),
+                      decoration: InputDecoration(
+                        hintText: l10n.searchPeopleHint,
+                        prefixIcon: const Icon(Icons.search, size: 18),
+                        filled: true,
+                        isDense: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Flexible(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: filtered.length,
+                        itemBuilder: (_, idx) {
+                          final p = filtered[idx];
+                          final checked = selectedIds.contains(p.id);
+                          return CheckboxListTile(
+                            value: checked,
+                            dense: true,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(p.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            subtitle: p.relationshipLabel != null ? Text(p.relationshipLabel!) : null,
+                            onChanged: (v) {
+                              setSheetState(() {
+                                if (v == true) {
+                                  selectedIds.add(p.id);
+                                } else {
+                                  selectedIds.remove(p.id);
+                                }
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          final toAdd = selectedIds.difference(initialIds).toList();
+                          final toRemove = initialIds.difference(selectedIds).toList();
+                          final repo = ref.read(peopleRepositoryProvider);
+                          if (toAdd.isNotEmpty) {
+                            await repo.bulkAssignFamily(toAdd, family.id);
+                          }
+                          if (toRemove.isNotEmpty) {
+                            await repo.bulkAssignFamily(toRemove, null);
+                          }
+                          ref.invalidate(activePeopleListProvider);
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          _showShellSnackBar(l10n.familyUpdatedSuccess);
+                        },
+                        child: Text(l10n.save, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      ),
                     ),
                   ],
                 ),
-                if (family.description != null && family.description!.isNotEmpty)
-                  Text(family.description!, style: const TextStyle(fontSize: 13, color: Colors.grey)),
-                const Divider(height: 20),
-                peopleAsync.when(
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (err, _) => Text('${l10n.errorGeneric}: $err'),
-                  data: (people) {
-                    final members = people.where((p) => p.familyId == family.id).toList();
-                    if (members.isEmpty) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: Center(
-                          child: Text(
-                            l10n.noFamilyMembersYet,
-                            style: const TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _showFamilyMembersSheet(BuildContext context, Family initialFamily, AppLocalizations l10n) {
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => Consumer(
+        builder: (sheetCtx, ref, _) {
+          final peopleAsync = ref.watch(activePeopleListProvider);
+          final families = ref.watch(activeFamiliesListProvider).asData?.value;
+          final family = families?.firstWhere(
+                (f) => f.id == initialFamily.id,
+                orElse: () => initialFamily,
+              ) ??
+              initialFamily;
+
+          return SafeArea(
+            top: false,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.78,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.md),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                family.name,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                              ),
+                              if (family.description != null && family.description!.isNotEmpty)
+                                Text(
+                                  family.description!,
+                                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+                                ),
+                              if (family.notes != null && family.notes!.isNotEmpty)
+                                Text(
+                                  family.notes!,
+                                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                ),
+                            ],
                           ),
                         ),
-                      );
-                    }
-                    return ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: members.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (context, idx) {
-                        final m = members[idx];
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            child: Text(m.fullName.isNotEmpty ? m.fullName[0] : '?'),
+                        IconButton(
+                          tooltip: l10n.editFamily,
+                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          onPressed: () => _showAddOrEditFamilyDialog(
+                            sheetCtx,
+                            ref,
+                            l10n,
+                            existing: family,
                           ),
-                          title: Text(m.fullName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Text(m.relationshipLabel ?? l10n.relativeDefault),
-                          trailing: const Icon(Icons.chevron_right, size: 18),
-                          onTap: () {
-                            Navigator.pop(ctx);
-                            widget.onOpenPersonDetail?.call(m.id);
-                          },
-                        );
-                      },
-                    );
-                  },
+                        ),
+                        IconButton(
+                          tooltip: l10n.deleteFamily,
+                          icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                          onPressed: () => _confirmDeleteFamily(
+                            sheetCtx,
+                            ref,
+                            family,
+                            l10n,
+                            onDeleted: () {
+                              if (ctx.mounted) Navigator.pop(ctx);
+                            },
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 18),
+                    Flexible(
+                      child: peopleAsync.when(
+                        loading: () => const Center(child: CircularProgressIndicator()),
+                        error: (err, _) => Text('${l10n.errorGeneric}: $err'),
+                        data: (people) {
+                          final members = people.where((p) => p.familyId == family.id).toList();
+                          if (members.isEmpty) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: Center(
+                                child: Text(
+                                  l10n.noFamilyMembersYet,
+                                  style: const TextStyle(color: Colors.grey, fontSize: 14),
+                                ),
+                              ),
+                            );
+                          }
+                          return ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: members.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1),
+                            itemBuilder: (_, idx) {
+                              final m = members[idx];
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: CircleAvatar(
+                                  child: Text(m.fullName.isNotEmpty ? m.fullName[0] : '?'),
+                                ),
+                                title: Text(m.fullName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                subtitle: Text(m.relationshipLabel ?? l10n.relativeDefault),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      tooltip: l10n.removeFromFamily,
+                                      icon: const Icon(Icons.person_remove_outlined, size: 18, color: Colors.grey),
+                                      onPressed: () async {
+                                        await ref.read(peopleRepositoryProvider).bulkAssignFamily([m.id], null);
+                                        ref.invalidate(activePeopleListProvider);
+                                      },
+                                    ),
+                                    const Icon(Icons.chevron_right, size: 18),
+                                  ],
+                                ),
+                                onTap: () {
+                                  Navigator.pop(ctx);
+                                  widget.onOpenPersonDetail?.call(m.id);
+                                },
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.group_add_outlined, size: 18),
+                        label: Text(l10n.assignMembersToFamily),
+                        onPressed: () => _showAssignMembersSheet(sheetCtx, family, l10n),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-              ],
+              ),
             ),
           );
         },
@@ -269,11 +575,9 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
           _isMultiSelectMode = false;
           _selectedPersonIds.clear();
         });
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('परिवार सफलतापूर्वक अपडेट किया गया')));
+        _showShellSnackBar('परिवार सफलतापूर्वक अपडेट किया गया');
       } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('त्रुटि: $e'), backgroundColor: Colors.red));
-        }
+        _showShellSnackBar('त्रुटि: $e', backgroundColor: Colors.red);
       }
     }
   }
@@ -307,11 +611,9 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
           _isMultiSelectMode = false;
           _selectedPersonIds.clear();
         });
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('टैग सफलतापूर्वक लगाया गया')));
+        _showShellSnackBar('टैग सफलतापूर्वक लगाया गया');
       } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('त्रुटि: $e'), backgroundColor: Colors.red));
-        }
+        _showShellSnackBar('त्रुटि: $e', backgroundColor: Colors.red);
       }
     }
   }
@@ -326,6 +628,50 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
     final selected = allPeople.where((p) => _selectedPersonIds.contains(p.id)).toList();
     if (selected.isEmpty) return;
     await ContactsService.exportAndShareCsv(selected);
+  }
+
+  Future<void> _handleBulkDeleteSelected(AppLocalizations l10n) async {
+    if (_selectedPersonIds.isEmpty) return;
+    final count = _selectedPersonIds.length;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.bulkDeleteSelectedTitle),
+        content: Text(l10n.bulkDeleteConfirmMsg(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      final res = await ref.read(peopleRepositoryProvider).bulkDeleteSafely(_selectedPersonIds.toList());
+      ref.invalidate(activePeopleListProvider);
+      ref.invalidate(activeFamiliesListProvider);
+      ref.invalidate(dashboardSummaryProvider);
+      if (!mounted) return;
+      setState(() {
+        _isMultiSelectMode = false;
+        _selectedPersonIds.clear();
+      });
+      final totalRemoved = res.deleted + res.archived;
+      _showShellSnackBar(
+        l10n.isEnglish
+            ? 'Removed $totalRemoved relative(s) (${res.deleted} deleted, ${res.archived} archived).'
+            : '$totalRemoved रिश्तेदार हटाए गए (${res.deleted} स्थायी, ${res.archived} सुरक्षित आर्काइव)।',
+      );
+    } catch (e) {
+      _showShellSnackBar('${l10n.errorGeneric}: $e', backgroundColor: Colors.red);
+    }
   }
 
   @override
@@ -398,16 +744,27 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                         icon: const Icon(Icons.file_download, size: 20),
                         onPressed: () => _handleBulkExportCsv(people),
                       ),
+                      IconButton(
+                        tooltip: l10n.deletePerson,
+                        icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                        onPressed: _selectedPersonIds.isEmpty ? null : () => _handleBulkDeleteSelected(l10n),
+                      ),
                       familiesAsync.when(
                         data: (fams) => PopupMenuButton<String>(
+                          useRootNavigator: true,
                           icon: const Icon(Icons.more_vert, size: 20),
                           onSelected: (val) {
                             if (val == 'family') _handleBulkAssignFamily(people, fams);
                             if (val == 'tag') _handleBulkAddTag();
+                            if (val == 'delete') _handleBulkDeleteSelected(l10n);
                           },
                           itemBuilder: (ctx) => [
                             const PopupMenuItem(value: 'family', child: Text('परिवार से जोड़ें')),
                             const PopupMenuItem(value: 'tag', child: Text('टैग लगाएं')),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Text(l10n.deletePerson, style: const TextStyle(color: Colors.red)),
+                            ),
                           ],
                         ),
                         loading: () => const SizedBox.shrink(),
@@ -516,6 +873,7 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                         border: Border.all(color: _activeSort != PeopleSort.nameAsc ? primaryAccent : cardBorder),
                       ),
                       child: PopupMenuButton<PeopleSort>(
+                        useRootNavigator: true,
                         tooltip: 'सॉर्ट करें',
                         icon: Icon(
                           Icons.sort_rounded,
@@ -688,6 +1046,7 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                 )
               : _buildFamiliesTab(
                   familiesAsync: familiesAsync,
+                  peopleAsync: peopleAsync,
                   cardBg: cardBg,
                   cardBorder: cardBorder,
                   primaryAccent: primaryAccent,
@@ -738,7 +1097,7 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                 scale: 0.94,
                 onTap: _currentTab == 0
                     ? widget.onNewPerson
-                    : () => _showAddFamilyDialog(context, ref, l10n),
+                    : () => _showAddOrEditFamilyDialog(context, ref, l10n),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   decoration: BoxDecoration(
@@ -1119,6 +1478,7 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                             onPressed: () => ProfileShareActions.showRelativeShareSheet(context, p),
                           ),
                           PopupMenuButton<String>(
+                            useRootNavigator: true,
                             tooltip: 'व्यवहार जोड़ें',
                             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                             padding: EdgeInsets.zero,
@@ -1226,6 +1586,7 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
 
   Widget _buildFamiliesTab({
     required AsyncValue<List<Family>> familiesAsync,
+    required AsyncValue<List<Person>> peopleAsync,
     required Color cardBg,
     required Color cardBorder,
     required Color primaryAccent,
@@ -1233,6 +1594,14 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
     required Color textSecondary,
     required AppLocalizations l10n,
   }) {
+    final allPeople = peopleAsync.asData?.value ?? const <Person>[];
+    final Map<String, int> memberCounts = {};
+    for (final p in allPeople) {
+      if (p.familyId != null && p.familyId!.isNotEmpty) {
+        memberCounts[p.familyId!] = (memberCounts[p.familyId!] ?? 0) + 1;
+      }
+    }
+
     return familiesAsync.when(
       loading: () => Center(child: CircularProgressIndicator(color: primaryAccent)),
       error: (err, stack) => Center(child: Text('${l10n.errorGeneric}: $err', style: const TextStyle(color: Colors.red))),
@@ -1240,7 +1609,8 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
         final filtered = families.where((f) {
           if (_searchQuery.isEmpty) return true;
           return f.name.toLowerCase().contains(_searchQuery) ||
-              (f.description ?? '').toLowerCase().contains(_searchQuery);
+              (f.description ?? '').toLowerCase().contains(_searchQuery) ||
+              (f.notes ?? '').toLowerCase().contains(_searchQuery);
         }).toList();
 
         if (filtered.isEmpty) {
@@ -1277,6 +1647,7 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
           itemCount: filtered.length,
           itemBuilder: (context, index) {
             final f = filtered[index];
+            final memberCount = memberCounts[f.id] ?? 0;
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: ExpressCard(
@@ -1302,19 +1673,65 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                             f.name,
                             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textPrimary),
                           ),
-                          if (f.description != null && f.description!.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            Text(
-                              f.description!,
-                              style: TextStyle(color: textSecondary, fontSize: 12),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                          const SizedBox(height: 3),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (f.description != null && f.description!.isNotEmpty)
+                                Text(
+                                  f.description!,
+                                  style: TextStyle(color: textSecondary, fontSize: 12),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: primaryAccent.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '$memberCount ${l10n.membersCount}',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: primaryAccent,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right, color: textSecondary, size: 20),
+                    IconButton(
+                      tooltip: l10n.editFamily,
+                      icon: Icon(Icons.edit_outlined, color: textSecondary, size: 19),
+                      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                      padding: EdgeInsets.zero,
+                      onPressed: () => _showAddOrEditFamilyDialog(context, ref, l10n, existing: f),
+                    ),
+                    PopupMenuButton<String>(
+                      useRootNavigator: true,
+                      icon: Icon(Icons.more_vert, color: textSecondary, size: 19),
+                      constraints: const BoxConstraints(minWidth: 32, minHeight: 34),
+                      padding: EdgeInsets.zero,
+                      onSelected: (val) {
+                        if (val == 'members') _showFamilyMembersSheet(context, f, l10n);
+                        if (val == 'edit') _showAddOrEditFamilyDialog(context, ref, l10n, existing: f);
+                        if (val == 'delete') _confirmDeleteFamily(context, ref, f, l10n);
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'edit', child: Text(l10n.editFamily)),
+                        PopupMenuItem(value: 'members', child: Text(l10n.assignMembersToFamily)),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text(l10n.deleteFamily, style: const TextStyle(color: Colors.red)),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),

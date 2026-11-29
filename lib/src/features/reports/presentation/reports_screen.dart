@@ -60,6 +60,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Future<void> _pickHeroPeriod(AppLocalizations l10n, AppSemanticColors semantic) async {
     final chosen = await showModalBottomSheet<ReportHeroPeriod>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
@@ -68,35 +70,38 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           border: Border(top: BorderSide(color: semantic.cardBorder)),
         ),
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: AppSpacing.md),
-              decoration: BoxDecoration(
-                color: semantic.cardBorder,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            for (final p in ReportHeroPeriod.values)
-              ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                leading: Icon(
-                  p == _heroPeriod ? Icons.radio_button_checked : Icons.radio_button_off,
-                  color: p == _heroPeriod ? semantic.primary : semantic.textSecondary,
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: semantic.cardBorder,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                title: Text(
-                  _heroPeriodLabel(l10n, p),
-                  style: TextStyle(
-                    fontWeight: p == _heroPeriod ? FontWeight.w800 : FontWeight.w600,
-                    color: semantic.textPrimary,
+              ),
+              for (final p in ReportHeroPeriod.values)
+                ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  leading: Icon(
+                    p == _heroPeriod ? Icons.radio_button_checked : Icons.radio_button_off,
+                    color: p == _heroPeriod ? semantic.primary : semantic.textSecondary,
                   ),
+                  title: Text(
+                    _heroPeriodLabel(l10n, p),
+                    style: TextStyle(
+                      fontWeight: p == _heroPeriod ? FontWeight.w800 : FontWeight.w600,
+                      color: semantic.textPrimary,
+                    ),
+                  ),
+                  onTap: () => Navigator.of(ctx).pop(p),
                 ),
-                onTap: () => Navigator.of(ctx).pop(p),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -112,6 +117,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   ) async {
     final chosen = await showModalBottomSheet<String?>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => DraggableScrollableSheet(

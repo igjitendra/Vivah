@@ -326,6 +326,8 @@ Future<void> showAddBudgetExpenseSheet({
 
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,
@@ -658,6 +660,8 @@ Future<void> showAddInstallmentSheet({
 
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,
@@ -791,6 +795,8 @@ Future<void> showExpenseDetailSheet({
 
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,
@@ -990,6 +996,8 @@ Future<void> showAddFundArrangementSheet({
 
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,
@@ -1227,6 +1235,8 @@ Future<void> showRecordRepaymentSheet({
 
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,
@@ -1345,6 +1355,8 @@ Future<void> showArrangementDetailSheet({
 
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,
@@ -1536,6 +1548,8 @@ Future<void> showAddCategoryPresetsSheet({
 
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,

@@ -798,6 +798,8 @@ Future<void> showStreakOptionSheet<T>({
   final semantic = AppSemanticColors.of(context);
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,
@@ -937,6 +939,8 @@ Future<void> showStreakInfoSheet({
   final accent = tint ?? semantic.primary;
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,

@@ -13,6 +13,8 @@ Future<void> showAppStylePickerSheet(BuildContext context) {
   final semantic = AppSemanticColors.of(context);
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
     backgroundColor: semantic.cardBg,
     showDragHandle: true,
     isScrollControlled: true,

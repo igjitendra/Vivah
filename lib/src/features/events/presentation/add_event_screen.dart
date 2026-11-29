@@ -195,6 +195,8 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
   void _showEventTypePickerSheet(BuildContext context, AppLocalizations l10n, List<String> customTypes) {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
@@ -465,6 +467,8 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
     final searchCtrl = TextEditingController();
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Consumer(

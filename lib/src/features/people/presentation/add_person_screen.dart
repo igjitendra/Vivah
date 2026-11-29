@@ -91,6 +91,8 @@ class _AddPersonScreenState extends ConsumerState<AddPersonScreen> {
   void _openContactImportSheet() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(

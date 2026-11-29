@@ -109,7 +109,6 @@ class MoreScreen extends ConsumerWidget {
                     index: 0,
                     child: ExpressHeadline(
                       title: l10n.moreTitle,
-                      subtitle: l10n.moreHubSubtitle,
                     ),
                   ),
                   const SizedBox(height: 18),

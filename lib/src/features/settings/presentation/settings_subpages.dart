@@ -165,7 +165,6 @@ class AppearanceSettingsPage extends ConsumerWidget {
 
     return SettingsSubPageScaffold(
       title: l10n.appearanceSection,
-      subtitle: l10n.appearanceSubtitle,
       isExpressStyle: isExpress,
       isCompact: uiPrefs.compactMode,
       children: [
@@ -181,7 +180,6 @@ class AppearanceSettingsPage extends ConsumerWidget {
                       : Icons.brightness_auto_outlined),
               tint: semantic.warning,
               title: l10n.themeModeLabel,
-              subtitle: l10n.themeGallerySubtitle,
               value: modeLabel,
               onTap: () => showStreakOptionSheet<ThemeMode>(
                 context: context,
@@ -216,7 +214,6 @@ class AppearanceSettingsPage extends ConsumerWidget {
               icon: Icons.palette_outlined,
               tint: semantic.primary,
               title: l10n.themeAndColors,
-              subtitle: l10n.themeAndColorsSubtitle,
               value: paletteLabel,
               trailing: Container(
                 width: 18,
@@ -234,7 +231,6 @@ class AppearanceSettingsPage extends ConsumerWidget {
               icon: Icons.style_outlined,
               tint: semantic.info,
               title: l10n.appStyleTitle,
-              subtitle: l10n.appStyleSubtitle,
               value: isExpress ? l10n.styleExpressTitle : l10n.styleClassicTitle,
               onTap: () => showAppStylePickerSheet(context),
             ),
@@ -249,7 +245,6 @@ class AppearanceSettingsPage extends ConsumerWidget {
               icon: Icons.auto_awesome_outlined,
               tint: semantic.mila,
               title: l10n.animationsLabel,
-              subtitle: l10n.animationsSubtitle,
               value: uiPrefs.animationsEnabled,
               onChanged: (v) =>
                   ref.read(uiPreferencesProvider.notifier).setAnimationsEnabled(v),
@@ -259,7 +254,6 @@ class AppearanceSettingsPage extends ConsumerWidget {
               icon: Icons.compress_rounded,
               tint: semantic.secondary,
               title: l10n.compactModeLabel,
-              subtitle: l10n.compactModeSubtitle,
               value: uiPrefs.compactMode,
               onChanged: (v) =>
                   ref.read(uiPreferencesProvider.notifier).setCompactMode(v),
@@ -297,7 +291,6 @@ class PreferencesSettingsPage extends ConsumerWidget {
 
     return SettingsSubPageScaffold(
       title: l10n.preferencesSection,
-      subtitle: l10n.preferencesSubtitle,
       isExpressStyle: isExpress,
       isCompact: uiPrefs.compactMode,
       children: [
@@ -333,7 +326,6 @@ class PreferencesSettingsPage extends ConsumerWidget {
               icon: Icons.bolt_rounded,
               tint: semantic.warning,
               title: l10n.keyboardShortcuts,
-              subtitle: l10n.desktopShortcutsHint,
               onTap: () => ShortcutsSheet.show(context),
             ),
           ],
@@ -444,7 +436,6 @@ class _DataBackupSettingsPageState
 
     return SettingsSubPageScaffold(
       title: l10n.dataSection,
-      subtitle: l10n.dataBackupSubtitle,
       isExpressStyle: isExpress,
       isCompact: uiPrefs.compactMode,
       children: [
@@ -462,7 +453,6 @@ class _DataBackupSettingsPageState
               icon: Icons.folder_zip_outlined,
               tint: semantic.mila,
               title: l10n.backup,
-              subtitle: l10n.backupZipHint,
               value: '.zip',
               onTap: _handleBackupTap,
             ),
@@ -471,7 +461,6 @@ class _DataBackupSettingsPageState
               icon: Icons.restore_page_outlined,
               tint: semantic.info,
               title: l10n.restore,
-              subtitle: l10n.restoreZipHint,
               value: '.zip / .json',
               onTap: _handleRestoreTap,
             ),
@@ -488,45 +477,32 @@ class _DataBackupSettingsPageState
             tint: semantic.mila,
           ),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: semantic.milaContainer,
               borderRadius: BorderRadius.circular(isExpress ? 22 : 18),
               border: Border.all(color: semantic.milaBorder),
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ExpressBlob(
-                  size: 40,
+                  size: 38,
                   color: semantic.milaBadgeBg,
                   shape: ExpressShape.cookie,
                   child: Icon(
                     Icons.verified_user_outlined,
                     color: semantic.mila,
-                    size: 20,
+                    size: 19,
                   ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.offlineGuaranteeTitle,
-                        style: ExpressType.titleMedium(
-                          color: semantic.textPrimary,
-                          weight: FontWeight.w800,
-                        ).copyWith(fontSize: 15.5),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        l10n.offlineGuaranteeSubtitle,
-                        style: ExpressType.bodySmall(
-                          color: semantic.textSecondary,
-                        ).copyWith(fontSize: 12.5, height: 1.4),
-                      ),
-                    ],
+                  child: Text(
+                    l10n.offlineGuaranteeTitle,
+                    style: ExpressType.titleMedium(
+                      color: semantic.textPrimary,
+                      weight: FontWeight.w800,
+                    ).copyWith(fontSize: 15),
                   ),
                 ),
               ],
@@ -747,7 +723,6 @@ class AboutVyavahaarPage extends ConsumerWidget {
 
     return SettingsSubPageScaffold(
       title: l10n.aboutAppTitle,
-      subtitle: l10n.aboutAppSubtitle,
       isExpressStyle: isExpress,
       isCompact: uiPrefs.compactMode,
       children: [
@@ -808,51 +783,6 @@ class AboutVyavahaarPage extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 22),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: semantic.cardBg,
-            borderRadius: BorderRadius.circular(isExpress ? 24 : 20),
-            border: Border.all(color: semantic.cardBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  ExpressBlob(
-                    size: 36,
-                    color: semantic.milaContainer,
-                    shape: ExpressShape.flower,
-                    child: Icon(
-                      Icons.shield_outlined,
-                      size: 18,
-                      color: semantic.mila,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.aboutPhilosophyTitle,
-                      style: ExpressType.titleMedium(
-                        color: semantic.textPrimary,
-                        weight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.aboutPhilosophyBody,
-                style: ExpressType.bodyMedium(
-                  color: semantic.textSecondary,
-                ).copyWith(height: 1.55, fontSize: 13.5),
-              ),
-            ],
-          ),
-        ),
         const SizedBox(height: 18),
         SettingsAdaptiveGroup(
           isExpress: isExpress,
@@ -862,7 +792,6 @@ class AboutVyavahaarPage extends ConsumerWidget {
               icon: Icons.auto_stories_outlined,
               tint: semantic.primary,
               title: l10n.onboardingAppTour,
-              subtitle: l10n.onboardingTourSubtitle,
               onTap: () => context.push('/onboarding?fromSettings=true'),
             ),
             SettingsAdaptiveRow(
@@ -889,7 +818,6 @@ class AboutVyavahaarPage extends ConsumerWidget {
               icon: Icons.bolt_rounded,
               tint: semantic.warning,
               title: l10n.keyboardShortcuts,
-              subtitle: l10n.desktopShortcutsHint,
               onTap: () => ShortcutsSheet.show(context),
             ),
             SettingsAdaptiveRow(

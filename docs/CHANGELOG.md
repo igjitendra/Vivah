@@ -5,6 +5,29 @@
 
 ---
 
+## [1.4.22] — 2026-11-29
+
+### Changed & Polished
+- **App-Wide Short Labels & Guide Text Cleanup**:
+  - Shortened Home quick-action and summary header keys (`reports` -> `Reports` / `रिपोर्ट`, `upcomingEvents` -> `Events` / `आयोजन`, `upcomingReminders` -> `Reminders` / `यादें`) in `lib/src/core/localization/app_localizations.dart` so dashboard tiles never wrap awkwardly or truncate with ellipses.
+  - Shortened verbose helper hints, placeholder strings, empty-state messages, search hints, and section titles across Ledger, Events, People, Entries, Contacts Import (`ContactImportSheet`), Duplicate Review (`DuplicateReviewDialog`), Budget (`BudgetHubScreen`), Reports (`ReportsScreen`, `VyavahaarYearHeatmap`), QR Share Sheets (`EventQrSheet`, `VyavahaarQrShareSheet`), and Onboarding (`OnboardingScreen`).
+  - Removed redundant headline subtitles and bulky explanatory/privacy guide boxes from `MoreScreen`, `SettingsScreen`, `SettingsSubPages` (`AppearanceSettingsPage`, `PreferencesSettingsPage`, `DataBackupSettingsPage`, `AboutVyavahaarPage`), `ThemeGalleryScreen`, `ReportsScreen`, and `BudgetHubScreen` for a cleaner, scannable UI.
+
+---
+
+## [1.4.21] — 2026-11-29
+
+### Changed & Fixed
+- **Budget & Kharch Planner UI/UX Overhaul (`BudgetHubScreen`, `AppLocalizations`)**:
+  - Redesigned `_BudgetHeroSummaryCard` in `lib/src/features/budget/presentation/budget_hub_screen.dart` with active event scope label, inline `Set Budget` action pill when `plannedBudgetPaise == 0`, smart utilization/committed deal badge, Paid vs Remaining/Over-by progress captions, frosted 3-column summary tray with vertical dividers (`Total Paid`, `Vendor Balance`, `Return Balance`), and isolated ledger badge.
+  - Replaced horizontally scrolling/clipping tab pills in `_BudgetTabBar` with a 4-equal-column segmented icon-and-label bar using `Expanded` + `FittedBox`, eliminating right-edge tab clipping (`Borrowe...`) across narrow mobile screens and localized Hindi/Urdu labels.
+  - Upgraded `_OverviewTab` with non-duplicative quick-due action tiles (`Pending to Vendors`, `Borrowed to Return`), green repayment progress bar inside Borrowed overview, interactive category empty-state CTAs, color-coded category progress bars, and `Recent Expenses` preview list.
+  - Replaced form/filter labels reused as card captions (`Amount Taken (₹) *`, `Total Deal (₹ Optional)`, `Pending Only`, `Add Borrowed Help`) with dedicated concise display keys in `lib/src/core/localization/app_localizations.dart` (`budgetShortTakenLabel`, `budgetShortDealLabel`, `budgetShortAddBorrowBtn`, `budgetActiveCountSuffix`, `budgetUsedLabel`, `budgetOverByLabel`, `budgetSetupBtn`, `budgetQuickVendorDueTitle`, `budgetQuickBorrowDueTitle`, `budgetRecentExpensesLabel`, and contextual empty-state hints).
+  - Elevated bottom quick-entry actions into an opaque pill dock (`ExpressTone.filled` primary `Add Expense` + `ExpressTone.tonal` secondary `Add Borrowed`) with extra `ListView` bottom clearance so scrolled cards never bleed behind floating buttons.
+  - Added widget tests in `test/unit/budget_hub_screen_test.dart`.
+
+---
+
 ## [1.4.20] — 2026-11-28
 
 ### Fixed

@@ -1284,8 +1284,8 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _searchQuery.isNotEmpty
-                        ? 'खोज के अनुसार कोई व्यक्ति नहीं मिला।'
-                        : 'अपने रिश्तेदारों को जोड़ने के लिए "+ नया व्यक्ति" पर टैप करें या ऊपर दिए बटन से फ़ोन संपर्क आयात करें।',
+                        ? 'कोई व्यक्ति नहीं मिला'
+                        : 'नया व्यक्ति जोड़ें या संपर्क आयात करें',
                     style: TextStyle(color: textSecondary, fontSize: 13),
                     textAlign: TextAlign.center,
                   ),

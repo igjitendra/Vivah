@@ -177,7 +177,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
                 ),
               ),
               IconButton(
-                tooltip: 'कार्यक्रम संपादित करें (Edit Event)',
+                tooltip: 'संपादित करें',
                 icon: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                   decoration: BoxDecoration(
@@ -204,18 +204,18 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
                 onSelected: (val) => _handleMenuAction(val, event, linkedEntries),
                 itemBuilder: (ctx) => [
                   PopupMenuItem(value: 'qr', child: Text(l10n.viewEventQr)),
-                  const PopupMenuItem(value: 'edit', child: Text('पूर्ण विवरण संपादित करें (Full Edit)')),
-                  const PopupMenuItem(value: 'duplicate', child: Text('प्रतिलिपि बनाएं (Duplicate)')),
-                  const PopupMenuItem(value: 'share', child: Text('निमंत्रण साझा करें (Share)')),
-                  const PopupMenuItem(value: 'export_pdf', child: Text('बही-खाता PDF निर्यात')),
-                  const PopupMenuItem(value: 'export_csv', child: Text('Excel CSV निर्यात')),
+                  const PopupMenuItem(value: 'edit', child: Text('संपादित करें')),
+                  const PopupMenuItem(value: 'duplicate', child: Text('प्रतिलिपि बनाएं')),
+                  const PopupMenuItem(value: 'share', child: Text('साझा करें')),
+                  const PopupMenuItem(value: 'export_pdf', child: Text('PDF निर्यात')),
+                  const PopupMenuItem(value: 'export_csv', child: Text('CSV निर्यात')),
                   const PopupMenuDivider(),
                   if (!event.isArchived)
-                    const PopupMenuItem(value: 'archive', child: Text('संग्रहीत करें (Archive)'))
+                    const PopupMenuItem(value: 'archive', child: Text('संग्रहीत करें'))
                   else
-                    const PopupMenuItem(value: 'restore', child: Text('पुनर्स्थापित करें (Restore)')),
-                  const PopupMenuItem(value: 'cancel', child: Text('रद्द करें (Cancel)', style: TextStyle(color: Colors.orange))),
-                  const PopupMenuItem(value: 'delete', child: Text('हटाएं (Delete Safely)', style: TextStyle(color: Colors.red))),
+                    const PopupMenuItem(value: 'restore', child: Text('पुनर्स्थापित करें')),
+                  const PopupMenuItem(value: 'cancel', child: Text('रद्द करें', style: TextStyle(color: Colors.orange))),
+                  const PopupMenuItem(value: 'delete', child: Text('हटाएं', style: TextStyle(color: Colors.red))),
                 ],
               ),
             ],
@@ -947,7 +947,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('रस्में व उत्सव सूची (${event.functions.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
+            Text('रस्में (${event.functions.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
             ElevatedButton.icon(
               onPressed: () => _showAddFunctionDialog(event),
               icon: const Icon(Icons.add, size: 16),
@@ -961,7 +961,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
           Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
-              child: Text('अभी कोई रस्म नहीं जुड़ी है। ऊपर "नई रस्म" पर टैप करें।', style: TextStyle(color: textSecondary)),
+              child: Text('कोई रस्म नहीं', style: TextStyle(color: textSecondary)),
             ),
           )
         else
@@ -1041,7 +1041,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('संबद्ध लोग व भूमिकाएं (${event.participants.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
+            Text('संबद्ध लोग (${event.participants.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
             ElevatedButton.icon(
               onPressed: () => _showAddParticipantSheet(event),
               icon: const Icon(Icons.person_add, size: 16),
@@ -1055,7 +1055,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
           Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
-              child: Text('अभी कोई व्यक्ति नहीं जुड़ा है। मेजबान, दुल्हन या आयोजक जोड़ने के लिए ऊपर टैप करें।', style: TextStyle(color: textSecondary)),
+              child: Text('कोई व्यक्ति नहीं', style: TextStyle(color: textSecondary)),
             ),
           )
         else
@@ -1744,7 +1744,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
           Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
-              child: Text('चेकलिस्ट में कोई कार्य नहीं है। ऊपर "नया कार्य" जोड़ें।', style: TextStyle(color: textSecondary)),
+              child: Text('कोई कार्य नहीं', style: TextStyle(color: textSecondary)),
             ),
           )
         else
@@ -2307,7 +2307,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
         ),
 
         const SizedBox(height: 16),
-        Text('संबद्ध लेन-देन इतिहास (${linkedEntries.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
+        Text('लेन-देन (${linkedEntries.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
         const SizedBox(height: 10),
 
         if (linkedEntries.isEmpty)
@@ -2375,7 +2375,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('निर्देश व नोट्स (${event.notesList.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
+            Text('नोट्स (${event.notesList.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textPrimary)),
             ElevatedButton.icon(
               onPressed: () => _showAddNoteDialog(event),
               icon: const Icon(Icons.note_add, size: 16),
@@ -2389,7 +2389,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
           Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
-              child: Text('कोई नोट उपलब्ध नहीं है। ऊपर "नया नोट" पर टैप करें।', style: TextStyle(color: textSecondary)),
+              child: Text('कोई नोट नहीं', style: TextStyle(color: textSecondary)),
             ),
           )
         else
@@ -2454,7 +2454,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Sing
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('ऑफ़लाइन अनुस्मारक (${event.reminders.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5, color: textPrimary)),
+            Text('अनुस्मारक (${event.reminders.length})', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5, color: textPrimary)),
             TextButton.icon(
               icon: const Icon(Icons.alarm_add, size: 16),
               label: const Text('अनुस्मारक जोड़ें'),

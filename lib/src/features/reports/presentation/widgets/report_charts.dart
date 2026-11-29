@@ -180,15 +180,7 @@ class _VyavahaarYearHeatmapState extends State<VyavahaarYearHeatmap> {
                         color: widget.accentColor,
                       ),
                     )
-                  : Text(
-                      widget.localeCode == 'en'
-                          ? 'Tap any square to inspect day total'
-                          : 'किसी भी दिन की राशि देखने के लिए बॉक्स पर टैप करें',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: semantic.textSecondary,
-                      ),
-                    ),
+                  : const SizedBox.shrink(),
             ),
             const SizedBox(width: 8),
             // Intensity Legend

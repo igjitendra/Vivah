@@ -544,11 +544,6 @@ class _ContactImportSheetState extends ConsumerState<ContactImportSheet> {
                       l10n.importFromContacts,
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textPrimary),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '100% ऑफ़लाइन व सुरक्षित • कोई डेटा बाहर नहीं जाता',
-                      style: TextStyle(fontSize: 11.5, color: textSecondary),
-                    ),
                   ],
                 ),
               ),
@@ -562,8 +557,8 @@ class _ContactImportSheetState extends ConsumerState<ContactImportSheet> {
           if (ContactsService.isPhoneContactsSupported)
             _buildOptionCard(
               icon: Icons.person_search_outlined,
-              title: 'फ़ोन डायरेक्टरी से एक संपर्क चुनें',
-              subtitle: 'फ़ोन की संपर्क सूची से तुरंत एक व्यक्ति चुनें और विवरण भरें',
+              title: 'एक संपर्क चुनें',
+              subtitle: 'फ़ोन संपर्क से',
               onTap: _handlePickSingle,
               cardBg: cardBg,
               cardBorder: cardBorder,
@@ -578,8 +573,8 @@ class _ContactImportSheetState extends ConsumerState<ContactImportSheet> {
           if (ContactsService.isPhoneContactsSupported)
             _buildOptionCard(
               icon: Icons.checklist_rtl_rounded,
-              title: 'सभी संपर्क सूची देखें व एक साथ आयात करें',
-              subtitle: 'फ़ोन के सभी संपर्कों में से पसंदीदा रिश्तेदारों को चुनकर जोड़ें',
+              title: 'अनेक संपर्क आयात करें',
+              subtitle: 'एक साथ चुनें',
               onTap: _handleFetchAllPhoneContacts,
               cardBg: cardBg,
               cardBorder: cardBorder,
@@ -594,7 +589,7 @@ class _ContactImportSheetState extends ConsumerState<ContactImportSheet> {
           _buildOptionCard(
             icon: Icons.file_present_outlined,
             title: l10n.importVCard,
-            subtitle: 'Google Contacts, iCloud या Outlook से निर्यातित .vcf फ़ाइल से आयात करें',
+            subtitle: '.vcf फ़ाइल चुनें',
             onTap: _handleImportVCard,
             cardBg: cardBg,
             cardBorder: cardBorder,

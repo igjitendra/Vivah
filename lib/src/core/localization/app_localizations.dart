@@ -27,11 +27,11 @@ class AppLocalizations {
   String get today => isEnglish ? 'Today' : (isUrdu ? 'آج' : 'आज');
   String get yesterday => isEnglish ? 'Yesterday' : (isUrdu ? 'کل' : 'कल');
   String get customDate => isEnglish ? 'Pick Date' : (isUrdu ? 'کیلنڈر' : 'कैलेंडर');
-  String get searchRelativeHint => isEnglish ? 'Search by name, relation or village...' : (isUrdu ? 'نام، رشتہ یا گاؤں سے تلاش کریں...' : 'नाम, रिश्ता या गाँव से खोजें...');
-  String get quickAddRelative => isEnglish ? '+ New Relative' : (isUrdu ? '+ نیا شخص شامل کریں' : '+ नया व्यक्ति जोड़ें');
-  String get selectRelativeTapHint => isEnglish ? 'Tap to choose or create a person *' : (isUrdu ? 'شخص منتخب کرنے کے لیے ٹیپ کریں *' : 'व्यक्ति या रिश्तेदार चुनने के लिए टैप करें *');
-  String get shagunReceivedSubtitle => isEnglish ? 'Money / Gift received from relative' : (isUrdu ? 'خاندان سے تحفہ یا رقم ملی' : 'पारिवारिक शगुन / न्योता प्राप्त हुआ');
-  String get shagunGivenSubtitle => isEnglish ? 'Money / Gift given to relative' : (isUrdu ? 'رشتہ داروں کو دیا گیا شگون' : 'रिश्तेदारी में दिया गया शगुन / भेंट');
+  String get searchRelativeHint => isEnglish ? 'Search name...' : (isUrdu ? 'نام تلاش کریں...' : 'नाम खोजें...');
+  String get quickAddRelative => isEnglish ? '+ New Relative' : (isUrdu ? '+ نیا شخص' : '+ नया व्यक्ति');
+  String get selectRelativeTapHint => isEnglish ? 'Select person *' : (isUrdu ? 'شخص چنیں *' : 'व्यक्ति चुनें *');
+  String get shagunReceivedSubtitle => isEnglish ? 'Cash / Gift received' : (isUrdu ? 'ملا شگون' : 'मिला शगुन / भेंट');
+  String get shagunGivenSubtitle => isEnglish ? 'Cash / Gift given' : (isUrdu ? 'دیا شگون' : 'दिया शगुन / भेंट');
   String get amountInWords => isEnglish ? 'Amount in words' : (isUrdu ? 'الفاظ میں رقم' : 'शब्दों में राशि');
   String get quickGiftsTitle => isEnglish ? 'Suggested Gifts' : (isUrdu ? 'تجویز کردہ تحائف' : 'सुझाए गए उपहार');
   String get quickNotesTitle => isEnglish ? 'Quick Tags' : (isUrdu ? 'فوری ٹیگز' : 'त्वरित टैग');
@@ -83,12 +83,12 @@ class AppLocalizations {
   String get newTransaction => isEnglish ? 'New Transaction' : (isUrdu ? 'نیا لین دین' : 'नया व्यवहार');
   String get transactions => isEnglish ? 'Transactions' : (isUrdu ? 'لین دین' : 'व्यवहार');
   String get recordNewTransaction => isEnglish ? 'Record New Transaction' : (isUrdu ? 'نیا لین دین درج کریں' : 'नया व्यवहार दर्ज करें');
-  String get searchLedgerHint => isEnglish ? 'Search person, village or event...' : (isUrdu ? 'شخص، گاؤں یا تقریب تلاش کریں...' : 'व्यक्ति, गाँव या कार्यक्रम खोजें...');
-  String get noTransactionsFound => isEnglish ? 'No transactions found' : (isUrdu ? 'کوئی لین دین نہیں ملا' : 'कोई व्यवहार नहीं मिला');
-  String get noResultsFound => isEnglish ? 'No results found' : (isUrdu ? 'کوئی نتیجہ نہیں ملا' : 'कोई परिणाम नहीं मिला');
-  String get noEntriesYet => isEnglish ? 'No transactions yet' : (isUrdu ? 'ابھی کوئی لین دین نہیں ہے' : 'अभी कोई व्यवहार नहीं है');
-  String get tryDifferentSearch => isEnglish ? 'Try a different search term' : (isUrdu ? 'مختلف الفاظ سے تلاش کرنے کی کوشش کریں' : 'अलग नाम या शब्द से खोजें');
-  String get recordFirstTransaction => isEnglish ? 'Tap below to record your first transaction' : (isUrdu ? 'اپنا پہلا لین دین درج کرنے کے لیے نیچے ٹیپ کریں' : 'नीचे बटन दबाकर पहला व्यवहार दर्ज करें');
+  String get searchLedgerHint => isEnglish ? 'Search...' : (isUrdu ? 'تلاش کریں...' : 'खोजें...');
+  String get noTransactionsFound => isEnglish ? 'No transactions' : (isUrdu ? 'کوئی لین دین نہیں' : 'कोई व्यवहार नहीं');
+  String get noResultsFound => isEnglish ? 'No results' : (isUrdu ? 'کوئی نتیجہ نہیں' : 'कोई परिणाम नहीं');
+  String get noEntriesYet => isEnglish ? 'No entries yet' : (isUrdu ? 'ابھی کوئی اندراج نہیں' : 'कोई प्रविष्टि नहीं');
+  String get tryDifferentSearch => isEnglish ? 'Try another keyword' : (isUrdu ? 'دوسرا لفظ آزمائیں' : 'दूसरे नाम से खोजें');
+  String get recordFirstTransaction => isEnglish ? 'Add first transaction' : (isUrdu ? 'پہلا لین دین درج کریں' : 'पहली प्रविष्टि जोड़ें');
   String get offlineNotice => isEnglish ? '100% Offline & Private' : (isUrdu ? '100% آف لائن اور نجی' : '100% ऑफ़लाइन और सुरक्षित');
   String get planned => statusPlanned;
   String get transactionDetails => isEnglish ? 'Transaction Details' : (isUrdu ? 'لین دین کی تفصیلات' : 'व्यवहार विवरण');
@@ -97,8 +97,8 @@ class AppLocalizations {
   String get statusRecorded => isEnglish ? 'Recorded' : (isUrdu ? 'درج شدہ' : 'दर्ज किया गया');
   String get statusPlanned => isEnglish ? 'Planned' : (isUrdu ? 'منصوبہ بندی' : 'योजना');
   String get statusCancelled => isEnglish ? 'Cancelled' : (isUrdu ? 'منسوخ' : 'रद्द');
-  String get notes => isEnglish ? 'Notes / Description' : (isUrdu ? 'نوٹس / تفصیلات' : 'टिप्पणी / विवरण');
-  String get notesPlaceholder => isEnglish ? 'e.g. Wedding gift given...' : (isUrdu ? 'مثال: شادی کا تحفہ...' : 'उदा. अमित के विवाह में दिया गया शगुन...');
+  String get notes => isEnglish ? 'Notes' : (isUrdu ? 'نوٹس' : 'नोट्स');
+  String get notesPlaceholder => isEnglish ? 'Add note...' : (isUrdu ? 'نوٹ لکھیں...' : 'नोट लिखें...');
   String get saveTransaction => isEnglish ? 'Save Transaction' : (isUrdu ? 'لین دین محفوظ کریں' : 'व्यवहार सहेजें');
   String get deleteTransaction => isEnglish ? 'Delete Transaction' : (isUrdu ? 'لین دین حذف کریں' : 'व्यवहार हटाएं');
   String get confirmDeleteTransaction => isEnglish
@@ -132,27 +132,27 @@ class AppLocalizations {
   String get quickShagun => isEnglish ? 'Quick Shagun' : (isUrdu ? 'فوری شگون' : 'त्वरित शगुन');
   String get addItem => isEnglish ? 'Add Gift Item' : (isUrdu ? 'تحفہ شامل کریں' : 'भेंट/सामान जोड़ें');
   String get itemName => isEnglish ? 'Item Name' : (isUrdu ? 'شے کا نام' : 'सामान का नाम');
-  String get itemNameHint => isEnglish ? 'e.g. Gold ring, Saree, Sweets' : (isUrdu ? 'مثال: سونے کی انگوٹھی، ساڑھی' : 'उदा. सोने की अंगूठी, साड़ी, मिठाई');
+  String get itemNameHint => isEnglish ? 'e.g. Ring, Saree' : (isUrdu ? 'مثال: انگوٹھی، ساڑھی' : 'उदा. अंगूठी, साड़ी');
   String get quantity => isEnglish ? 'Quantity' : (isUrdu ? 'مقدار' : 'मात्रा');
   String get unit => isEnglish ? 'Unit' : (isUrdu ? 'اکائی' : 'इकाई');
-  String get customCeremony => isEnglish ? 'Custom Ceremony' : (isUrdu ? 'دیگر تقریب' : 'कस्टम कार्यक्रम');
-  String get customCeremonyHint => isEnglish ? 'e.g. Birthday, Naming Ceremony, Upanayana' : (isUrdu ? 'مثال: سالگرہ، نام رکھنے کی تقریب' : 'उदा. जन्मदिन, नामकरण, जनेऊ');
-  String get selectEventType => isEnglish ? 'Select Event Type' : (isUrdu ? 'تقریب کی قسم منتخب کریں' : 'कार्यक्रम का प्रकार चुनें');
-  String get customEventTypes => isEnglish ? 'Custom Types' : (isUrdu ? 'اپنی بنائی گئی اقسام' : 'कस्टम प्रकार');
-  String get standardEventTypes => isEnglish ? 'Standard Ceremonies' : (isUrdu ? 'روایتی تقاریب' : 'पारंपरिक कार्यक्रम');
-  String get addNewEventType => isEnglish ? 'Create New Event Type' : (isUrdu ? 'نیا قسم بنائیں' : 'नया प्रकार बनाएं');
-  String get customEventTypeHint => isEnglish ? 'e.g. Kua Pujan, Jalwa, Shop Opening' : (isUrdu ? 'مثال: کنواں پوجن، دکان افتتاح' : 'जैसे: कुआं पूजन, जलवा पूजन, दुकान उद्घाटन, सत्यनारायण कथा');
-  String get enterCustomEventType => isEnglish ? 'Enter event type name' : (isUrdu ? 'تقریب کی قسم کا نام درج کریں' : 'कार्यक्रम के प्रकार का नाम लिखें');
-  String get saveAndSelect => isEnglish ? 'Save & Select' : (isUrdu ? 'محفوظ کریں اور منتخب کریں' : 'सहेजें व चुनें');
-  String get deleteCustomTypeConfirm => isEnglish ? 'Remove this custom type?' : (isUrdu ? 'کیا یہ قسم ہٹائیں؟' : 'क्या यह कस्टम प्रकार हटाना चाहते हैं?');
-  String get customTypeDeleted => isEnglish ? 'Custom type removed' : (isUrdu ? 'قسم ہٹا دی گئی' : 'कस्टम प्रकार हटा दिया गया');
-  String get searchEventTypeHint => isEnglish ? 'Search ceremony or event type...' : (isUrdu ? 'تقریب تلاش کریں...' : 'कार्यक्रम का प्रकार खोजें...');
-  String get suggestedRelationshipsTitle => isEnglish ? 'Common Relationships' : (isUrdu ? 'عام رشتے' : 'सामान्य संबंध');
-  String get suggestedCeremoniesTitle => isEnglish ? 'Popular Ceremonies' : (isUrdu ? 'مشہور تقاریب' : 'लोकप्रिय कार्यक्रम');
+  String get customCeremony => isEnglish ? 'Custom' : (isUrdu ? 'دیگر' : 'अन्य');
+  String get customCeremonyHint => isEnglish ? 'Ceremony name' : (isUrdu ? 'تقریب کا نام' : 'रस्म का नाम');
+  String get selectEventType => isEnglish ? 'Event Type' : (isUrdu ? 'تقریب کی قسم' : 'प्रकार चुनें');
+  String get customEventTypes => isEnglish ? 'Custom' : (isUrdu ? 'اپنی اقسام' : 'कस्टम');
+  String get standardEventTypes => isEnglish ? 'Ceremonies' : (isUrdu ? 'تقاریب' : 'पारंपरिक');
+  String get addNewEventType => isEnglish ? '+ New Type' : (isUrdu ? '+ نئی قسم' : '+ नया प्रकार');
+  String get customEventTypeHint => isEnglish ? 'Event type' : (isUrdu ? 'تقریب کا نام' : 'प्रकार लिखें');
+  String get enterCustomEventType => isEnglish ? 'Type name' : (isUrdu ? 'نام درج کریں' : 'नाम लिखें');
+  String get saveAndSelect => isEnglish ? 'Save' : (isUrdu ? 'محفوظ کریں' : 'सहेजें');
+  String get deleteCustomTypeConfirm => isEnglish ? 'Remove?' : (isUrdu ? 'ہٹائیں؟' : 'हटाएं?');
+  String get customTypeDeleted => isEnglish ? 'Removed' : (isUrdu ? 'ہٹا دی گئی' : 'हटा दिया गया');
+  String get searchEventTypeHint => isEnglish ? 'Search...' : (isUrdu ? 'تلاش کریں...' : 'खोजें...');
+  String get suggestedRelationshipsTitle => isEnglish ? 'Relationships' : (isUrdu ? 'رشتے' : 'संबंध');
+  String get suggestedCeremoniesTitle => isEnglish ? 'Ceremonies' : (isUrdu ? 'تقاریب' : 'कार्यक्रम');
 
   // People & Relatives
-  String get peopleTitle => isEnglish ? 'People & Relatives' : (isUrdu ? 'لوگ اور رشتہ دار' : 'लोग व रिश्तेदार');
-  String get searchPeopleHint => isEnglish ? 'Search by name, phone or village...' : (isUrdu ? 'نام، فون یا گاؤں سے تلاش کریں...' : 'नाम, फोन या गाँव से खोजें...');
+  String get peopleTitle => isEnglish ? 'People' : (isUrdu ? 'افراد' : 'लोग');
+  String get searchPeopleHint => isEnglish ? 'Search name or phone...' : (isUrdu ? 'نام یا فون...' : 'नाम या फ़ोन...');
   String get newPerson => isEnglish ? 'New Person' : (isUrdu ? 'نیا شخص' : 'नया व्यक्ति');
   String get addNewPerson => isEnglish ? 'Add New Person' : (isUrdu ? 'نیا شخص شامل کریں' : 'नया व्यक्ति जोड़ें');
   String get personName => isEnglish ? 'Full Name *' : (isUrdu ? 'مکمل نام *' : 'पूरा नाम *');
@@ -225,8 +225,8 @@ class AppLocalizations {
   String get whatsapp => isEnglish ? 'WhatsApp' : (isUrdu ? 'واٹس ایپ' : 'व्हाट्सएप');
 
   // Events
-  String get eventsTitle => isEnglish ? 'Family Events' : (isUrdu ? 'خاندانی تقاریب' : 'पारिवारिक कार्यक्रम');
-  String get searchEventsHint => isEnglish ? 'Search event name or venue...' : (isUrdu ? 'تقریب کا نام یا مقام تلاش کریں...' : 'कार्यक्रम का नाम या स्थल खोजें...');
+  String get eventsTitle => isEnglish ? 'Events' : (isUrdu ? 'تقاریب' : 'कार्यक्रम');
+  String get searchEventsHint => isEnglish ? 'Search events...' : (isUrdu ? 'تقریب تلاش کریں...' : 'कार्यक्रम खोजें...');
   String get newEvent => isEnglish ? 'New Event' : (isUrdu ? 'نئی تقریب' : 'नया कार्यक्रम');
   String get createNewEvent => isEnglish ? 'Create New Event' : (isUrdu ? 'نئی تقریب بنائیں' : 'नया कार्यक्रम बनाएं');
   String get eventName => isEnglish ? 'Event Name *' : (isUrdu ? 'تقریب کا نام *' : 'कार्यक्रम का नाम *');
@@ -347,87 +347,87 @@ class AppLocalizations {
   // Dashboard
   String get dashboardTitle => isEnglish ? 'Home' : (isUrdu ? 'ہوم' : 'होम');
   String get quickActions => isEnglish ? 'Quick Actions' : (isUrdu ? 'فوری اقدامات' : 'त्वरित कार्य');
-  String get newEntrySubtitle => isEnglish ? 'Record cash or gift entry' : (isUrdu ? 'نقد رقم یا تحفہ درج کریں' : 'रुपये या भेंट की नई प्रविष्टि करें');
-  String get newEventSubtitle => isEnglish ? 'Wedding, birthday or celebration' : (isUrdu ? 'شادی، سالگرہ یا تقریب' : 'शादी, जन्मदिन या पारिवारिक उत्सव');
-  String get newPersonSubtitle => isEnglish ? 'Relative, friend or family member' : (isUrdu ? 'رشتہ دار، دوست یا فیملی ممبر' : 'रिश्तेदार, मित्र या परिवार का सदस्य');
+  String get newEntrySubtitle => isEnglish ? 'Cash or gift' : (isUrdu ? 'نقد یا تحفہ' : 'नकद या उपहार');
+  String get newEventSubtitle => isEnglish ? 'Ceremony or celebration' : (isUrdu ? 'تقریب یا جشن' : 'उत्सव या समारोह');
+  String get newPersonSubtitle => isEnglish ? 'Relative or friend' : (isUrdu ? 'رشتہ دار یا دوست' : 'रिश्तेदार या मित्र');
 
   // Settings
   String get settingsTitle => isEnglish ? 'Settings' : (isUrdu ? 'ترتیبات' : 'सेटिंग्स');
   String get themeAndColors => isEnglish ? 'Themes & Colors' : (isUrdu ? 'تھیم اور رنگ' : 'थीम और रंग');
-  String get themeAndColorsSubtitle => isEnglish ? 'Light, Dark, and 18+ Color Palettes' : (isUrdu ? 'لائٹ، ڈارک اور 18+ رنگ پیلیٹ' : 'लाइट, डार्क और 18+ रंग पैलेट');
+  String get themeAndColorsSubtitle => isEnglish ? 'Light, Dark & palettes' : (isUrdu ? 'لائٹ، ڈارک اور پیلیٹ' : 'लाइट, डार्क व पैलेट');
   String get selectLanguage => isEnglish ? 'Language' : (isUrdu ? 'زبان منتخب کریں' : 'भाषा चुनें');
-  String get selectLanguageSubtitle => isEnglish ? '22 Indian Languages + English' : (isUrdu ? '22 ہندوستانی زبانیں + انگریزی' : '22 भारतीय भाषाएं + English');
+  String get selectLanguageSubtitle => isEnglish ? '22 languages + English' : (isUrdu ? '22 زبانیں + انگریزی' : '22 भाषाएं + English');
   String get selectLanguageTitle => isEnglish ? 'Select Language' : (isUrdu ? 'زبان منتخب کریں' : 'भाषा चुनें');
   String get searchLanguageHint => isEnglish ? 'Search language...' : (isUrdu ? 'زبان تلاش کریں...' : 'भाषा खोजें...');
   String scheduledLanguagesSubtitle(int count) => isEnglish
-      ? 'All 22 Scheduled Indian Languages ($count + English)'
-      : (isUrdu ? 'تمام 22 ہندوستانی زبانیں ($count + انگریزی)' : 'संविधान की 8वीं अनुसूची की सभी 22 भारतीय भाषाएं ($count + English)');
+      ? '$count languages + English'
+      : (isUrdu ? '$count زبانیں + انگریزی' : '$count भाषाएं + English');
   String languageChangedTo(String lang) => isEnglish
       ? 'Language changed to: $lang'
       : (isUrdu ? 'زبان تبدیل ہو گئی: $lang' : 'भाषा बदली गई: $lang');
 
   String get backup => isEnglish ? 'Offline Backup' : (isUrdu ? 'آف لائن بیک اپ' : 'ऑफ़लाइन बैकअप');
-  String get backupSubtitle => isEnglish ? 'Encrypted backup on your device' : (isUrdu ? 'محفوظ بیک اپ فائل حاصل کریں' : 'सुरक्षित बैकअप अपने डिवाइस पर लें');
+  String get backupSubtitle => isEnglish ? 'Offline encrypted backup' : (isUrdu ? 'آف لائن بیک اپ' : 'ऑफ़लाइन सुरक्षित बैकअप');
   String get restore => isEnglish ? 'Restore Data' : (isUrdu ? 'ڈیٹا بحال کریں' : 'डेटा पुनर्स्थापना');
-  String get restoreSubtitle => isEnglish ? 'Restore from encrypted backup file' : (isUrdu ? 'بیک اپ فائل سے بحال کریں' : 'सुरक्षित बैकअप फ़ाइल से पुनर्स्थापित करें');
-  String get reports => isEnglish ? 'Reports & Export' : (isUrdu ? 'رپورٹس اور ایکسپورٹ' : 'रिपोर्ट्स व निर्यात');
-  String get reportsSubtitle => isEnglish ? 'Export PDF and CSV ledger records' : (isUrdu ? 'پی ڈی ایف اور سی ایس وی برآمد کریں' : 'पीडीएफ़ और सीएसवी प्रारूप में निकालें');
+  String get restoreSubtitle => isEnglish ? 'From backup file' : (isUrdu ? 'بیک اپ فائل سے' : 'बैकअप फ़ाइल से');
+  String get reports => isEnglish ? 'Reports' : (isUrdu ? 'رپورٹس' : 'रिपोर्ट');
+  String get reportsSubtitle => isEnglish ? 'PDF and CSV' : (isUrdu ? 'پی ڈی ایف اور سی ایس وی' : 'PDF व CSV');
   String get displayAndPreferences => isEnglish ? 'Display & Preferences' : (isUrdu ? 'ڈسپلے اور ترجیحات' : 'भाषा और प्राथमिकताएं');
   String get reportsAndReminders => isEnglish ? 'Reports & Reminders' : (isUrdu ? 'رپورٹس اور یاد دہانیاں' : 'रिपोर्ट्स और अनुस्मारक');
   String get offlineBackupAndRestore => isEnglish ? 'Offline Backup & Restore' : (isUrdu ? 'آف لائن بیک اپ اور بحالی' : 'ऑफ़लाइन बैकअप और पुनर्स्थापना');
   String get privacySecurity => isEnglish ? 'Privacy & Security' : (isUrdu ? 'رازداری اور سیکیورٹی' : 'गोपनीयता और सुरक्षा');
   String get offlineGuaranteed => isEnglish ? '100% Offline & Private' : (isUrdu ? '100% آف لائن اور محفوظ' : '100% ऑफ़लाइन और सुरक्षित');
   String get privacyPolicyNotice => isEnglish
-      ? 'Vyavahaar does not send your family records to any external cloud or server. All data stays strictly private on your device.'
-      : (isUrdu ? 'ویوہار آپ کے ریکارڈ کو کسی کلاؤڈ پر نہیں بھیجتا۔ تمام ڈیٹا آپ کے آلے پر محفوظ ہے۔' : 'व्यवहार आपके पारिवारिक रिकॉर्ड्स को किसी भी बाहरी सर्वर या क्लाउड पर नहीं भेजता। आपका सारा डेटा केवल आपके डिवाइस में सुरक्षित रहता है।');
+      ? 'All records stay offline on your device.'
+      : (isUrdu ? 'تمام ڈیٹا آپ کے آلے پر آف لائن رہتا ہے۔' : 'आपका सारा डेटा केवल डिवाइस में ऑफ़लाइन रहता है।');
   String get enterBackupPassword => isEnglish ? 'Enter Backup Password' : (isUrdu ? 'بیک اپ پاس ورڈ درج کریں' : 'बैकअप पासवर्ड दर्ज करें');
-  String get backupPasswordHint => isEnglish ? 'Password (minimum 6 characters)' : (isUrdu ? 'پاس ورڈ (کم از کم 6 حروف)' : 'पासवर्ड (कम से कम 6 अक्षर)');
-  String get enterRestorePassword => isEnglish ? 'Enter Decryption Password' : (isUrdu ? 'ڈکرپشن پاس ورڈ درج کریں' : 'डिक्रिप्शन पासवर्ड दर्ज करें');
-  String get restorePasswordHint => isEnglish ? 'Password used during backup' : (isUrdu ? 'بیک اپ کے وقت استعمال کیا گیا پاس ورڈ' : 'बैकअप बनाते समय उपयोग किया गया पासवर्ड');
+  String get backupPasswordHint => isEnglish ? 'Min 6 characters' : (isUrdu ? 'کم از کم 6 حروف' : 'कम से कम 6 अक्षर');
+  String get enterRestorePassword => isEnglish ? 'Enter Password' : (isUrdu ? 'پاس ورڈ درج کریں' : 'पासवर्ड दर्ज करें');
+  String get restorePasswordHint => isEnglish ? 'Backup password' : (isUrdu ? 'بیک اپ پاس ورڈ' : 'बैकअप पासवर्ड');
   String get appVersion => isEnglish ? 'App Version' : (isUrdu ? 'ایپ کا ورژن' : 'ऐप संस्करण');
 
   // Reminders
   String get reminders => isEnglish ? 'Reminders' : (isUrdu ? 'یاد دہانیاں' : 'अनुस्मारक');
   String get remindersTitle => isEnglish ? 'Reminders' : (isUrdu ? 'یاد دہانیاں' : 'अनुस्मारक');
-  String get remindersSubtitle => isEnglish ? 'Upcoming transactions and events' : (isUrdu ? 'آنے والے لین دین اور تقاریب' : 'आगामी व्यवहार और आयोजनों की सूची');
-  String get noReminders => isEnglish ? 'No reminders yet' : (isUrdu ? 'کوئی یاد دہانی نہیں ہے' : 'कोई अनुस्मारक नहीं है।');
-  String get noRemindersSubtitle => isEnglish ? 'Set reminders for upcoming events or transactions' : (isUrdu ? 'آنے والی تقاریب کے لیے یاد دہانی سیٹ کریں' : 'आगामी आयोजनों या व्यवहार के लिए याद दिलाएं।');
+  String get remindersSubtitle => isEnglish ? 'Events & entries' : (isUrdu ? 'تقاریب اور لین دین' : 'कार्यक्रम व व्यवहार');
+  String get noReminders => isEnglish ? 'No reminders' : (isUrdu ? 'کوئی یاد دہانی نہیں' : 'कोई अनुस्मारक नहीं');
+  String get noRemindersSubtitle => isEnglish ? 'Tap + to add' : (isUrdu ? 'نئی یاد دہانی شامل کریں' : 'नया अनुस्मारक जोड़ें');
   String get reminderDeleted => isEnglish ? 'Reminder deleted' : (isUrdu ? 'یاد دہانی حذف کر دی گئی' : 'अनुस्मारक हटाया गया');
   String get datePrefix => isEnglish ? 'Date: ' : (isUrdu ? 'تاریخ: ' : 'दिनांक: ');
-  String get newReminder => isEnglish ? 'New Reminder' : (isUrdu ? 'نئی یاد دہانی' : 'नया अनुस्मारक बनाएं');
+  String get newReminder => isEnglish ? 'New Reminder' : (isUrdu ? 'نئی یاد دہانی' : 'नया अनुस्मारक');
   String get reminderTitleLabel => isEnglish ? 'Title *' : (isUrdu ? 'عنوان *' : 'शीर्षक *');
-  String get reminderTitleHint => isEnglish ? 'e.g. Wedding gift follow-up' : (isUrdu ? 'مثال: شادی کا تحفہ' : 'उदा. शादी में शगुन देना है');
+  String get reminderTitleHint => isEnglish ? 'e.g. Wedding gift' : (isUrdu ? 'مثال: شادی کا تحفہ' : 'उदा. शादी शगुन');
   String get changeDate => isEnglish ? 'Change' : (isUrdu ? 'تبدیل کریں' : 'बदलें');
   String get change => changeDate;
-  String get notesOptional => isEnglish ? 'Notes (Optional)' : (isUrdu ? 'نوٹس (اختیاری)' : 'टिप्पणी (वैकल्पिक)');
-  String get notesOptionalHint => isEnglish ? 'Add extra details' : (isUrdu ? 'اضافی تفصیلات لکھیں' : 'अतिरिक्त विवरण लिखें');
+  String get notesOptional => isEnglish ? 'Notes' : (isUrdu ? 'نوٹس' : 'टिप्पणी');
+  String get notesOptionalHint => isEnglish ? 'Optional note' : (isUrdu ? 'تفصیل لکھیں' : 'विवरण लिखें');
   String get notesHint => notesOptionalHint;
 
   // Reports
-  String get completeLedgerPdf => isEnglish ? 'Complete Ledger (PDF)' : (isUrdu ? 'مکمل بہی کھاتہ (پی ڈی ایف)' : 'सम्पूर्ण बही-खाता (PDF)');
-  String get completeLedgerPdfSubtitle => isEnglish ? 'All received and given transactions with dates and events' : (isUrdu ? 'تمام ملا و دیا لین دین، تاریخ اور تقریب کے ساتھ' : 'सभी मिला व दिया व्यवहार, दिनांक व कार्यक्रम के साथ A4 प्रिंट');
-  String get receivedOnlyPdf => isEnglish ? 'Total Received Report (PDF)' : (isUrdu ? 'کل ملا رپورٹ (پی ڈی ایف)' : 'कुल मिला रिपोर्ट (PDF)');
-  String get receivedOnlyPdfSubtitle => isEnglish ? 'Details of cash and gifts received only' : (isUrdu ? 'صرف موصولہ رقم اور تحائف کی تفصیلات' : 'केवल प्राप्त हुए नकद व उपहारों का विवरण');
-  String get givenOnlyPdf => isEnglish ? 'Total Given Report (PDF)' : (isUrdu ? 'کل دیا رپورٹ (پی ڈی ایف)' : 'कुल दिया रिपोर्ट (PDF)');
-  String get givenOnlyPdfSubtitle => isEnglish ? 'Details of cash and gifts given only' : (isUrdu ? 'صرف دیے گئے رقم اور تحائف کی تفصیلات' : 'केवल दिए गए नकद व उपहारों का विवरण');
-  String get csvExport => isEnglish ? 'Excel / CSV Data Export' : (isUrdu ? 'ایکسل / سی ایس وی ڈیٹا ایکسپورٹ' : 'एक्सेल / सीएसवी डेटा निर्यात');
-  String get csvExportSubtitle => isEnglish ? 'Microsoft Excel compatible (UTF-8 BOM), all columns' : (isUrdu ? 'مائیکروسافٹ ایکسل ہم آہنگ، تمام کالم' : 'माइक्रोसॉफ्ट एक्सेल संगत (UTF-8 BOM), सभी पंक्तियां और कॉलम');
+  String get completeLedgerPdf => isEnglish ? 'Complete Ledger (PDF)' : (isUrdu ? 'مکمل بہی کھاتہ (PDF)' : 'सम्पूर्ण बही-खाता (PDF)');
+  String get completeLedgerPdfSubtitle => isEnglish ? 'All received & given entries' : (isUrdu ? 'تمام ملا و دیا اندراجات' : 'सभी मिला व दिया व्यवहार');
+  String get receivedOnlyPdf => isEnglish ? 'Received Report (PDF)' : (isUrdu ? 'وصولی رپورٹ (PDF)' : 'मिला रिपोर्ट (PDF)');
+  String get receivedOnlyPdfSubtitle => isEnglish ? 'Cash & gifts received' : (isUrdu ? 'موصولہ رقم و تحائف' : 'प्राप्त नकद व उपहार');
+  String get givenOnlyPdf => isEnglish ? 'Given Report (PDF)' : (isUrdu ? 'ادائیگی رپورٹ (PDF)' : 'दिया रिपोर्ट (PDF)');
+  String get givenOnlyPdfSubtitle => isEnglish ? 'Cash & gifts given' : (isUrdu ? 'دیے گئے رقم و تحائف' : 'दिए गए नकद व उपहार');
+  String get csvExport => isEnglish ? 'Excel / CSV Export' : (isUrdu ? 'ایکسل / CSV ایکسپورٹ' : 'एक्सेल / CSV निर्यात');
+  String get csvExportSubtitle => isEnglish ? 'Spreadsheet (.csv)' : (isUrdu ? 'ایکسل فائل (.csv)' : 'एक्सेल फ़ाइल (.csv)');
 
   // Theme Gallery
   String get themeGalleryTitle => isEnglish ? 'Themes' : (isUrdu ? 'تھیمز' : 'थीम');
-  String get themeGallerySubtitle => isEnglish ? 'Light and dark mode, and theme gallery' : (isUrdu ? 'لائٹ اور ڈارک موڈ، اور تھیم گیلری' : 'लाइट और डार्क मोड, एवं थीम गैलरी');
+  String get themeGallerySubtitle => isEnglish ? 'Light, dark & themes' : (isUrdu ? 'لائٹ، ڈارک اور تھیم' : 'लाइट, डार्क व थीम');
   String get colorTheme => isEnglish ? 'Color Theme' : (isUrdu ? 'رنگین تھیم' : 'रंग थीम');
   String get colorThemeAuto => isEnglish ? 'Auto (System)' : (isUrdu ? 'آٹو (سسٹم)' : 'ऑटो (सिस्टम)');
   String get colorThemeLight => isEnglish ? 'Light' : (isUrdu ? 'لائٹ' : 'लाइट');
   String get colorThemeDark => isEnglish ? 'Dark' : (isUrdu ? 'ڈارک' : 'डार्क');
   String get lightThemeSection => isEnglish ? 'Light theme' : (isUrdu ? 'لائٹ تھیم' : 'लाइट थीम');
   String get lightThemeDescription => isEnglish
-      ? 'Used in Light mode, and by Auto when the system is light.'
-      : (isUrdu ? 'لائٹ موڈ میں اور سسٹم لائٹ ہونے پر استعمال ہوگی۔' : 'लाइट मोड में और सिस्टम लाइट होने पर उपयोग होगी।');
+      ? 'Used in Light mode'
+      : (isUrdu ? 'لائٹ موڈ تھیم' : 'लाइट मोड के लिए');
   String get darkThemeSection => isEnglish ? 'Dark theme' : (isUrdu ? 'ڈارک تھیم' : 'डार्क थीम');
   String get darkThemeDescription => isEnglish
-      ? 'Used in Dark mode, and by Auto when the system is dark.'
-      : (isUrdu ? 'ڈارک موڈ میں اور سسٹم ڈارک ہونے پر استعمال ہوگی۔' : 'डार्क मोड में और सिस्टम डार्क होने पर उपयोग होगी।');
+      ? 'Used in Dark mode'
+      : (isUrdu ? 'ڈارک موڈ تھیم' : 'डार्क मोड के लिए');
   String get done => isEnglish ? 'Done' : (isUrdu ? 'مکمل' : 'पूर्ण');
 
   // Common Actions & Dialogs
@@ -453,30 +453,30 @@ class AppLocalizations {
   String get onboardingSkip => isEnglish ? 'Skip' : (isUrdu ? 'چھوڑیں' : 'छोड़ें');
   String get onboardingNext => isEnglish ? 'Next' : (isUrdu ? 'آگے بڑھیں' : 'आगे बढ़ें');
   String get onboardingGetStarted => isEnglish ? 'Get Started' : (isUrdu ? 'شروع کریں' : 'शुरू करें');
-  String get onboardingSlide1Title => isEnglish ? 'Companion for Family Celebrations' : (isUrdu ? 'خاندانی تقاریب کا سچا ساتھی' : 'पारिवारिक उत्सवों का सच्चा साथी');
+  String get onboardingSlide1Title => isEnglish ? 'Companion for Family Celebrations' : (isUrdu ? 'خاندانی تقاریب کا سچا ساتھی' : 'पारिवारिक उत्सवों का साथी');
   String get onboardingSlide1Desc => isEnglish
-      ? 'Weddings, celebrations, ceremonies — safely keep record of every gift, cash and social offering.'
-      : (isUrdu ? 'شادی، بارات، عقیقہ یا کوئی بھی تقریب — ہر تحفے اور نقد کا حساب محفوظ رکھیں۔' : 'शादी, बारात, मुंडन, गृह प्रवेश या कोई भी सामाजिक अवसर — हर नेग, शगुन और भेंट का हिसाब सुरक्षित रखें।');
-  String get onboardingSlide1Badge => isEnglish ? 'Received & Given Always Separated' : (isUrdu ? 'ملا اور دیا ہمیشہ الگ' : 'मिला और दिया हमेशा अलग');
-  String get onboardingSlide2Title => isEnglish ? 'Dignity of Family Relations' : (isUrdu ? 'رشتوں کا مان و احترام' : 'रिश्तों का मान-सम्मान');
+      ? 'Keep clear records of gifts, cash and shagun.'
+      : (isUrdu ? 'ہر تحفے اور نقد کا آسان حساب رکھیں۔' : 'हर शगुन, नकद और भेंट का आसान हिसाब।');
+  String get onboardingSlide1Badge => isEnglish ? 'Received & Given Separate' : (isUrdu ? 'ملا اور دیا الگ' : 'मिला और दिया अलग');
+  String get onboardingSlide2Title => isEnglish ? 'Dignity of Family Relations' : (isUrdu ? 'رشتوں کا مان و احترام' : 'रिश्तों का सम्मान');
   String get onboardingSlide2Desc => isEnglish
-      ? 'Recording social exchanges is a gesture of love and respect. Pure separation of cash and items.'
-      : (isUrdu ? 'سماجی لین دین کا حساب محبت اور احترام کی علامت ہے۔ نقد اور تحائف کا الگ الگ اندراج۔' : 'सामाजिक लेन-देन में हिसाब रखना स्नेह और सम्मान का प्रतीक है। नकद और भेंट दोनों का अलग-अलग विवरण।');
-  String get onboardingSlide2Badge => isEnglish ? '100% Respectful Ledger' : (isUrdu ? '100% باوقار حساب' : '100% सम्मानजनक हिसाब');
+      ? 'Separate cash and gift records for every relative.'
+      : (isUrdu ? 'نقد اور تحائف کا الگ الگ اندراج۔' : 'नकद और उपहार दोनों का साफ़ विवरण।');
+  String get onboardingSlide2Badge => isEnglish ? '100% Respectful Ledger' : (isUrdu ? '100% باوقار حساب' : 'सम्मानजनक हिसाब');
   String get onboardingSlide3Title => isEnglish ? '100% Offline & Private' : (isUrdu ? 'مکمل آف لائن اور نجی' : 'पूर्णतः ऑफ़लाइन और निजी');
   String get onboardingSlide3Desc => isEnglish
-      ? 'Your ledger stays exclusively on your device. Zero cloud, zero tracking, no accounts needed.'
-      : (isUrdu ? 'آپ کا ڈیٹا صرف آپ کے فون میں رہتا ہے۔ کسی انٹرنیٹ، سرور یا لاگ ان کی ضرورت نہیں۔' : 'आपका डेटा केवल आपके फोन में रहता है। किसी इंटरनेट, सर्वर या लॉगिन की आवश्यकता नहीं है।');
+      ? 'Stays on your device. No cloud, no login.'
+      : (isUrdu ? 'صرف آپ کے فون میں۔ بغیر انٹرنیٹ یا لاگ ان۔' : 'केवल आपके फोन में। बिना इंटरनेट या लॉगिन।');
   String get onboardingSlide3Badge => isEnglish ? 'No Internet, No Login' : (isUrdu ? 'بغیر انٹرنیٹ، بغیر لاگ ان' : 'बिना इंटरनेट, बिना लॉगिन');
   String get onboardingAppTour => isEnglish ? 'App Tour & Onboarding' : (isUrdu ? 'ایپ کا تعارف' : 'ऐप परिचय (ऑनबोर्डिंग)');
 
   // Dual-Pane Desktop Split View
-  String get selectEntryToViewDetails => isEnglish ? 'Select an entry to view details' : (isUrdu ? 'تفصیلات دیکھنے کے لیے کوئی اندراج منتخب کریں' : 'विवरण देखने के लिए कोई प्रविष्टि चुनें');
-  String get selectEntrySubtitle => isEnglish ? 'Click any entry from the ledger to view breakdown and gifts' : (isUrdu ? 'کھاتے से किसी اندراج پر کلک کر کے تفصیل دیکھیں' : 'बही खाते से किसी भी व्यवहार पर क्लिक करके उपहार व विवरण देखें');
-  String get selectPersonToViewDetails => isEnglish ? 'Select a person to view passbook' : (isUrdu ? 'پاس بک دیکھنے کے لیے کسی فرد کو منتخب کریں' : 'विवरण देखने के लिए किसी व्यक्ति को चुनें');
-  String get selectPersonSubtitle => isEnglish ? 'Click any relative or acquaintance to view their gift history' : (isUrdu ? 'تاریخ دیکھنے کے لیے کسی پر کلک کریں' : 'उपहार व व्यवहार इतिहास देखने के लिए किसी रिश्तेदार पर क्लिक करें');
-  String get selectEventToViewDetails => isEnglish ? 'Select an event to view celebration ledger' : (isUrdu ? 'تفصیلات دیکھنے کے لیے کوئی تقریب منتخب کریں' : 'विवरण देखने के लिए कोई कार्यक्रम चुनें');
-  String get selectEventSubtitle => isEnglish ? 'Click any ceremony to inspect shagun received and given' : (isUrdu ? 'تقریب میں ملا اور دیا گیا شگون دیکھنے کے لیے کلک کریں' : 'कार्यक्रम में मिला व दिया शगुन देखने के लिए क्लिक करें');
+  String get selectEntryToViewDetails => isEnglish ? 'Select an entry' : (isUrdu ? 'کوئی اندراج منتخب کریں' : 'प्रविष्टि चुनें');
+  String get selectEntrySubtitle => isEnglish ? 'Select from ledger' : (isUrdu ? 'کھاتے سے منتخب کریں' : 'बही से चुनें');
+  String get selectPersonToViewDetails => isEnglish ? 'Select a person' : (isUrdu ? 'شخص منتخب کریں' : 'व्यक्ति चुनें');
+  String get selectPersonSubtitle => isEnglish ? 'Tap to select person' : (isUrdu ? 'شخص منتخب کریں' : 'व्यक्ति चुनें');
+  String get selectEventToViewDetails => isEnglish ? 'Select an event' : (isUrdu ? 'تقریب منتخب کریں' : 'कार्यक्रम चुनें');
+  String get selectEventSubtitle => isEnglish ? 'Tap to select event' : (isUrdu ? 'تقریب منتخب کریں' : 'कार्यक्रम चुनें');
 
   // Shortcuts & Navigation
   String get shortcutHome => isEnglish ? 'Home Dashboard' : (isUrdu ? 'ہوم ڈیش بورڈ' : 'होम डैशबोर्ड');
@@ -488,30 +488,30 @@ class AppLocalizations {
   String get shortcutSearch => isEnglish ? 'Search' : (isUrdu ? 'تلاش' : 'खोजें');
   String get shortcutGuide => isEnglish ? 'Keyboard Shortcuts Guide' : (isUrdu ? 'کی بورڈ شارٹ کٹس' : 'कीबोर्ड शॉर्टकट्स गाइड');
   String get shortcutClose => isEnglish ? 'Close / Back' : (isUrdu ? 'بند کریں / واپس' : 'बंद करें / पीछे जाएं');
-  String get desktopShortcutsHint => isEnglish ? 'Ctrl+N New • Ctrl+F Search • F1 Shortcuts' : (isUrdu ? 'Ctrl+N نیا • Ctrl+F تلاش • F1 شارٹ کٹس' : 'Ctrl+N नया जोड़ें • Ctrl+F खोजें • F1 शॉर्टकट');
+  String get desktopShortcutsHint => isEnglish ? 'Ctrl+N New • Ctrl+F Search' : (isUrdu ? 'Ctrl+N نیا • Ctrl+F تلاش' : 'Ctrl+N नया • Ctrl+F खोजें');
 
   // Onboarding Highlights
   String get onboardingSlide1Detail1 => isEnglish
-      ? 'Separation of money received and given in weddings, ceremonies or any occasion.'
-      : (isUrdu ? 'شادی یا کسی بھی تقریب میں ملا اور دیا گیا ہمیشہ الگ درج ہوتا ہے۔' : 'शादी, मुंडन या किसी भी अवसर पर मिला व दिया हमेशा अलग दर्ज होता है।');
+      ? 'Mila & Diya recorded separately.'
+      : (isUrdu ? 'ملا اور دیا الگ درج ہوتا ہے۔' : 'मिला व दिया अलग दर्ज होता है।');
   String get onboardingSlide1Detail2 => isEnglish
-      ? 'Transparent records for both cash and physical gifts.'
-      : (isUrdu ? 'نقد رقم اور تحائف دونوں کا الگ الگ شفاف حساب۔' : 'नकद राशि और भौतिक उपहार दोनों का अलग-अलग पारदर्शी हिसाब।');
+      ? 'Clear records for cash and gifts.'
+      : (isUrdu ? 'نقد اور تحائف کا صاف حساب۔' : 'नकद और उपहार का साफ़ हिसाब।');
   String get onboardingSlide2TitlePoint1 => isEnglish ? 'Mutual Respect' : (isUrdu ? 'باہمی احترام' : 'पारस्परिक सम्मान');
   String get onboardingSlide2Detail1 => isEnglish
-      ? 'No financial stress or pressure in familial social exchanges.'
-      : (isUrdu ? 'خاندانی لین دین میں کسی بوجھ یا دباؤ کا نام نہیں۔' : 'पारिवारिक लेन-देन में कोई तनाव या दबाव नहीं होता।');
+      ? 'Track exchanges with ease and clarity.'
+      : (isUrdu ? 'خاندانی لین دین کا آسان ریکارڈ۔' : 'पारिवारिक लेन-देन का सरल रिकॉर्ड।');
   String get onboardingSlide2Detail2 => isEnglish
-      ? 'Plan ahead and prepare budgets for upcoming family ceremonies.'
-      : (isUrdu ? 'آنے والی تقاریب کے لیے پہلے سے بجٹ اور منصوبہ بندی کریں۔' : 'आगामी कार्यक्रमों के लिए पहले से योजना बनाकर बजट तैयार करें।');
-  String get onboardingSlide3TitlePoint1 => isEnglish ? 'Secure Encryption' : (isUrdu ? 'محفوظ انکرپشن' : 'सुरक्षित एन्क्रिप्शन');
+      ? 'Plan event budgets ahead of time.'
+      : (isUrdu ? 'تقاریب کے لیے بجٹ کی تیاری۔' : 'आयोजनों का बजट पहले से तय करें।');
+  String get onboardingSlide3TitlePoint1 => isEnglish ? 'Encrypted Backup' : (isUrdu ? 'محفوظ بیک اپ' : 'सुरक्षित बैकअप');
   String get onboardingSlide3Detail1 => isEnglish
-      ? 'Military-grade AES-256-GCM password-encrypted backup.'
-      : (isUrdu ? 'پاس ورڈ سے محفوظ انکرپٹڈ بیک اپ۔' : 'AES-256-GCM मिलिट्री-ग्रेड पासवर्ड एन्क्रिप्टेड बैकअप।');
+      ? 'AES-256 password-encrypted ZIP.'
+      : (isUrdu ? 'پاس ورڈ سے محفوظ زپ بیک اپ۔' : 'AES-256 पासवर्ड सुरक्षित ZIP।');
   String get onboardingSlide3TitlePoint2 => isEnglish ? 'Reports & Exports' : (isUrdu ? 'رپورٹس اور برآمد' : 'रिपोर्ट व निर्यात');
   String get onboardingSlide3Detail2 => isEnglish
-      ? 'Download complete ledger in A4 PDF and Excel CSV format.'
-      : (isUrdu ? 'مکمل کھاتہ پی ڈی ایف اور ایکسل میں ڈاؤن لوڈ کریں۔' : 'A4 PDF और Excel (CSV) में सम्पूर्ण बही डाउनलोड करें।');
+      ? 'Export ledger to PDF and CSV.'
+      : (isUrdu ? 'مکمل کھاتہ پی ڈی ایف اور ایکسل میں۔' : 'PDF और CSV में पूरा निर्यात।');
 
   // Quick Suggestion Tags & Gifts
   String get quickTagWedding => isEnglish ? 'Wedding Shagun' : (isUrdu ? 'شادی شگون' : 'विवाह शगुन');
@@ -594,30 +594,30 @@ class AppLocalizations {
     eventMemorial,
   ];
 
-  String get noFamilyMembersYet => isEnglish ? 'No members added to this family yet.' : (isUrdu ? 'اس خاندان میں ابھی کوئی رکن شامل نہیں ہے۔' : 'इस परिवार में अभी कोई सदस्य नहीं जुड़ा है।');
-  String get searchFamilyOrVillageHint => isEnglish ? 'Search by family name or village...' : (isUrdu ? 'خاندان یا گاؤں سے تلاش کریں...' : 'परिवार या गाँव से खोजें...');
+  String get noFamilyMembersYet => isEnglish ? 'No members yet.' : (isUrdu ? 'ابھی کوئی رکن نہیں۔' : 'अभी कोई सदस्य नहीं।');
+  String get searchFamilyOrVillageHint => isEnglish ? 'Search family or village...' : (isUrdu ? 'خاندان یا گاؤں تلاش کریں...' : 'परिवार या गाँव खोजें...');
   String get searchFamiliesHint => searchFamilyOrVillageHint;
-  String get themeGalleryDescription => isEnglish ? 'Personalize your Vyavahaar ledger with curated themes. Your choice is always saved.' : (isUrdu ? 'اپنے کھاتے کو اپنی پسندیدہ تھیم میں سجائیں۔ یہ ترتیبات ہمیشہ محفوظ رہیں گی۔' : 'व्यवहार बही-खाते को अपने मनपसंद रंग व थीम में सजाएं। यह चयन हमेशा सुरक्षित रहेगा।');
-  String get onboardingTourSubtitle => isEnglish ? 'View interactive walkthrough and guide' : (isUrdu ? 'ایپ کا تعارف اور رہنمائی دیکھیں' : 'ऐप का परिचय और मार्गदर्शन देखें');
+  String get themeGalleryDescription => isEnglish ? 'Choose a theme for your ledger.' : (isUrdu ? 'اپنی پسندیدہ تھیم منتخب کریں۔' : 'अपनी पसंद की थीम चुनें।');
+  String get onboardingTourSubtitle => isEnglish ? 'App walkthrough' : (isUrdu ? 'ایپ کا تعارف' : 'ऐप परिचय');
   String get generalCategory => isEnglish ? 'General' : (isUrdu ? 'عام' : 'सामान्य');
   String get close => isEnglish ? 'Close' : (isUrdu ? 'بند کریں' : 'बंद करें');
   String get defaultUnit => isEnglish ? 'Count' : (isUrdu ? 'تعداد' : 'संख्या');
   String get hintAmountEstimate => isEnglish ? 'e.g. 5000' : (isUrdu ? 'مثال: 5000' : 'उदा. 5000');
   String get hintRelationExample => isEnglish ? 'e.g. Uncle / Aunt' : (isUrdu ? 'مثال: ماموں / چچا' : 'उदा. मामा / चाचा');
-  String get appearanceSection => isEnglish ? 'Appearance' : (isUrdu ? 'ظاہری شکل اور تھیم' : 'रूप-रंग व दिखावट');
+  String get appearanceSection => isEnglish ? 'Appearance' : (isUrdu ? 'ظاہری شکل' : 'दिखावट');
   String get themeModeLabel => isEnglish ? 'Theme Mode' : (isUrdu ? 'تھیم موڈ' : 'थीम मोड');
   String get systemDefault => isEnglish ? 'System Default' : (isUrdu ? 'سسٹم کے مطابق' : 'सिस्टम अनुसार');
   String get lightMode => isEnglish ? 'Light Mode' : (isUrdu ? 'لائٹ موڈ' : 'लाइट मोड');
   String get darkMode => isEnglish ? 'Dark Mode' : (isUrdu ? 'ڈارک موڈ' : 'डार्क मोड');
   String get themePalettes => isEnglish ? '18+ Palettes' : (isUrdu ? '18+ پیلیٹس' : '18+ पैलेट्स');
-  String get preferencesSection => isEnglish ? 'Preferences' : (isUrdu ? 'عام ترجیحات' : 'सामान्य प्राथमिकताएं');
+  String get preferencesSection => isEnglish ? 'Preferences' : (isUrdu ? 'ترجیحات' : 'प्राथमिकताएं');
   String get defaultCurrency => isEnglish ? 'Currency' : (isUrdu ? 'کرنسی' : 'मुद्रा');
   String get currencyName => isEnglish ? '₹ INR (Indian Rupee)' : (isUrdu ? '₹ INR (ہندوستانی روپیہ)' : '₹ INR (भारतीय रुपया)');
-  String get dataSection => isEnglish ? 'Data & Security' : (isUrdu ? 'ڈیٹا اور سیکیورٹی' : 'डेटा बैकअप व सुरक्षा');
+  String get dataSection => isEnglish ? 'Data & Security' : (isUrdu ? 'ڈیٹا اور سیکیورٹی' : 'डेटा व सुरक्षा');
   String get offlineGuaranteeTitle => isEnglish ? '100% Offline & Private' : (isUrdu ? '100% آف لائن اور محفوظ' : '100% ऑफ़लाइन व सुरक्षित');
   String get offlineGuaranteeSubtitle => isEnglish
-      ? 'All records stay strictly on your device. Zero internet, zero accounts.'
-      : (isUrdu ? 'تمام ریکارڈ صرف آپ کے آلے پر محفوظ ہیں۔ کوئی کلاؤڈ یا انٹرنیٹ نہیں۔' : 'सारा बही-खाता केवल आपके डिवाइस में सुरक्षित है। कोई क्लाउड या इंटरनेट नहीं।');
+      ? 'All records stay offline on your device.'
+      : (isUrdu ? 'تمام ریکارڈ آپ کے آلے پر آف لائن محفوظ ہیں۔' : 'सारा डेटा डिवाइस में ऑफ़लाइन रहता है।');
 
   // Advanced Event Management Getters
   String get eventOverview => isEnglish ? 'Overview' : (isUrdu ? 'جائزہ' : 'अवलोकन');
@@ -781,7 +781,7 @@ class AppLocalizations {
   String get myFamily => isEnglish ? 'My Family' : (isUrdu ? 'ہمارا خاندان' : 'हमारा परिवार');
   String get editFamilyProfile => isEnglish ? 'Edit Family Profile' : (isUrdu ? 'خاندانی پروفائل میں ترمیم کریں' : 'पारिवारिक प्रोफ़ाइल संपादित करें');
   String get setupFamilyProfile => isEnglish ? 'Setup Family Profile' : (isUrdu ? 'خاندانی پروفائل مرتب کریں' : 'पारिवारिक प्रोफ़ाइल बनाएं');
-  String get setupFamilyProfileSubtitle => isEnglish ? 'Add your family details and member list' : (isUrdu ? 'خاندانی تفصیلات اور اراکین کی فہرست شامل کریں' : 'अपनी पारिवारिक जानकारी व सदस्यों की सूची जोड़ें');
+  String get setupFamilyProfileSubtitle => isEnglish ? 'Family details & members' : (isUrdu ? 'خاندانی تفصیلات اور اراکین' : 'परिवार विवरण व सदस्य');
   String get headOfFamily => isEnglish ? 'Head of Family (Mukhiya)' : (isUrdu ? 'خاندان کا سربراہ' : 'परिवार के मुखिया');
   String get headOfFamilyHint => isEnglish ? 'e.g. Shri Ramesh Sharma' : (isUrdu ? 'مثال: شری رمیش شرما' : 'जैसे: श्री रमेश चंद्र शर्मा');
   String get nativePlace => isEnglish ? 'Native Village / City' : (isUrdu ? 'آبائی گاؤں / شہر' : 'पैतृक गाँव / स्थान');
@@ -866,11 +866,11 @@ class AppLocalizations {
   String get quickActionEntry => isEnglish ? 'New Entry' : (isUrdu ? 'نیا اندراج' : 'नई प्रविष्टि');
   String get quickActionEvent => isEnglish ? 'New Event' : (isUrdu ? 'نیا پروگرام' : 'नया आयोजन');
   String get backupShort => isEnglish ? 'Backup' : (isUrdu ? 'بیک اپ' : 'बैकअप');
-  String get upcomingEvents => isEnglish ? 'Upcoming Events' : (isUrdu ? 'آنے والی تقریبات' : 'आगामी आयोजन');
-  String get upcomingReminders => isEnglish ? 'Upcoming Reminders' : (isUrdu ? 'آنے والی یادیں' : 'आगामी यादें');
+  String get upcomingEvents => isEnglish ? 'Events' : (isUrdu ? 'تقریبات' : 'आयोजन');
+  String get upcomingReminders => isEnglish ? 'Reminders' : (isUrdu ? 'یادیں' : 'यादें');
   String get recentTransactions => isEnglish ? 'Recent Transactions' : (isUrdu ? 'حالیہ لین دین' : 'हाल के व्यवहार');
-  String get noUpcomingEvents => isEnglish ? 'No upcoming events' : (isUrdu ? 'کوئی آنے والی تقریب نہیں' : 'कोई आगामी आयोजन नहीं');
-  String get noPendingReminders => isEnglish ? 'No pending reminders' : (isUrdu ? 'کوئی باقی یاد دہانی نہیں' : 'कोई लंबित याद नहीं');
+  String get noUpcomingEvents => isEnglish ? 'No upcoming events' : (isUrdu ? 'کوئی تقریب نہیں' : 'कोई आयोजन नहीं');
+  String get noPendingReminders => isEnglish ? 'No pending reminders' : (isUrdu ? 'کوئی یاد دہانی نہیں' : 'कोई याद नहीं');
   String get addShort => isEnglish ? 'Add' : (isUrdu ? 'شامل کریں' : 'जोड़ें');
 
   String daysLeftLabel(int days) {
@@ -881,28 +881,28 @@ class AppLocalizations {
 
   // Two-Type Pro Event Scope & Details
   String get ownFamilyEvent => isEnglish ? 'Our Family' : (isUrdu ? 'اپنا خاندان' : 'अपना परिवार');
-  String get ownFamilyEventSubtitle => isEnglish ? 'Hosted by our household' : (isUrdu ? 'ہمارے گھر کی تقریب' : 'हमारे घर का कार्यक्रम');
+  String get ownFamilyEventSubtitle => isEnglish ? 'Our home event' : (isUrdu ? 'گھر کی تقریب' : 'घर का आयोजन');
   String get relativeEvent => isEnglish ? 'Relative Event' : (isUrdu ? 'رشتہ دار کی تقریب' : 'रिश्तेदार का आयोजन');
-  String get relativeEventSubtitle => isEnglish ? 'Invited event to attend' : (isUrdu ? 'جہاں ہمیں / خاندان کو جانا ہے' : 'जहाँ हमें / परिवार को जाना है');
-  String get selectHostRelative => isEnglish ? 'Host Relative (People)' : (isUrdu ? 'میزبان رشتہ دار' : 'आयोजक रिश्तेदार (People)');
-  String get whoWillAttend => isEnglish ? 'Family Members Going' : (isUrdu ? 'خاندان سے کون جائے گا؟' : 'परिवार से कौन-कौन जाएगा?');
+  String get relativeEventSubtitle => isEnglish ? 'Invited event' : (isUrdu ? 'دعوت نامہ' : 'निमंत्रण आयोजन');
+  String get selectHostRelative => isEnglish ? 'Host Relative' : (isUrdu ? 'میزبان رشتہ دار' : 'आयोजक रिश्तेदार');
+  String get whoWillAttend => isEnglish ? 'Attendees' : (isUrdu ? 'شریک افراد' : 'उपस्थिति');
   String get entireFamily => isEnglish ? 'Entire Family' : (isUrdu ? 'پورا خاندان' : 'पूरा परिवार');
   String get priorityLabel => isEnglish ? 'Priority' : (isUrdu ? 'ترجیح' : 'प्राथमिकता');
-  String get plannedShagunOrBudget => isEnglish ? 'Estimated Budget / Shagun (₹)' : (isUrdu ? 'تخمینی بجٹ / شگون (₹)' : 'अनुमानित बजट / शगुन (₹)');
+  String get plannedShagunOrBudget => isEnglish ? 'Est. Budget / Shagun (₹)' : (isUrdu ? 'بجٹ / شگون (₹)' : 'बजट / शगुन (₹)');
 
   // Event QR Code & Scanner
-  String get scanEventQr => isEnglish ? 'Scan Event QR' : (isUrdu ? 'تقریب QR اسکین کریں' : 'कार्यक्रम QR स्कैन करें');
-  String get eventQrTitle => isEnglish ? 'Event QR Invitation' : (isUrdu ? 'تقریب QR دعوت نامہ' : 'कार्यक्रम QR निमंत्रण');
-  String get viewEventQr => isEnglish ? 'View QR Code' : (isUrdu ? 'QR کوڈ دیکھیں' : 'QR कोड देखें');
-  String get shareQrCard => isEnglish ? 'Share QR Card' : (isUrdu ? 'QR کارڈ شیئر کریں' : 'QR कार्ड शेयर करें');
-  String get addEventFromQr => isEnglish ? 'Add to My Events' : (isUrdu ? 'میری تقریبات میں شامل کریں' : 'मेरे कार्यक्रमों में जोड़ें');
-  String get qrEventPreview => isEnglish ? 'Event Invitation Found' : (isUrdu ? 'تقریب کا دعوت نامہ ملا' : 'कार्यक्रम निमंत्रण प्राप्त');
-  String get invalidEventQr => isEnglish ? 'This is not a valid Vyavahaar Event QR code.' : (isUrdu ? 'یہ درست ویوہار تقریب QR کوڈ نہیں ہے۔' : 'यह मान्य व्यवहार कार्यक्रम QR कोड नहीं है।');
-  String get scanFromGallery => isEnglish ? 'Scan from Gallery' : (isUrdu ? 'گیلری سے اسکین کریں' : 'गैलरी से चुनें');
-  String get hostNameLabel => isEnglish ? 'Host / Inviter Name' : (isUrdu ? 'میزبان کا نام' : 'मेज़बान / आयोजक का नाम');
-  String get duplicateEventWarning => isEnglish ? 'A matching event with the same title and date already exists.' : (isUrdu ? 'اس عنوان اور تاریخ کی تقریب پہلے سے موجود ہے۔' : 'इसी नाम और तारीख का कार्यक्रम पहले से मौजूद है।');
-  String get qrScanInstruction => isEnglish ? 'Point the camera at any Vyavahaar Event QR code to add it instantly.' : (isUrdu ? 'فوری شامل کرنے کے لیے کیمرہ ویوہار ایونٹ QR پر رکھیں۔' : 'तुरंत जोड़ने के लिए कैमरा किसी व्यवहार कार्यक्रम QR कोड पर रखें।');
-  String get qrShareHint => isEnglish ? 'Relatives can scan this QR with Vyavahaar Scanner to save the event automatically.' : (isUrdu ? 'رشتہ دار ویوہار اسکینر سے یہ QR اسکین کر کے تقریب خودکار محفوظ کر سکتے ہیں۔' : 'रिश्तेदार व्यवहार ऐप के स्कैनर से यह QR स्कैन करके कार्यक्रम तुरंत जोड़ सकते हैं।');
+  String get scanEventQr => isEnglish ? 'Scan Event QR' : (isUrdu ? 'تقریب QR اسکین کریں' : 'QR स्कैन');
+  String get eventQrTitle => isEnglish ? 'Event QR' : (isUrdu ? 'تقریب QR' : 'कार्यक्रम QR');
+  String get viewEventQr => isEnglish ? 'View QR' : (isUrdu ? 'QR دیکھیں' : 'QR देखें');
+  String get shareQrCard => isEnglish ? 'Share QR' : (isUrdu ? 'QR شیئر کریں' : 'QR शेयर');
+  String get addEventFromQr => isEnglish ? 'Add Event' : (isUrdu ? 'تقریب شامل کریں' : 'कार्यक्रम जोड़ें');
+  String get qrEventPreview => isEnglish ? 'Event Invitation' : (isUrdu ? 'تقریب کا دعوت نامہ' : 'कार्यक्रम निमंत्रण');
+  String get invalidEventQr => isEnglish ? 'Invalid Event QR code.' : (isUrdu ? 'درست تقریب QR کوڈ نہیں ہے۔' : 'अमान्य कार्यक्रम QR कोड।');
+  String get scanFromGallery => isEnglish ? 'From Gallery' : (isUrdu ? 'گیلری سے' : 'गैलरी से');
+  String get hostNameLabel => isEnglish ? 'Host Name' : (isUrdu ? 'میزبان کا نام' : 'मेज़बान का नाम');
+  String get duplicateEventWarning => isEnglish ? 'Similar event already exists.' : (isUrdu ? 'ملتی جلتی تقریب پہلے سے موجود ہے۔' : 'इसी नाम और तारीख का कार्यक्रम मौजूद है।');
+  String get qrScanInstruction => isEnglish ? 'Scan Vyavahaar Event QR' : (isUrdu ? 'ویوہار ایونٹ QR اسکین کریں' : 'कार्यक्रम QR स्कैन करें');
+  String get qrShareHint => isEnglish ? 'Scan QR to save event' : (isUrdu ? 'محفوظ کرنے کے لیے QR اسکین کریں' : 'स्कैन कर कार्यक्रम जोड़ें');
   String get eventAddedFromQrSuccess => isEnglish ? 'Event added to your list from QR.' : (isUrdu ? 'QR سے تقریب آپ کی فہرست میں شامل ہو گئی۔' : 'QR से कार्यक्रम आपकी सूची में जुड़ गया है।');
 
   // Gift Item Photo & Compression
@@ -968,19 +968,19 @@ class AppLocalizations {
   }
 
   // UPI / Online Payment & Bill-Backed Gift Price
-  String get upiAppLabel => isEnglish ? 'UPI App / Mode' : (isUrdu ? 'UPI ایپ' : 'UPI ऐप चुनें');
-  String get upiRefLabel => isEnglish ? 'UPI ID / Transaction Ref (Optional)' : (isUrdu ? 'UPI آئی ڈی / ٹرانزیکشن نمبر (اختیاری)' : 'UPI ID / रेफरेंस नं. (ऐच्छिक)');
-  String get upiRefHint => isEnglish ? 'e.g. GPay / UTR / name@upi' : (isUrdu ? 'مثال: 412345678901 یا name@upi' : 'उदा. 412345678901 या name@upi');
+  String get upiAppLabel => isEnglish ? 'UPI App' : (isUrdu ? 'UPI ایپ' : 'UPI ऐप');
+  String get upiRefLabel => isEnglish ? 'UPI Ref' : (isUrdu ? 'UPI نمبر' : 'UPI रेफरेंस');
+  String get upiRefHint => isEnglish ? 'UPI ID / UTR' : (isUrdu ? 'UPI آئی ڈی / UTR' : 'UPI ID / UTR');
   String get onlineUpiShort => isEnglish ? 'Online / UPI' : (isUrdu ? 'آن لائن / UPI' : 'ऑनलाइन / UPI');
-  String get giftBillPhotoTitle => isEnglish ? 'Bill / Receipt Photo (Required for Price)' : (isUrdu ? 'بل / رسید کی تصویر (قیمت کے لیے ضروری)' : 'बिल / रसीद फ़ोटो (कीमत लिखने हेतु आवश्यक)');
+  String get giftBillPhotoTitle => isEnglish ? 'Bill Photo (For Price)' : (isUrdu ? 'بل فوٹو (قیمت کے لیے)' : 'बिल फ़ोटो (कीमत हेतु)');
   String get billRequiredForPriceHint => isEnglish
-      ? 'Attach bill/receipt photo above to unlock price entry'
-      : (isUrdu ? 'قیمت درج کرنے کے لیے پہلے اوپر بل کی تصویر شامل کریں' : 'बिना बिल प्रूफ़ कीमत दर्ज नहीं हो सकती — पहले ऊपर बिल फ़ोटो जोड़ें');
+      ? 'Attach bill photo for price'
+      : (isUrdu ? 'قیمت کے لیے بل فوٹو جوڑیں' : 'कीमत हेतु बिल फ़ोटो जोड़ें');
   String get billAttachedUnlockHint => isEnglish
-      ? 'Bill attached — you can now enter bill amount'
-      : (isUrdu ? 'بل منسلک ہو گیا — اب قیمت درج کریں' : 'बिल संलग्न ✓ — अब बिल अनुसार कीमत दर्ज करें');
-  String get billAttachedBadge => isEnglish ? 'Bill' : (isUrdu ? 'بل' : 'बिल ✓');
-  String get priceLockedNoBillLabel => isEnglish ? 'Price locked (no bill photo)' : (isUrdu ? 'بغیر بل قیمت بند' : 'बिना बिल कीमत लॉक');
+      ? 'Bill attached'
+      : (isUrdu ? 'بل منسلک' : 'बिल संलग्न');
+  String get billAttachedBadge => isEnglish ? 'Bill' : (isUrdu ? 'بل' : 'बिल');
+  String get priceLockedNoBillLabel => isEnglish ? 'Needs bill photo' : (isUrdu ? 'بل درکار' : 'बिल आवश्यक');
 
   // Family Profile & Relative Sharing + Unified QR
   String get shareFamilyProfile => isEnglish ? 'Share Family Profile' : (isUrdu ? 'خاندانی پروفائل شیئر کریں' : 'परिवार प्रोफ़ाइल शेयर करें');
@@ -1041,77 +1041,77 @@ class AppLocalizations {
   String get shareReportCardTitle => isEnglish ? 'Shareable Summary Card' : (isUrdu ? 'شیئر ایبل خلاصہ کارڈ' : 'शेयर करने योग्य सारांश कार्ड');
   String get shareCardImageBtn => isEnglish ? 'Share Card as Image' : (isUrdu ? 'کارڈ تصویر شیئر کریں' : 'कार्ड इमेज शेयर करें');
   String get eventWisePdfLabel => isEnglish ? 'Event-wise Summary PDF' : (isUrdu ? 'تقریب وار خلاصہ پی ڈی ایف' : 'कार्यक्रम-वार सारांश PDF');
-  String get filteredExportsSubtitle => isEnglish ? 'Exports respect your active year, scope, and event filter' : (isUrdu ? 'ایکسپورٹ آپ کے منتخب فلٹر کے مطابق ہوں گے' : 'सभी निर्यात आपके चुने गए वर्ष और फ़िल्टर के अनुसार बनेंगे');
-  String get noDataForFilter => isEnglish ? 'No recorded transactions match this filter.' : (isUrdu ? 'اس فلٹر کے لیے کوئی اندراج نہیں ملا۔' : 'इस फ़िल्टर के लिए कोई दर्ज व्यवहार नहीं मिला।');
+  String get filteredExportsSubtitle => isEnglish ? 'Based on active filters' : (isUrdu ? 'منتخب فلٹر کے مطابق' : 'चयनित फ़िल्टर अनुसार');
+  String get noDataForFilter => isEnglish ? 'No matching entries.' : (isUrdu ? 'کوئی اندراج نہیں ملا۔' : 'कोई व्यवहार नहीं मिला।');
 
   // Streak-Style Organized Settings Hub & Sub-pages
   String get settingsHubSubtitle => isEnglish
-      ? 'Customize your ledger, preferences, backups and privacy.'
-      : (isUrdu ? 'اپنی تھیم، ترجیحات، بیک اپ اور رازداری کا انتظام کریں۔' : 'अपना रूप-रंग, भाषा, बैकअप व गोपनीयता व्यवस्थित करें।');
+      ? 'Preferences, backups & privacy'
+      : (isUrdu ? 'ترجیحات، بیک اپ اور رازداری' : 'पसंद, बैकअप व गोपनीयता');
   String get appStyleTitle => isEnglish ? 'App Style' : (isUrdu ? 'ایپ اسٹائل' : 'ऐप स्टाइल');
   String get appStyleSubtitle => isEnglish
-      ? 'Choose how Settings and cards are presented.'
-      : (isUrdu ? 'ترتیبات اور کارڈز کا انداز منتخب کریں۔' : 'सेटिंग्स व कार्ड का लेआउट चुनें।');
+      ? 'Card layout'
+      : (isUrdu ? 'کارڈ کا انداز' : 'कार्ड लेआउट');
   String get styleExpressTitle => isEnglish ? 'Express' : (isUrdu ? 'ایکسپریس' : 'एक्सप्रेस');
   String get styleExpressDesc => isEnglish
-      ? 'Segmented tactile cards, organic icons and smooth spring motion.'
-      : (isUrdu ? 'جدید تقسیم شدہ کارڈز اور ہموار حرکت۔' : 'सेगमेंटेड कार्ड्स, सॉफ्ट आइकन बैज व स्मूथ स्प्रिंग एनीमेशन।');
+      ? 'Tactile cards & motion'
+      : (isUrdu ? 'جدید کارڈز اور حرکت' : 'मॉडर्न कार्ड व एनीमेशन');
   String get styleClassicTitle => isEnglish ? 'Classic' : (isUrdu ? 'کلاسک' : 'क्लासिक');
   String get styleClassicDesc => isEnglish
-      ? 'Calm grouped cards with crisp hairline dividers.'
-      : (isUrdu ? 'سادہ کارڈز اور صاف لکیریں۔' : 'साफ़ बॉर्डर और पतली डिवाइडर लाइनों वाला शांत लेआउट।');
+      ? 'Clean grouped rows'
+      : (isUrdu ? 'سادہ فہرستیں' : 'साधारण व साफ़ लेआउट');
   String get appearanceSubtitle => isEnglish
-      ? 'Theme mode, 25 palettes, style & motion'
-      : (isUrdu ? 'تھیم موڈ، 25 رنگ پیلیٹس اور حرکت' : 'थीम मोड, 25 कलर पैलेट्स, स्टाइल व गति');
+      ? 'Theme, palettes & motion'
+      : (isUrdu ? 'تھیم، رنگ اور حرکت' : 'थीम, पैलेट व गति');
   String get preferencesSubtitle => isEnglish
-      ? 'Language, currency, reports & reminders'
-      : (isUrdu ? 'زبان، کرنسی، رپورٹس اور یاد دہانیاں' : 'भाषा, मुद्रा, रिपोर्ट्स, अनुस्मारक व QR');
+      ? 'Language, currency & reports'
+      : (isUrdu ? 'زبان، کرنسی اور رپورٹس' : 'भाषा, मुद्रा व रिपोर्ट');
   String get dataBackupSubtitle => isEnglish
-      ? 'ZIP backup, full restore & live storage'
-      : (isUrdu ? 'زپ بیک اپ، بحالی اور اسٹوریج' : 'ZIP + फ़ोटो बैकअप, रीस्टोर व लाइव स्टोरेज');
+      ? 'Backup, restore & storage'
+      : (isUrdu ? 'بیک اپ، بحالی اور اسٹوریج' : 'बैकअप, रीस्टोर व स्टोरेज');
   String get aboutAppTitle => isEnglish ? 'About Vyavahaar' : (isUrdu ? 'ویوہار کے بارے میں' : 'व्यवहार के बारे में');
   String get aboutAppSubtitle => isEnglish
-      ? 'Offline philosophy, tour & build info'
-      : (isUrdu ? 'آف لائن فلسفہ اور ورژن کی تفصیل' : 'ऑफ़लाइन दर्शन, ऐप टूर व संस्करण विवरण');
+      ? 'Tour & version'
+      : (isUrdu ? 'تعارف اور ورژن' : 'टूर व जानकारी');
   String get displayAndMotionSection => isEnglish ? 'Display & Motion' : (isUrdu ? 'ڈسپلے اور حرکت' : 'डिस्प्ले व गति');
-  String get animationsLabel => isEnglish ? 'Animations & Spring Motion' : (isUrdu ? 'اینیمیشن اور حرکت' : 'एनीमेशन व स्प्रिंग गति');
+  String get animationsLabel => isEnglish ? 'Animations' : (isUrdu ? 'اینیمیشن' : 'एनीमेशन');
   String get animationsSubtitle => isEnglish
-      ? 'Smooth transitions, spring tactile press and staggered reveals.'
-      : (isUrdu ? 'صفحات اور بٹنوں پر ہموار حرکت۔' : 'पेज बदलने, टैप करने और कार्ड खुलने पर स्मूथ स्प्रिंग प्रभाव।');
+      ? 'Smooth motion & reveals'
+      : (isUrdu ? 'ہموار حرکت' : 'स्मूथ स्प्रिंग एनीमेशन');
   String get compactModeLabel => isEnglish ? 'Compact View' : (isUrdu ? 'مختصر منظر' : 'कॉम्पैक्ट व्यू');
   String get compactModeSubtitle => isEnglish
-      ? 'Hide inline subtitles and tighten spacing so more fits cleanly.'
-      : (isUrdu ? 'صفحہ پر کم جگہ میں زیادہ آپشنز صاف دکھائیں۔' : 'पंक्तियों की ऊँचाई कम कर कम जगह में ज़्यादा विकल्प साफ़ दिखाएं।');
+      ? 'Denser rows & spacing'
+      : (isUrdu ? 'کم جگہ میں زیادہ آپشنز' : 'कॉम्पैक्ट लेआउट');
   String get ledgerAndFeaturesSection => isEnglish ? 'Ledger & Tools' : (isUrdu ? 'کھاتہ اور ٹولز' : 'बही-खाता व सुविधाएं');
   String get currencyInfoSubtitle => isEnglish
-      ? 'Amounts are stored in exact integer paise with Indian numbering (₹ 1,00,000) and zero floating-point rounding drift.'
-      : (isUrdu ? 'رقوم درست ہندوستانی نظامِ عدد (₹ 1,00,000) میں محفوظ ہوتی ہیں۔' : 'सभी राशियाँ सटीक भारतीय संख्या प्रणाली (₹ 1,00,000) और पूर्णांक पैसे में सुरक्षित रहती हैं।');
-  String get storageOverviewTitle => isEnglish ? 'Device Storage Overview' : (isUrdu ? 'ڈیوائس اسٹوریج کا جائزہ' : 'लाइव स्टोरेज व रिकॉर्ड आँकड़े');
-  String get storagePhotosSizeLabel => isEnglish ? 'Compressed Media on Device' : (isUrdu ? 'آلے پر محفوظ تصاویر' : 'डिवाइस में संपीड़ित फ़ोटो');
+      ? 'Indian format (₹ 1,00,000).'
+      : (isUrdu ? 'ہندوستانی فارمیٹ (₹ 1,00,000)۔' : 'भारतीय प्रारूप (₹ 1,00,000)।');
+  String get storageOverviewTitle => isEnglish ? 'Storage' : (isUrdu ? 'اسٹوریج' : 'स्टोरेज');
+  String get storagePhotosSizeLabel => isEnglish ? 'Saved Photos' : (isUrdu ? 'محفوظ تصاویر' : 'सहेजी फ़ोटो');
   String get backupZipHint => isEnglish
-      ? 'Packages all records, settings, bill proofs and photos into one portable archive (optional AES-256 lock).'
-      : (isUrdu ? 'تمام ریکارڈ، سیٹنگز اور تصاویر کو ایک محفوظ زپ فائل میں محفوظ کرتا ہے۔' : 'सारा बही-खाता, सेटिंग्स, बिल व गिफ्ट फ़ोटो एक ही सुरक्षित ZIP फ़ाइल में पैक करता है।');
+      ? 'Export data & photos (.zip).'
+      : (isUrdu ? 'ڈیٹا اور تصاویر محفوظ کریں (.zip)۔' : 'डेटा व फ़ोटो ZIP में सहेजें।');
   String get restoreZipHint => isEnglish
-      ? 'Restores database, preferences and every photo in one shot from any .zip or legacy .json backup.'
-      : (isUrdu ? 'کسی بھی .zip یا .json بیک اپ سے سب کچھ ایک ساتھ بحال کریں۔' : 'किसी भी .zip या पुराने .json बैकअप से डेटा, सेटिंग्स व सभी फ़ोटो एक साथ वापस लाएं।');
-  String get aboutPhilosophyTitle => isEnglish ? 'Our Offline Promise' : (isUrdu ? 'ہمارا آف لائن وعدہ' : 'हमारा ऑफ़लाइन संकल्प');
+      ? 'Restore from .zip or .json.'
+      : (isUrdu ? '.zip یا .json سے بحال کریں۔' : '.zip या .json बैकअप से रीस्टोर करें।');
+  String get aboutPhilosophyTitle => isEnglish ? 'Offline & Private' : (isUrdu ? 'آف لائن اور نجی' : 'ऑफ़लाइन व निजी');
   String get aboutPhilosophyBody => isEnglish
-      ? 'Vyavahaar preserves family shagun, gifts and ceremonial traditions without accounts, cloud servers, ads or commercial finance jargon — keeping Received (Mila) and Given (Diya) forever distinct and respectful.'
-      : (isUrdu ? 'ویوہار خاندانی شگون اور رسومات کو بغیر کسی اکاؤنٹ یا انٹرنیٹ کے مکمل رازداری کے ساتھ محفوظ رکھتا ہے۔' : 'व्यवहार परिवार के शगुन, भेंट और मांगलिक परंपराओं को बिना किसी इंटरनेट, विज्ञापन या सर्वर के पूर्ण सम्मान के साथ सहेजता है — जहाँ मिला और दिया हमेशा स्पष्ट व अलग रहते हैं।');
+      ? '100% offline family shagun ledger. Received (Mila) and Given (Diya) stay separate.'
+      : (isUrdu ? '100% آف لائن خاندانی شگون کھاتہ۔ ملا اور دیا ہمیشہ الگ۔' : '100% ऑफ़लाइन पारिवारिक शगुन बही — मिला और दिया हमेशा अलग।');
   String get qrSharePillLabel => isEnglish ? 'QR / Share' : (isUrdu ? 'QR / شیئر' : 'QR / शेयर');
   String get setupFamilyFirstHint => isEnglish
-      ? 'Add your family details first to generate a shareable Family Profile QR card.'
-      : (isUrdu ? 'QR کارڈ بنانے کے لیے پہلے اپنے خاندان کی تفصیلات شامل کریں۔' : 'शेयर करने योग्य पारिवारिक QR कार्ड बनाने के लिए पहले परिवार का नाम व विवरण जोड़ें।');
+      ? 'Add family details first.'
+      : (isUrdu ? 'پہلے خاندان کی تفصیلات شامل کریں۔' : 'पहले परिवार विवरण जोड़ें।');
   String get activePalettesValueLabel => isEnglish ? 'Palettes' : (isUrdu ? 'پیلیٹس' : 'पैलेट्स');
 
   // Event Budget, Payees & Returnable Fund Planner
   String get budgetPlannerTitle => isEnglish ? 'Budget & Kharch' : (isUrdu ? 'بجٹ اور اخراجات' : 'बजट व खर्च प्लानर');
   String get budgetPlannerSubtitle => isEnglish
-      ? 'Event budget, vendor payments & returnable help'
-      : (isUrdu ? 'تقریب کا بجٹ، دکاندار ادائیگیاں اور واپسی حساب' : 'कार्यक्रम बजट, भुगतान व हथउधार वापसी खाता');
+      ? 'Budget, payees & borrowed'
+      : (isUrdu ? 'بجٹ، ادائیگی اور واپسی' : 'बजट, भुगतान व हथउधार');
   String get budgetIsolatedNote => isEnglish
-      ? 'Tracked separately from Shagun (Mila/Diya) ledger.'
-      : (isUrdu ? 'شگون کھاتے سے مکمل طور پر الگ محفوظ۔' : 'शगुन (मिला/दिया) बही-खाता से पूर्णतः अलग व सुरक्षित।');
+      ? 'Separate from Shagun ledger'
+      : (isUrdu ? 'شگون کھاتے سے الگ' : 'शगुन बही से अलग');
   String get budgetTabOverview => isEnglish ? 'Overview' : (isUrdu ? 'جائزہ' : 'सारांश');
   String get budgetTabCategories => isEnglish ? 'Categories' : (isUrdu ? 'मद व खर्च' : 'मद व खर्च');
   String get budgetTabPayees => isEnglish ? 'Payees' : (isUrdu ? 'کس کو دیا' : 'किसको दिया');
@@ -1145,22 +1145,41 @@ class AppLocalizations {
   String get filterSettledOnly => isEnglish ? 'Settled' : (isUrdu ? 'مکمل شدہ' : 'चुकता');
   String get paymentHistoryLabel => isEnglish ? 'Payment History' : (isUrdu ? 'ادائیگی کی تاریخ' : 'भुगतान व किस्त इतिहास');
   String get returnHistoryLabel => isEnglish ? 'Return History' : (isUrdu ? 'واپسی کی تاریخ' : 'वापसी इतिहास');
-  String get openFullBudgetPlannerBtn => isEnglish ? 'Open Full Budget & Borrowed Hub' : (isUrdu ? 'مکمل بجٹ اور واپسی پلانر کھولیں' : 'पूरा बजट, भुगतान व वापसी प्लानर खोलें');
-  String get noExpensesYet => isEnglish ? 'No budget expenses logged yet.' : (isUrdu ? 'ابھی کوئی بجٹ خرچ درج نہیں۔' : 'अभी इस फ़िल्टर में कोई खर्च दर्ज नहीं है।');
-  String get noArrangementsYet => isEnglish ? 'No temporary arranged funds recorded yet.' : (isUrdu ? 'ابھی کوئی عارضی امداد درج نہیں۔' : 'अभी कोई अस्थायी ली गई राशि दर्ज नहीं है।');
-  String get pickFromRelativesHint => isEnglish ? 'Link from Relatives (Optional)' : (isUrdu ? 'رشتہ داروں سے منتخب کریں (اختیاری)' : 'रिश्तेदार / व्यक्ति चुनें (ऐच्छिक)');
+  String get openFullBudgetPlannerBtn => isEnglish ? 'Open Budget Planner' : (isUrdu ? 'بجٹ پلانر کھولیں' : 'बजट प्लानर खोलें');
+  String get noExpensesYet => isEnglish ? 'No expenses yet.' : (isUrdu ? 'کوئی خرچ درج نہیں۔' : 'कोई खर्च नहीं।');
+  String get noArrangementsYet => isEnglish ? 'No borrowed funds.' : (isUrdu ? 'کوئی لی گئی رقم نہیں۔' : 'कोई ली गई राशि नहीं।');
+  String get pickFromRelativesHint => isEnglish ? 'Relative (Optional)' : (isUrdu ? 'رشتہ دار (اختیاری)' : 'रिश्तेदार (ऐच्छिक)');
   String get unlinkedGeneralLabel => isEnglish ? 'General / Unlinked' : (isUrdu ? 'عمومی / بغیر تقریب' : 'सामान्य / अन्य');
-  String get createEventBeforeExpenseHint => isEnglish ? 'Create an Event first to track event expenses, or record a temporary borrowed fund.' : (isUrdu ? 'تقریب کے اخراجات کے لیے پہلے ایک تقریب بنائیں۔' : 'इवेंट खर्च लिखने हेतु पहले एक कार्यक्रम चुनें या बनाएं।');
+  String get createEventBeforeExpenseHint => isEnglish ? 'Select or create an event.' : (isUrdu ? 'پہلے تقریب منتخب کریں۔' : 'पहले कार्यक्रम चुनें।');
   String get budgetAllEventsFilter => isEnglish ? 'All Events' : (isUrdu ? 'تمام تقریبات' : 'सभी कार्यक्रम');
-  String get editBudgetCategoryLabel => isEnglish ? 'Edit Category Budget' : (isUrdu ? 'مد کا بجٹ بدلیں' : 'मद का तय बजट बदलें');
+  String get editBudgetCategoryLabel => isEnglish ? 'Edit Category Budget' : (isUrdu ? 'مد کا بجٹ بدلیں' : 'मद बजट बदलें');
+  String get budgetShortTakenLabel => isEnglish ? 'Borrowed' : (isUrdu ? 'لی گئی رقم' : 'ली गई राशि');
+  String get budgetShortDealLabel => isEnglish ? 'Total Deal' : (isUrdu ? 'طے شدہ رقم' : 'तय सौदा');
+  String get budgetShortAddBorrowBtn => isEnglish ? 'Add Borrowed' : (isUrdu ? 'ادھار لکھیں' : 'हथउधार लिखें');
+  String get budgetUsedLabel => isEnglish ? 'Used' : (isUrdu ? 'استعمال شدہ' : 'खर्च');
+  String get budgetOverByLabel => isEnglish ? 'Over by' : (isUrdu ? 'اضافی خرچ' : 'अधिक खर्च');
+  String get budgetActiveCountSuffix => isEnglish ? 'active' : (isUrdu ? 'فعال' : 'सक्रिय');
+  String get budgetSetupBtn => isEnglish ? 'Set Budget' : (isUrdu ? 'بجٹ طے کریں' : 'बजट तय करें');
+  String get budgetQuickVendorDueTitle => isEnglish ? 'Vendor Balance' : (isUrdu ? 'دکاندار باقی' : 'दुकानदार बकाया');
+  String get budgetQuickBorrowDueTitle => isEnglish ? 'Return Balance' : (isUrdu ? 'واپسی باقی' : 'वापसी शेष');
+  String get budgetRecentExpensesLabel => isEnglish ? 'Recent Expenses' : (isUrdu ? 'حالیہ اخراجات' : 'हाल के खर्च');
+  String get budgetNoExpensesHint => isEnglish
+      ? 'Tap + to add expenses.'
+      : (isUrdu ? 'اخراجات شامل کرنے کے لیے بٹن دبائیں۔' : 'खर्च जोड़ने के लिए नीचे बटन दबाएं।');
+  String get budgetNoPayeesHint => isEnglish
+      ? 'Vendor balances appear here.'
+      : (isUrdu ? 'دکانداروں کا حساب یہاں نظر آئے گا۔' : 'दुकानदारों का हिसाब यहाँ दिखेगा।');
+  String get budgetNoBorrowedHint => isEnglish
+      ? 'Borrowed funds appear here.'
+      : (isUrdu ? 'لی گئی عارضی مدد یہاں نظر آئے گی۔' : 'हथउधार व वापसी यहाँ दिखेगी।');
 
   // Clean More Hub labels
   String get moreToolsSection => isEnglish
       ? 'Planners & Tools'
-      : (isUrdu ? 'پلانر اور ٹولز' : 'प्लानर व मुख्य टूल्स');
+      : (isUrdu ? 'پلانر اور ٹولز' : 'प्लानर व टूल्स');
   String get moreHubSubtitle => isEnglish
-      ? 'Family profile, budget planner, reports & reminders'
-      : (isUrdu ? 'خاندانی پروفائل، بجٹ پلانر، رپورٹس اور یاد دہانیاں' : 'परिवार प्रोफ़ाइल, बजट प्लानर, रिपोर्ट व अनुस्मारक');
+      ? 'Profile, budget & reports'
+      : (isUrdu ? 'پروفائل، بجٹ اور رپورٹس' : 'प्रोफ़ाइल, बजट व रिपोर्ट');
 
   // Relative Delete/Archive & Family Edit/Delete labels
   String get personDeletedSuccess => isEnglish

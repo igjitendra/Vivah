@@ -384,12 +384,12 @@ class _AddPersonScreenState extends ConsumerState<AddPersonScreen> {
                         validator: (val) => val == null || val.trim().isEmpty ? l10n.validationRequired : null,
                       ),
                       const SizedBox(height: 14),
-                      Text('रिश्ता / संबंध (वैकल्पिक)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
+                      Text('रिश्ता', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _relationController,
                         style: TextStyle(color: textPrimary, fontSize: 14),
-                        decoration: _inputDecoration('उदा. मामाजी, चाचाजी, मित्र, रिश्तेदार', inputBg, textSecondary),
+                        decoration: _inputDecoration('उदा. मामाजी, मित्र', inputBg, textSecondary),
                       ),
                       const SizedBox(height: 8),
                       Wrap(
@@ -446,13 +446,13 @@ class _AddPersonScreenState extends ConsumerState<AddPersonScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text('व्हाट्सएप नंबर (वैकल्पिक)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
+                      Text('व्हाट्सएप नंबर', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _whatsappController,
                         keyboardType: TextInputType.phone,
                         style: TextStyle(color: textPrimary, fontSize: 14),
-                        decoration: _inputDecoration('व्हाट्सएप नंबर (यदि अलग हो)', inputBg, textSecondary).copyWith(
+                        decoration: _inputDecoration('व्हाट्सएप नंबर', inputBg, textSecondary).copyWith(
                           prefixIcon: const Icon(Icons.chat_bubble_outline, size: 18, color: Colors.green),
                         ),
                       ),
@@ -470,12 +470,12 @@ class _AddPersonScreenState extends ConsumerState<AddPersonScreen> {
                     textPrimary: textPrimary,
                     primaryAccent: primaryAccent,
                     children: [
-                      Text('गाँव / शहर / पता', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
+                      Text('गाँव / पता', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _villageController,
                         style: TextStyle(color: textPrimary, fontSize: 14),
-                        decoration: _inputDecoration('उदा. रामपुर, जयपुर, या पूरा पता', inputBg, textSecondary).copyWith(
+                        decoration: _inputDecoration('गाँव या शहर', inputBg, textSecondary).copyWith(
                           prefixIcon: Icon(Icons.pin_drop_outlined, size: 18, color: textSecondary),
                         ),
                       ),
@@ -483,7 +483,7 @@ class _AddPersonScreenState extends ConsumerState<AddPersonScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('परिवार / घराना (वैकल्पिक)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
+                          Text('परिवार', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
                           TextButton.icon(
                             onPressed: () => _showAddFamilyDialog(l10n),
                             icon: const Icon(Icons.add, size: 14),
@@ -515,7 +515,7 @@ class _AddPersonScreenState extends ConsumerState<AddPersonScreen> {
 
                   // 4. Notes Card (Optional)
                   _buildSectionCard(
-                    title: 'अतिरिक्त नोट्स (वैकल्पिक)',
+                    title: 'नोट्स',
                     icon: Icons.notes_outlined,
                     cardBg: cardBg,
                     cardBorder: cardBorder,

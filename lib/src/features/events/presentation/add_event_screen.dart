@@ -1127,7 +1127,7 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
                               Icon(Icons.warning_amber_rounded, color: Color(0xFFD97706), size: 18),
                               SizedBox(width: 8),
                               Text(
-                                'समय या दिनांक टकराव की सूचना:',
+                                'समय टकराव:',
                                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF92400E)),
                               ),
                             ],
@@ -1327,7 +1327,7 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
                               setState(() => _hostPersonId = null);
                             }
                           },
-                          decoration: _inputDecoration('या आयोजक रिश्तेदार का नाम लिखें', inputBg, textSecondary),
+                          decoration: _inputDecoration('आयोजक का नाम', inputBg, textSecondary),
                         ),
                         const SizedBox(height: 14),
                         Text(
@@ -1809,7 +1809,7 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              'कार्यक्रम से जुड़ी मुख्य रस्में जोड़ें:',
+                              'मुख्य रस्में',
                               style: TextStyle(fontSize: 12.5, color: textSecondary, fontWeight: FontWeight.w500),
                             ),
                           ),
@@ -2073,13 +2073,13 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
                         }).toList(),
                       ),
                       const SizedBox(height: 14),
-                      Text('विवरण / नोट्स (वैकल्पिक)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
+                      Text('नोट्स', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: textPrimary)),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _descriptionController,
                         maxLines: 2,
                         style: TextStyle(color: textPrimary, fontSize: 14),
-                        decoration: _inputDecoration('कार्यक्रम से जुड़े खास निर्देश या नोट्स', inputBg, textSecondary),
+                        decoration: _inputDecoration('नोट लिखें...', inputBg, textSecondary),
                       ),
                     ],
                   ),

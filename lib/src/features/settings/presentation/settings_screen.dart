@@ -133,7 +133,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     index: 0,
                     child: ExpressHeadline(
                       title: l10n.settingsTitle,
-                      subtitle: l10n.settingsHubSubtitle,
                     ),
                   ),
                   const SizedBox(height: 18),

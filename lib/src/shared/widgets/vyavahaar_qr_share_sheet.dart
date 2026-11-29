@@ -332,31 +332,6 @@ class _VyavahaarQrShareSheetState extends State<VyavahaarQrShareSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: semantic.infoContainer,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: semantic.cardBorder),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.qr_code_scanner_rounded, color: semantic.info, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      widget.hintText ?? l10n.qrShareProfileHint,
-                      style: TextStyle(
-                        color: semantic.textPrimary,
-                        fontSize: 12,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [

@@ -336,19 +336,14 @@ class _DuplicateReviewDialogState extends State<DuplicateReviewDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'विलय विकल्प चुनें (Select Fields to Update):',
+          'विलय विकल्प',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: primary),
         ),
-        const SizedBox(height: 4),
-        Text(
-          'नोट: सभी फ़ोन नंबर और ईमेल सुरक्षित रखे जाएँगे और पुराने व्यवहार रिकॉर्ड कभी नहीं बदलेंगे।',
-          style: TextStyle(fontSize: 11.5, color: secondary),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
         // Name Choice
         _buildMergeCheckboxRow(
-          title: 'नाम (Name)',
+          title: 'नाम',
           existingVal: widget.existingPerson.fullName,
           incomingVal: widget.incomingDraft.name,
           value: _useIncomingName,

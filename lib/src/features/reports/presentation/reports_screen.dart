@@ -572,11 +572,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.tapToSwitchMode,
-                style: TextStyle(fontSize: 11, color: semantic.textSecondary),
-              ),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -959,13 +954,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
         // 2. Filtered PDF & CSV Exports
         _SectionHeading(title: l10n.reports, color: semantic.textSecondary),
-        Padding(
-          padding: const EdgeInsets.only(left: 2, top: 2, bottom: 10),
-          child: Text(
-            l10n.filteredExportsSubtitle,
-            style: TextStyle(fontSize: 11.5, color: semantic.textSecondary),
-          ),
-        ),
+        const SizedBox(height: AppSpacing.sm),
 
         _ExportActionTile(
           title: l10n.completeLedgerPdf,

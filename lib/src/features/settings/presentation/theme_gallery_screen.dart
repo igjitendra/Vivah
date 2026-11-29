@@ -33,28 +33,14 @@ class ThemeGalleryScreen extends ConsumerWidget {
           icon: Icon(Icons.arrow_back, color: textTitleColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.themeGalleryTitle,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: textTitleColor,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              l10n.themeGallerySubtitle,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: textMutedColor,
-              ),
-            ),
-          ],
+        title: Text(
+          l10n.themeGalleryTitle,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: textTitleColor,
+            letterSpacing: -0.3,
+          ),
         ),
         actions: [
           Padding(

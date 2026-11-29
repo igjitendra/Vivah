@@ -199,10 +199,13 @@ void main() {
       (tester) async {
         final rootNavKey = GlobalKey<NavigatorState>();
         final shellNavKey = GlobalKey<NavigatorState>();
-        const testPerson = Person(
+        final now = DateTime.utc(2026, 11, 29);
+        final testPerson = Person(
           id: 'p-ui-1',
           fullName: 'Atul Katiyan',
           relationshipLabel: 'रिश्तेदार',
+          createdAt: now,
+          updatedAt: now,
         );
 
         await tester.pumpWidget(

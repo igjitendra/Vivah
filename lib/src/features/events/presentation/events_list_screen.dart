@@ -15,6 +15,7 @@ import '../../../shared/widgets/empty_detail_pane.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../app/app_providers.dart';
 import 'event_detail_screen.dart';
+import 'widgets/event_banner_widget.dart';
 import 'widgets/event_qr_sheet.dart';
 
 enum EventViewMode { list, calendar }
@@ -741,8 +742,8 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: ExpressCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        radius: 16,
+        padding: EdgeInsets.zero,
+        radius: 18,
         color: isSelected ? primaryAccent.withValues(alpha: isDark ? 0.15 : 0.08) : cardBg,
         borderColor: isSelected ? primaryAccent : cardBorder,
         borderWidth: isSelected ? 2.0 : 1.0,
@@ -757,13 +758,92 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Scope Badge + Countdown + Quick Action Menu row
+            // Event Cover Banner (Uploaded Photo or Large Event Title Cover)
+            EventBannerWidget(
+              title: ev.title,
+              eventType: ev.eventType,
+              bannerImagePath: ev.bannerImagePath,
+              height: 104,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
+              topRightOverlay: Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.42),
+                  shape: BoxShape.circle,
+                ),
+                child: PopupMenuButton<String>(
+                  useRootNavigator: true,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                  icon: const Icon(Icons.more_vert_rounded, size: 18, color: Colors.white),
+                  color: cardBg,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  onSelected: (action) => _handleQuickCardAction(action, ev, l10n),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'open',
+                      child: Row(
+                        children: [
+                          Icon(Icons.open_in_new_rounded, size: 17, color: primaryAccent),
+                          const SizedBox(width: 8),
+                          Text(l10n.eventDetails, style: TextStyle(fontSize: 13, color: textPrimary)),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'qr',
+                      child: Row(
+                        children: [
+                          Icon(Icons.qr_code_2_rounded, size: 17, color: primaryAccent),
+                          const SizedBox(width: 8),
+                          Text(l10n.viewEventQr, style: TextStyle(fontSize: 13, color: textPrimary)),
+                        ],
+                      ),
+                    ),
+                    if (!ev.isArchived)
+                      PopupMenuItem(
+                        value: 'archive',
+                        child: Row(
+                          children: [
+                            Icon(Icons.archive_outlined, size: 17, color: textSecondary),
+                            const SizedBox(width: 8),
+                            Text(l10n.archiveEventTitle, style: TextStyle(fontSize: 13, color: textPrimary)),
+                          ],
+                        ),
+                      )
+                    else
+                      PopupMenuItem(
+                        value: 'restore',
+                        child: Row(
+                          children: [
+                            Icon(Icons.unarchive_outlined, size: 17, color: semantic.mila),
+                            const SizedBox(width: 8),
+                            Text(l10n.restoreEventTitle, style: TextStyle(fontSize: 13, color: textPrimary)),
+                          ],
+                        ),
+                      ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete_outline_rounded, size: 17, color: semantic.diya),
+                          const SizedBox(width: 8),
+                          Text(l10n.deleteEvent, style: TextStyle(fontSize: 13, color: semantic.diya)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
+                  // Scope Badge + Countdown
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: Wrap(
                       spacing: 6,
                       runSpacing: 4,
@@ -835,72 +915,6 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                       ],
                     ),
                   ),
-                  PopupMenuButton<String>(
-                    useRootNavigator: true,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                    icon: Icon(Icons.more_vert_rounded, size: 18, color: textSecondary),
-                    color: cardBg,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    onSelected: (action) => _handleQuickCardAction(action, ev, l10n),
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 'open',
-                        child: Row(
-                          children: [
-                            Icon(Icons.open_in_new_rounded, size: 17, color: primaryAccent),
-                            const SizedBox(width: 8),
-                            Text(l10n.eventDetails, style: TextStyle(fontSize: 13, color: textPrimary)),
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'qr',
-                        child: Row(
-                          children: [
-                            Icon(Icons.qr_code_2_rounded, size: 17, color: primaryAccent),
-                            const SizedBox(width: 8),
-                            Text(l10n.viewEventQr, style: TextStyle(fontSize: 13, color: textPrimary)),
-                          ],
-                        ),
-                      ),
-                      if (!ev.isArchived)
-                        PopupMenuItem(
-                          value: 'archive',
-                          child: Row(
-                            children: [
-                              Icon(Icons.archive_outlined, size: 17, color: textSecondary),
-                              const SizedBox(width: 8),
-                              Text(l10n.archiveEventTitle, style: TextStyle(fontSize: 13, color: textPrimary)),
-                            ],
-                          ),
-                        )
-                      else
-                        PopupMenuItem(
-                          value: 'restore',
-                          child: Row(
-                            children: [
-                              Icon(Icons.unarchive_outlined, size: 17, color: semantic.mila),
-                              const SizedBox(width: 8),
-                              Text(l10n.restoreEventTitle, style: TextStyle(fontSize: 13, color: textPrimary)),
-                            ],
-                          ),
-                        ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(Icons.delete_outline_rounded, size: 17, color: semantic.diya),
-                            const SizedBox(width: 8),
-                            Text(l10n.deleteEvent, style: TextStyle(fontSize: 13, color: semantic.diya)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
 
             // Row 1: Title + Event Type badge
             Row(
@@ -1214,6 +1228,9 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                         ),
                       ),
                     ),
+                ],
+              ),
+            ),
                 ],
               ),
             ),

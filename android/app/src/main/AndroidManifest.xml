@@ -15,6 +15,11 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <!-- Local Streak-style Event Countdown Notifications & Biometric App Lock -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <!-- Offline Bluetooth Permissions for 58mm/80mm Thermal Receipt Printers -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
@@ -81,5 +86,15 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <receiver
+            android:name=".VyavahaarNotificationReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.procsctools.vyavahaar.ACTION_SHOW_ALERT" />
+                <action android:name="com.procsctools.vyavahaar.ACTION_DISMISS_LIVE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

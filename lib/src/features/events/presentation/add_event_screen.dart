@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/services/image_storage_service.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
@@ -13,6 +14,7 @@ import '../../../domain/enums/transaction_enums.dart';
 import '../../../shared/widgets/express_button.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../app/app_providers.dart';
+import 'widgets/event_banner_widget.dart';
 import 'widgets/event_qr_sheet.dart';
 
 /// Sub-event item helper for ceremonies and functions
@@ -66,6 +68,21 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
   bool _isAllDay = false;
   bool _isSaving = false;
   bool _showRelativeFunctions = false;
+  String? _bannerImagePath;
+
+  Future<void> _pickBannerImage() async {
+    final saved = await ImageStorageService.pickAndSaveCompressedImage(
+      context: context,
+      l10n: context.l10n,
+      subFolder: 'event_banners',
+      prefix: 'event_banner',
+      maxDimension: 1280,
+      quality: 80,
+    );
+    if (saved != null && mounted) {
+      setState(() => _bannerImagePath = saved.path);
+    }
+  }
 
   final List<_SubEventItem> _subEvents = [];
   List<String> _conflictWarnings = [];
@@ -1001,6 +1018,7 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
         attendingFamilyNote: _eventScope == EventScope.relative && _attendingFamilyController.text.trim().isNotEmpty
             ? _attendingFamilyController.text.trim()
             : null,
+        bannerImagePath: _bannerImagePath,
         createdAt: now,
         updatedAt: now,
         functions: _subEvents.map((s) {
@@ -1401,6 +1419,79 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
                     ),
                     const SizedBox(height: 14),
                   ],
+
+                  // 0C. Live Event Card Banner Preview (Uploaded Photo OR Big Event Name Cover)
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _titleController,
+                    builder: (context, titleVal, _) {
+                      final previewTitle = titleVal.text.trim().isNotEmpty
+                          ? titleVal.text.trim()
+                          : l10n.eventName;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 14),
+                        decoration: BoxDecoration(
+                          color: cardBg,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: cardBorder),
+                        ),
+                        child: EventBannerWidget(
+                          title: previewTitle,
+                          eventType: _selectedType,
+                          bannerImagePath: _bannerImagePath,
+                          height: 128,
+                          borderRadius: BorderRadius.circular(17),
+                          topRightOverlay: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_bannerImagePath != null) ...[
+                                InkWell(
+                                  onTap: () => setState(() => _bannerImagePath = null),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(alpha: 0.55),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(Icons.close, color: Colors.white, size: 15),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              InkWell(
+                                onTap: _pickBannerImage,
+                                borderRadius: BorderRadius.circular(20),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.55),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.add_photo_alternate_outlined, color: Colors.white, size: 15),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        _bannerImagePath != null
+                                            ? l10n.changePhoto
+                                            : l10n.tr('Banner', 'बैनर फ़ोटो', 'بینر'),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
 
                   // 1. Core Event Details Card
                   _buildSectionCard(

@@ -577,6 +577,7 @@ class DriftEventsRepository implements EventsRepository {
     final hostPersonId = ext['host_person_id']?.toString();
     final hostPersonName = ext['host_person_name']?.toString();
     final attendingFamilyNote = ext['attending_family_note']?.toString();
+    final bannerImagePath = ext['banner_image_path']?.toString();
 
     return Event(
       id: r.id,
@@ -602,6 +603,7 @@ class DriftEventsRepository implements EventsRepository {
       hostPersonId: hostPersonId?.isNotEmpty == true ? hostPersonId : null,
       hostPersonName: hostPersonName?.isNotEmpty == true ? hostPersonName : null,
       attendingFamilyNote: attendingFamilyNote?.isNotEmpty == true ? attendingFamilyNote : null,
+      bannerImagePath: bannerImagePath?.isNotEmpty == true ? bannerImagePath : null,
       createdAt: DateTime.tryParse(r.createdAt) ?? DateTime.now(),
       updatedAt: DateTime.tryParse(r.updatedAt) ?? DateTime.now(),
       archivedAt: r.archivedAt != null && r.archivedAt!.isNotEmpty ? DateTime.tryParse(r.archivedAt!) : null,

@@ -9,6 +9,7 @@ import 'package:printing/printing.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/services/image_storage_service.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
@@ -21,6 +22,7 @@ import '../../../shared/widgets/express_button.dart';
 import '../../people/services/contacts_service.dart';
 import '../../reports/services/pdf_service.dart';
 import '../../reports/services/csv_service.dart';
+import 'widgets/event_banner_widget.dart';
 import 'widgets/event_qr_sheet.dart';
 
 /// Complete, Advanced Event Management System Details Screen
@@ -72,6 +74,32 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Tick
     _guestSearchCtrl.dispose();
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> _updateEventBanner(Event event, {bool clear = false}) async {
+    final l10n = context.l10n;
+    String? nextPath = event.bannerImagePath;
+    if (clear) {
+      nextPath = null;
+    } else {
+      final saved = await ImageStorageService.pickAndSaveCompressedImage(
+        context: context,
+        l10n: l10n,
+        subFolder: 'event_banners',
+        prefix: 'event_banner',
+        maxDimension: 1280,
+        quality: 80,
+      );
+      if (saved == null) return;
+      nextPath = saved.path;
+    }
+    final updated = event.copyWith(
+      bannerImagePath: nextPath,
+      clearBannerImage: clear,
+      updatedAt: DateTime.now(),
+    );
+    await ref.read(eventsRepositoryProvider).updateEvent(updated);
+    _triggerRefresh();
   }
 
   void _triggerRefresh() {
@@ -361,6 +389,66 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Tick
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
+        // Event Cover Banner (Uploaded Photo or Big Event Title Cover)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: EventBannerWidget(
+            title: event.title,
+            eventType: event.eventType,
+            bannerImagePath: event.bannerImagePath,
+            height: 148,
+            borderRadius: BorderRadius.circular(18),
+            topRightOverlay: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (event.bannerImagePath != null && event.bannerImagePath!.isNotEmpty) ...[
+                  InkWell(
+                    onTap: () => _updateEventBanner(event, clear: true),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.close, color: Colors.white, size: 15),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                InkWell(
+                  onTap: () => _updateEventBanner(event),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.add_photo_alternate_outlined, color: Colors.white, size: 15),
+                        const SizedBox(width: 5),
+                        Text(
+                          event.bannerImagePath != null
+                              ? l10n.changePhoto
+                              : l10n.tr('Banner', 'बैनर फ़ोटो', 'بینر'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
         // Hero Status & Timing Banner
         ExpressCard(
           padding: const EdgeInsets.all(AppSpacing.md),

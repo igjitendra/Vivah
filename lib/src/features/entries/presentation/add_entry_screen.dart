@@ -227,6 +227,14 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     String? itemPhotoPath = existing?.photoPath;
     String? itemPhotoSizeLabel;
     bool isPickingPhoto = false;
+    String? selectedMetal = existing?.metalType; // 'gold' | 'silver' | null
+    final weightController = TextEditingController(
+      text: existing?.weightGrams != null && existing!.weightGrams! > 0
+          ? (existing.weightGrams! % 1 == 0
+              ? existing.weightGrams!.toInt().toString()
+              : existing.weightGrams!.toString())
+          : '',
+    );
 
     showDialog(
       context: context,
@@ -325,6 +333,68 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                               ),
                             ),
                           ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // Optional Gold / Silver + Weight (g)
+                  Row(
+                    children: [
+                      ChoiceChip(
+                        label: Text(
+                          l10n.tr('Gold', 'सोना', 'سونا'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: selectedMetal == 'gold'
+                                ? Colors.white
+                                : theme.colorScheme.onSurface,
+                          ),
+                        ),
+                        selected: selectedMetal == 'gold',
+                        selectedColor: const Color(0xFFD97706),
+                        backgroundColor: inputBg,
+                        onSelected: (v) => setDialogState(
+                          () => selectedMetal = v ? 'gold' : null,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      ChoiceChip(
+                        label: Text(
+                          l10n.tr('Silver', 'चाँदी', 'چاندی'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: selectedMetal == 'silver'
+                                ? Colors.white
+                                : theme.colorScheme.onSurface,
+                          ),
+                        ),
+                        selected: selectedMetal == 'silver',
+                        selectedColor: const Color(0xFF64748B),
+                        backgroundColor: inputBg,
+                        onSelected: (v) => setDialogState(
+                          () => selectedMetal = v ? 'silver' : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: weightController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: InputDecoration(
+                            hintText: l10n.tr('Weight (g)', 'वज़न (ग्राम)', 'وزن (گرام)'),
+                            suffixText: 'g',
+                            isDense: true,
+                            filled: true,
+                            fillColor: inputBg,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -484,6 +554,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                         )
                       : null;
 
+                  final parsedWeight = double.tryParse(weightController.text.trim());
                   final now = DateTime.now();
                   final updatedItem = EntryItem(
                     id: itemId,
@@ -494,6 +565,8 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                     estimatedValuePaise: estPaise,
                     notes: existing?.notes,
                     photoPath: itemPhotoPath,
+                    weightGrams: (parsedWeight != null && parsedWeight > 0) ? parsedWeight : null,
+                    metalType: selectedMetal,
                     createdAt: existing?.createdAt ?? now,
                     updatedAt: now,
                   );
@@ -985,6 +1058,8 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                 ),
                 notes: item.notes,
                 photoPath: item.photoPath,
+                weightGrams: item.weightGrams,
+                metalType: item.metalType,
                 createdAt: now,
                 updatedAt: now,
               ))
@@ -1900,7 +1975,15 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              '${it.itemName} (${it.quantity % 1 == 0 ? it.quantity.toInt() : it.quantity} ${it.unit ?? ''})',
+                                              [
+                                                '${it.itemName} (${it.quantity % 1 == 0 ? it.quantity.toInt() : it.quantity} ${it.unit ?? ''})',
+                                                if (it.metalType != null)
+                                                  it.metalType == 'gold'
+                                                      ? l10n.tr('Gold', 'सोना', 'سونا')
+                                                      : l10n.tr('Silver', 'चाँदी', 'چاندی'),
+                                                if (it.weightGrams != null && it.weightGrams! > 0)
+                                                  '${it.weightGrams! % 1 == 0 ? it.weightGrams!.toInt() : it.weightGrams}g',
+                                              ].join(' • '),
                                               style: TextStyle(fontSize: 13, color: textPrimary, fontWeight: FontWeight.w600),
                                             ),
                                             Wrap(

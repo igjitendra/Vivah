@@ -160,8 +160,15 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
     return Variable.withString(val.trim());
   }
 
+  Future<void> _ensureBannerColumn() async {
+    try {
+      await customStatement('ALTER TABLE events ADD COLUMN banner_image_path TEXT;');
+    } catch (_) {}
+  }
+
   /// Inserts or updates an extended event with full metadata without triggering FK cascade deletes
   Future<void> insertExtendedEventRow(Event event) async {
+    await _ensureBannerColumn();
     await customInsert(
       '''
       INSERT INTO events (
@@ -169,8 +176,8 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
         is_all_day, venue, address, village_city, landmark, map_link, description,
         notes, status, priority, budget_estimated_paise,
         event_scope, host_person_id, host_person_name, attending_family_note,
-        created_at, updated_at, archived_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        banner_image_path, created_at, updated_at, archived_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         title = excluded.title,
         event_type = excluded.event_type,
@@ -194,6 +201,7 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
         host_person_id = excluded.host_person_id,
         host_person_name = excluded.host_person_name,
         attending_family_note = excluded.attending_family_note,
+        banner_image_path = excluded.banner_image_path,
         updated_at = excluded.updated_at,
         archived_at = excluded.archived_at
       ''',
@@ -223,6 +231,7 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
         _nullableString(event.hostPersonId),
         _nullableString(event.hostPersonName),
         _nullableString(event.attendingFamilyNote),
+        _nullableString(event.bannerImagePath),
         Variable.withString(event.createdAt.toIso8601String()),
         Variable.withString(event.updatedAt.toIso8601String()),
         _nullableString(event.archivedAt?.toIso8601String()),

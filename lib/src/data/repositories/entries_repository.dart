@@ -131,7 +131,7 @@ class DriftEntriesRepository implements EntriesRepository {
           ? (_db.select(_db.events)..where((t) => t.id.isIn(eventIds))).get()
           : Future.value(<EventRow>[]),
       (_db.select(_db.entryItems)..where((t) => t.entryId.isIn(entryIds))).get(),
-      _db.entryItemsDao.getPhotoPathsForEntries(entryIds),
+      _db.entryItemsDao.getExtendedMetadataForEntries(entryIds),
     ]);
 
     final peopleMap = {for (final p in (futures[0] as List<PersonRow>)) p.id: p};
@@ -140,7 +140,7 @@ class DriftEntriesRepository implements EntriesRepository {
     for (final item in (futures[2] as List<EntryItemRow>)) {
       itemsMap.putIfAbsent(item.entryId, () => []).add(item);
     }
-    final itemPhotoMap = futures[3] as Map<String, String>;
+    final itemExtMap = futures[3] as Map<String, ({String? photoPath, double? weightGrams, String? metalType})>;
 
     return [
       for (final row in rows)
@@ -149,7 +149,7 @@ class DriftEntriesRepository implements EntriesRepository {
           itemsMap[row.id] ?? const [],
           peopleMap[row.personId],
           row.eventId != null ? eventsMap[row.eventId] : null,
-          itemPhotoMap,
+          itemExtMap,
         ),
     ];
   }
@@ -188,13 +188,13 @@ class DriftEntriesRepository implements EntriesRepository {
     if (row == null) return null;
 
     final items = await _db.entryItemsDao.getItemsForEntry(id);
-    final itemPhotoMap = await _db.entryItemsDao.getPhotoPathsForEntry(id);
+    final itemExtMap = await _db.entryItemsDao.getExtendedMetadataForEntries([id]);
     final person = await _db.peopleDao.getPersonById(row.personId);
     final event = row.eventId != null
         ? await _db.eventsDao.getEventById(row.eventId!)
         : null;
 
-    return _mapToEntity(row, items, person, event, itemPhotoMap);
+    return _mapToEntity(row, items, person, event, itemExtMap);
   }
 
   Future<void> _insertEntryItemsAndPhotos(String entryId, List<EntryItem> items) async {
@@ -221,6 +221,14 @@ class DriftEntriesRepository implements EntriesRepository {
     for (final item in items) {
       if (item.photoPath != null && item.photoPath!.isNotEmpty) {
         await _db.entryItemsDao.updateItemPhotoPath(item.id, item.photoPath);
+      }
+      if ((item.weightGrams != null && item.weightGrams! > 0) ||
+          (item.metalType != null && item.metalType!.isNotEmpty)) {
+        await _db.entryItemsDao.updateItemMetalWeight(
+          item.id,
+          weightGrams: item.weightGrams,
+          metalType: item.metalType,
+        );
       }
     }
   }
@@ -408,9 +416,10 @@ class DriftEntriesRepository implements EntriesRepository {
     List<EntryItemRow> itemRows,
     PersonRow? person,
     EventRow? event, [
-    Map<String, String> itemPhotoMap = const {},
+    Map<String, ({String? photoPath, double? weightGrams, String? metalType})> itemExtMap = const {},
   ]) {
     final domainItems = itemRows.map((it) {
+      final ext = itemExtMap[it.id];
       return EntryItem(
         id: it.id,
         entryId: it.entryId,
@@ -419,7 +428,9 @@ class DriftEntriesRepository implements EntriesRepository {
         unit: it.unit,
         estimatedValuePaise: it.estimatedValuePaise?.toInt(),
         notes: it.notes,
-        photoPath: itemPhotoMap[it.id],
+        photoPath: ext?.photoPath,
+        weightGrams: ext?.weightGrams,
+        metalType: ext?.metalType,
         createdAt: DateTime.tryParse(it.createdAt) ?? DateTime.now(),
         updatedAt: DateTime.tryParse(it.updatedAt) ?? DateTime.now(),
       );

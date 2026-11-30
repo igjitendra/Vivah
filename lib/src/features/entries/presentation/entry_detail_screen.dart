@@ -601,7 +601,15 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '${it.itemName} (${it.quantity % 1 == 0 ? it.quantity.toInt() : it.quantity} ${it.unit ?? ""})',
+                                        [
+                                          '${it.itemName} (${it.quantity % 1 == 0 ? it.quantity.toInt() : it.quantity} ${it.unit ?? ""})',
+                                          if (it.metalType != null)
+                                            it.metalType == 'gold'
+                                                ? l10n.tr('Gold', 'सोना', 'سونا')
+                                                : l10n.tr('Silver', 'चाँदी', 'چاندی'),
+                                          if (it.weightGrams != null && it.weightGrams! > 0)
+                                            '${it.weightGrams! % 1 == 0 ? it.weightGrams!.toInt() : it.weightGrams}g',
+                                        ].join(' • '),
                                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
                                       ),
                                       if (hasPhoto && it.estimatedValuePaise != null)

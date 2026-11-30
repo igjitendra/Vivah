@@ -71,11 +71,19 @@ class ThermalReceiptService {
 
     final giftSummary = items.isEmpty
         ? null
-        : items
-            .map((g) => g.quantity > 1
+        : items.map((g) {
+            final qtyPart = g.quantity > 1
                 ? '${g.itemName} ×${g.quantity % 1 == 0 ? g.quantity.toInt() : g.quantity}'
-                : g.itemName)
-            .join(', ');
+                : g.itemName;
+            final metalPart = g.metalType == 'gold'
+                ? l10n.tr('Gold', 'सोना', 'سونا')
+                : (g.metalType == 'silver' ? l10n.tr('Silver', 'चाँदी', 'چاندی') : null);
+            final weightPart = (g.weightGrams != null && g.weightGrams! > 0)
+                ? '${g.weightGrams! % 1 == 0 ? g.weightGrams!.toInt() : g.weightGrams}g'
+                : null;
+            final extra = [if (metalPart != null) metalPart, if (weightPart != null) weightPart].join(' ');
+            return extra.isNotEmpty ? '$qtyPart ($extra)' : qtyPart;
+          }).join(', ');
 
     final eventName = event?.title.trim() ?? entry.eventTitle?.trim();
     final partyDisplay = person?.fullName ?? entry.personName ?? '—';

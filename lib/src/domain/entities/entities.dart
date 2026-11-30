@@ -349,6 +349,7 @@ class Event {
   final String? hostPersonId;
   final String? hostPersonName;
   final String? attendingFamilyNote;
+  final String? bannerImagePath;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? archivedAt;
@@ -394,6 +395,7 @@ class Event {
     this.hostPersonId,
     this.hostPersonName,
     this.attendingFamilyNote,
+    this.bannerImagePath,
     required this.createdAt,
     required this.updatedAt,
     this.archivedAt,
@@ -476,6 +478,8 @@ class Event {
     String? hostPersonId,
     String? hostPersonName,
     String? attendingFamilyNote,
+    String? bannerImagePath,
+    bool clearBannerImage = false,
     bool clearHostInfo = false,
     bool clearCategory = false,
     bool clearEndDate = false,
@@ -531,6 +535,7 @@ class Event {
       hostPersonId: clearHostInfo ? null : (hostPersonId ?? this.hostPersonId),
       hostPersonName: clearHostInfo ? null : (hostPersonName ?? this.hostPersonName),
       attendingFamilyNote: clearHostInfo ? null : (attendingFamilyNote ?? this.attendingFamilyNote),
+      bannerImagePath: clearBannerImage ? null : (bannerImagePath ?? this.bannerImagePath),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       archivedAt: clearArchivedAt ? null : (archivedAt ?? this.archivedAt),
@@ -957,6 +962,8 @@ class EntryItem {
   final int? estimatedValuePaise; // Strictly separate from cash totals!
   final String? notes;
   final String? photoPath;
+  final double? weightGrams;
+  final String? metalType; // 'gold' | 'silver' | null
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -969,6 +976,8 @@ class EntryItem {
     this.estimatedValuePaise,
     this.notes,
     this.photoPath,
+    this.weightGrams,
+    this.metalType,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -982,7 +991,10 @@ class EntryItem {
     int? estimatedValuePaise,
     String? notes,
     String? photoPath,
+    double? weightGrams,
+    String? metalType,
     bool clearPhoto = false,
+    bool clearWeight = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -995,6 +1007,8 @@ class EntryItem {
       estimatedValuePaise: estimatedValuePaise ?? this.estimatedValuePaise,
       notes: notes ?? this.notes,
       photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
+      weightGrams: clearWeight ? null : (weightGrams ?? this.weightGrams),
+      metalType: clearWeight ? null : (metalType ?? this.metalType),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

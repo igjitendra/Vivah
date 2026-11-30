@@ -5,7 +5,7 @@ import 'package:drift/drift.dart';
 class SchemaMigrations {
   SchemaMigrations._();
 
-  static const int currentSchemaVersion = 12;
+  static const int currentSchemaVersion = 13;
 
   /// Executes all required migrations sequentially from `from` to `to`.
   static Future<void> migrate(
@@ -69,6 +69,11 @@ class SchemaMigrations {
       await _migrateToV12(m, db);
     }
 
+    // Migration v12 -> v13: Event cover banner image + Gold/Silver metal weight on gift items
+    if (from < 13) {
+      await _migrateToV13(m, db);
+    }
+
     // Ensure foreign key integrity verification after migration
     await db.customStatement('PRAGMA foreign_key_check;');
   }
@@ -87,6 +92,7 @@ class SchemaMigrations {
     await _migrateToV10(migrator, db);
     await _migrateToV11(migrator, db);
     await _migrateToV12(migrator, db);
+    await _migrateToV13(migrator, db);
     await createAllIndexes(db);
     try {
       await db.customStatement('PRAGMA foreign_key_check;');
@@ -647,6 +653,20 @@ class SchemaMigrations {
       'ALTER TABLE reminders ADD COLUMN archived_at TEXT;',
       'ALTER TABLE event_budget_expenses ADD COLUMN archived_at TEXT;',
       'ALTER TABLE event_fund_arrangements ADD COLUMN archived_at TEXT;',
+    ];
+    for (final sql in alterStatements) {
+      try {
+        await db.customStatement(sql);
+      } catch (_) {}
+    }
+  }
+
+  /// Migration v12 -> v13: Event banner cover image + Gold/Silver weight columns on entry_items
+  static Future<void> _migrateToV13(Migrator m, GeneratedDatabase db) async {
+    final alterStatements = [
+      'ALTER TABLE events ADD COLUMN banner_image_path TEXT;',
+      'ALTER TABLE entry_items ADD COLUMN weight_grams REAL;',
+      'ALTER TABLE entry_items ADD COLUMN metal_type TEXT;',
     ];
     for (final sql in alterStatements) {
       try {

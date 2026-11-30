@@ -9,6 +9,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/image_storage_service.dart';
 import '../../../core/services/native_platform_service.dart';
+import '../../../core/utils/app_nav_utils.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../domain/entities/entities.dart';
@@ -1173,7 +1174,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
           entry: saved,
         );
       }
-      if (mounted) Navigator.pop(context);
+      if (mounted) AppNavUtils.safePop(context);
     }
   }
 
@@ -1247,6 +1248,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     return Scaffold(
       backgroundColor: scaffoldBg,
       appBar: AppBar(
+        leading: AppNavUtils.maybeBackLeading(context, iconColor: textPrimary),
         title: Text(
           isReceived ? l10n.recordReceivedTitle : l10n.recordGivenTitle,
           style: TextStyle(

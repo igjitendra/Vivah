@@ -191,14 +191,24 @@ final GoRouter appRouter = GoRouter(
         // Tab 2: Bahi Khata (Ledger)
         GoRoute(
           path: '/bahi',
-          pageBuilder: (context, state) => NoTransitionPage(
-            child: LedgerScreen(
-              onNewEntry: () => context.push('/entry/new'),
-              onNewEntryReceived: () => context.push('/entry/new?direction=received'),
-              onNewEntryGiven: () => context.push('/entry/new?direction=given'),
-              onOpenEntryDetail: (id) => context.push('/entry/$id'),
-            ),
-          ),
+          pageBuilder: (context, state) {
+            final dirParam = state.uri.queryParameters['direction'];
+            TransactionDirection? dir;
+            if (dirParam == 'received' || dirParam == 'mila') {
+              dir = TransactionDirection.received;
+            } else if (dirParam == 'given' || dirParam == 'diya') {
+              dir = TransactionDirection.given;
+            }
+            return NoTransitionPage(
+              child: LedgerScreen(
+                onNewEntry: () => context.push('/entry/new'),
+                onNewEntryReceived: () => context.push('/entry/new?direction=received'),
+                onNewEntryGiven: () => context.push('/entry/new?direction=given'),
+                onOpenEntryDetail: (id) => context.push('/entry/$id'),
+                initialDirection: dir,
+              ),
+            );
+          },
         ),
         // Tab 3: Events (कार्यक्रम)
         GoRoute(
@@ -242,7 +252,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/entry/new',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final dirParam = state.uri.queryParameters['direction'];
         TransactionDirection? dir;
         if (dirParam != null) {
@@ -252,10 +262,13 @@ final GoRouter appRouter = GoRouter(
             dir = TransactionDirection.received;
           }
         }
-        return AddEntryScreen(
-          initialEventId: state.uri.queryParameters['eventId'],
-          initialPersonId: state.uri.queryParameters['personId'],
-          initialDirection: dir,
+        return MaterialPage(
+          key: ValueKey('entry_new_${state.uri}'),
+          child: AddEntryScreen(
+            initialEventId: state.uri.queryParameters['eventId'],
+            initialPersonId: state.uri.queryParameters['personId'],
+            initialDirection: dir,
+          ),
         );
       },
     ),
@@ -360,9 +373,12 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/counter',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final eventId = state.uri.queryParameters['eventId'];
-        return ShagunCounterScreen(initialEventId: eventId);
+        return MaterialPage(
+          key: ValueKey('counter_${state.uri}'),
+          child: ShagunCounterScreen(initialEventId: eventId),
+        );
       },
     ),
     GoRoute(

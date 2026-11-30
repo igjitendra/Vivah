@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">व्यवहार</string>
+
+    <string name="shortcut_mila_short">+ मिला</string>
+    <string name="shortcut_mila_long">मिला शगुन दर्ज करें</string>
+    <string name="shortcut_diya_short">+ दिया</string>
+    <string name="shortcut_diya_long">दिया शगुन दर्ज करें</string>
+    <string name="shortcut_qr_short">QR स्कैन</string>
+    <string name="shortcut_qr_long">इवेंट या परिवार QR स्कैन करें</string>
+    <string name="shortcut_nauta_short">नौटा खोजें</string>
+    <string name="shortcut_nauta_long">पुराना शगुन हिसाब देखें</string>
+
+    <string name="vya_widget_quick_label">त्वरित कार्य</string>
+    <string name="vya_widget_quick_desc">मिला, दिया, QR स्कैन और काउंटर सीधे खोलें</string>
+    <string name="vya_widget_bahi_label">व्यवहार बही</string>
+    <string name="vya_widget_bahi_desc">मिला और दिया का कुल हिसाब व तुरंत एंट्री</string>
+    <string name="vya_widget_event_label">आगामी आयोजन व यादें</string>
+    <string name="vya_widget_event_desc">अगला कार्यक्रम और रिमाइंडर सीधे देखें</string>
+</resources>

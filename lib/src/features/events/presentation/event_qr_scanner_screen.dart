@@ -11,6 +11,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/event_qr_service.dart';
 import '../../../core/services/profile_qr_service.dart';
 import '../../../core/theme/app_semantic_colors.dart';
+import '../../../core/utils/app_nav_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
@@ -214,7 +215,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
               backgroundColor: AppSemanticColors.of(context).mila,
             ),
           );
-          Navigator.of(context).pop(true);
+          AppNavUtils.safePop(context, true);
           return;
         }
         break;
@@ -300,7 +301,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
                       color: semantic.onHero,
                       bgColor: semantic.heroStart.withValues(alpha: 0.72),
                       borderColor: semantic.onHero.withValues(alpha: 0.22),
-                      onTap: () => Navigator.of(context).pop(),
+                      onTap: () => AppNavUtils.safePop(context),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(

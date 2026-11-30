@@ -20,6 +20,7 @@ class LedgerScreen extends ConsumerStatefulWidget {
   final VoidCallback? onNewEntryReceived;
   final VoidCallback? onNewEntryGiven;
   final ValueChanged<String>? onOpenEntryDetail;
+  final TransactionDirection? initialDirection;
 
   const LedgerScreen({
     super.key,
@@ -27,6 +28,7 @@ class LedgerScreen extends ConsumerStatefulWidget {
     this.onNewEntryReceived,
     this.onNewEntryGiven,
     this.onOpenEntryDetail,
+    this.initialDirection,
   });
 
   @override
@@ -35,6 +37,20 @@ class LedgerScreen extends ConsumerStatefulWidget {
 
 class _LedgerScreenState extends ConsumerState<LedgerScreen> {
   TransactionDirection? _selectedDirection;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDirection = widget.initialDirection;
+  }
+
+  @override
+  void didUpdateWidget(covariant LedgerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialDirection != oldWidget.initialDirection) {
+      _selectedDirection = widget.initialDirection;
+    }
+  }
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String? _selectedEntryId;

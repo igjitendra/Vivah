@@ -6,6 +6,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/native_platform_service.dart';
 import '../../../core/theme/app_semantic_colors.dart';
+import '../../../core/utils/app_nav_utils.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../domain/entities/entities.dart';
@@ -207,6 +208,10 @@ class _ShagunCounterScreenState extends ConsumerState<ShagunCounterScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        leading: AppNavUtils.maybeBackLeading(
+          context,
+          iconColor: semantic.textPrimary,
+        ),
         title: Text(
           l10n.shagunCounterTitle,
           style: TextStyle(

@@ -8,4 +8,20 @@
     <color name="focus_break">#B45309</color>
     <color name="focus_paused">#BE123C</color>
     <color name="focus_done">#6D28D9</color>
+
+    <color name="vya_widget_bg">#F9F5EE</color>
+    <color name="vya_widget_surface">#FFFFFF</color>
+    <color name="vya_widget_border">#E5DDD0</color>
+    <color name="vya_widget_text_primary">#1F3352</color>
+    <color name="vya_widget_text_secondary">#64748B</color>
+    <color name="vya_widget_mila_bg">#E2F5EB</color>
+    <color name="vya_widget_mila_border">#B7E4CC</color>
+    <color name="vya_widget_mila_fg">#15803D</color>
+    <color name="vya_widget_diya_bg">#FCE9E7</color>
+    <color name="vya_widget_diya_border">#F5C6C1</color>
+    <color name="vya_widget_diya_fg">#B91C1C</color>
+    <color name="vya_widget_pill_bg">#EFE9DF</color>
+    <color name="vya_widget_accent_bg">#C05A2B</color>
+    <color name="vya_widget_badge_bg">#FEF3C7</color>
+    <color name="vya_widget_badge_fg">#B45309</color>
 </resources>

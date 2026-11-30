@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' as drift;
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/utils/app_nav_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../data/database/app_database.dart';
 import '../../../shared/widgets/express_squish.dart';
@@ -31,6 +32,10 @@ class RemindersScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: scaffoldBg,
       appBar: AppBar(
+        leading: AppNavUtils.maybeBackLeading(
+          context,
+          iconColor: textPrimary,
+        ),
         title: Text(
           l10n.remindersTitle,
           style: TextStyle(

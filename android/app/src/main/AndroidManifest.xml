@@ -82,15 +82,62 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <meta-data
+              android:name="android.app.shortcuts"
+              android:resource="@xml/shortcuts"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE" />
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vyavahaar" />
             </intent-filter>
         </activity>
 
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <receiver
+            android:name=".widgets.QuickActionsWidgetProvider"
+            android:label="@string/vya_widget_quick_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vya_widget_quick_actions_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.BahiSummaryWidgetProvider"
+            android:label="@string/vya_widget_bahi_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vya_widget_bahi_summary_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.UpcomingEventWidgetProvider"
+            android:label="@string/vya_widget_event_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vya_widget_upcoming_event_info" />
+        </receiver>
 
         <receiver
             android:name=".VyavahaarNotificationReceiver"

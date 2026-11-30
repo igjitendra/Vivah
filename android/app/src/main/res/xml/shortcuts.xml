@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_mila"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_mila"
+        android:shortcutShortLabel="@string/shortcut_mila_short"
+        android:shortcutLongLabel="@string/shortcut_mila_long">
+        <intent
+            android:action="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE"
+            android:data="vyavahaar://quick?route=%2Fentry%2Fnew%3Fdirection%3Dreceived"
+            android:targetClass="com.procsctools.vyavahaar.MainActivity"
+            android:targetPackage="com.procsctools.vyavahaar">
+            <extra
+                android:name="vyavahaar_route"
+                android:value="/entry/new?direction=received" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_diya"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_diya"
+        android:shortcutShortLabel="@string/shortcut_diya_short"
+        android:shortcutLongLabel="@string/shortcut_diya_long">
+        <intent
+            android:action="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE"
+            android:data="vyavahaar://quick?route=%2Fentry%2Fnew%3Fdirection%3Dgiven"
+            android:targetClass="com.procsctools.vyavahaar.MainActivity"
+            android:targetPackage="com.procsctools.vyavahaar">
+            <extra
+                android:name="vyavahaar_route"
+                android:value="/entry/new?direction=given" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_qr"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_qr"
+        android:shortcutShortLabel="@string/shortcut_qr_short"
+        android:shortcutLongLabel="@string/shortcut_qr_long">
+        <intent
+            android:action="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE"
+            android:data="vyavahaar://quick?route=%2Fscan-event"
+            android:targetClass="com.procsctools.vyavahaar.MainActivity"
+            android:targetPackage="com.procsctools.vyavahaar">
+            <extra
+                android:name="vyavahaar_route"
+                android:value="/scan-event" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_nauta"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_nauta"
+        android:shortcutShortLabel="@string/shortcut_nauta_short"
+        android:shortcutLongLabel="@string/shortcut_nauta_long">
+        <intent
+            android:action="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE"
+            android:data="vyavahaar://quick?route=%2Fnauta"
+            android:targetClass="com.procsctools.vyavahaar.MainActivity"
+            android:targetPackage="com.procsctools.vyavahaar">
+            <extra
+                android:name="vyavahaar_route"
+                android:value="/nauta" />
+        </intent>
+    </shortcut>
+</shortcuts>

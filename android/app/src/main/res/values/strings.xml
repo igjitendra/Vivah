@@ -10,4 +10,20 @@
     <string name="widget_focus_board_label">Streak focus board</string>
     <string name="widget_todos_label">Streak to-do</string>
     <string name="widget_todos_description">See what is left to do today</string>
+
+    <string name="shortcut_mila_short">+ Received</string>
+    <string name="shortcut_mila_long">Add Received Shagun</string>
+    <string name="shortcut_diya_short">+ Given</string>
+    <string name="shortcut_diya_long">Add Given Shagun</string>
+    <string name="shortcut_qr_short">Scan QR</string>
+    <string name="shortcut_qr_long">Scan Event or Family QR</string>
+    <string name="shortcut_nauta_short">Nauta Lookup</string>
+    <string name="shortcut_nauta_long">Search Previous Shagun</string>
+
+    <string name="vya_widget_quick_label">Quick Actions</string>
+    <string name="vya_widget_quick_desc">One-tap shortcuts for Received, Given, QR Scan and Counter</string>
+    <string name="vya_widget_bahi_label">Bahi Summary</string>
+    <string name="vya_widget_bahi_desc">Live Mila &amp; Diya totals with direct entry buttons</string>
+    <string name="vya_widget_event_label">Upcoming Event &amp; Reminders</string>
+    <string name="vya_widget_event_desc">Next ceremony countdown, reminders, and quick actions</string>
 </resources>

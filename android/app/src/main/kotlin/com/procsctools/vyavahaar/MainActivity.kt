@@ -13,6 +13,7 @@ import android.os.CancellationSignal
 import android.speech.RecognizerIntent
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.procsctools.vyavahaar.widgets.VyavahaarWidgetData
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -31,19 +32,42 @@ class MainActivity : FlutterActivity() {
     private var pendingRoute: String? = null
     private var methodChannel: MethodChannel? = null
 
+    private fun extractRoutePayload(intent: Intent?): String? {
+        if (intent == null) return null
+        val fromExtra = intent.getStringExtra(VyavahaarNotificationHelper.EXTRA_ROUTE)
+        val fromUri = intent.data?.getQueryParameter("route")
+        val rawRoute = when {
+            !fromExtra.isNullOrBlank() -> fromExtra
+            !fromUri.isNullOrBlank() -> fromUri
+            else -> return null
+        }
+        val isQuick = intent.getBooleanExtra(VyavahaarWidgetData.EXTRA_QUICK_ISOLATED, false) ||
+            intent.data?.scheme == "vyavahaar" ||
+            intent.action == VyavahaarWidgetData.ACTION_QUICK_ROUTE
+        return if (isQuick && rawRoute != "/") {
+            "__quick__:$rawRoute"
+        } else {
+            rawRoute
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        pendingRoute = intent?.getStringExtra(VyavahaarNotificationHelper.EXTRA_ROUTE)
+        pendingRoute = extractRoutePayload(intent)
         VyavahaarNotificationHelper.ensureChannels(this)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val route = intent.getStringExtra(VyavahaarNotificationHelper.EXTRA_ROUTE)
+        val route = extractRoutePayload(intent)
         if (!route.isNullOrBlank()) {
-            pendingRoute = route
-            methodChannel?.invokeMethod("onNotificationRoute", route)
+            if (methodChannel != null) {
+                pendingRoute = null
+                methodChannel?.invokeMethod("onNotificationRoute", route)
+            } else {
+                pendingRoute = route
+            }
         }
     }
 
@@ -183,6 +207,34 @@ class MainActivity : FlutterActivity() {
                     val title = call.argument<String>("title") ?: "Vyavahaar"
                     val cancelLabel = call.argument<String>("cancelLabel") ?: "Cancel"
                     authenticateUser(title, cancelLabel, result)
+                }
+                "syncWidgets" -> {
+                    val milaPaise = call.argument<Number>("milaPaise")?.toLong() ?: 0L
+                    val diyaPaise = call.argument<Number>("diyaPaise")?.toLong() ?: 0L
+                    val entryCount = call.argument<Number>("entryCount")?.toInt() ?: 0
+                    val peopleCount = call.argument<Number>("peopleCount")?.toInt() ?: 0
+                    val pendingReminders = call.argument<Number>("pendingReminders")?.toInt() ?: 0
+                    val nextEventId = call.argument<String>("nextEventId")
+                    val nextEventTitle = call.argument<String>("nextEventTitle")
+                    val nextEventDate = call.argument<String>("nextEventDate")
+                    val nextEventVenue = call.argument<String>("nextEventVenue")
+                    val nextEventDaysLeft = call.argument<Number>("nextEventDaysLeft")?.toInt() ?: -1
+                    val langCode = call.argument<String>("langCode") ?: "hi"
+                    VyavahaarWidgetData.saveAndRefresh(
+                        context = this,
+                        milaPaise = milaPaise,
+                        diyaPaise = diyaPaise,
+                        entryCount = entryCount,
+                        peopleCount = peopleCount,
+                        pendingReminders = pendingReminders,
+                        nextEventId = nextEventId,
+                        nextEventTitle = nextEventTitle,
+                        nextEventDate = nextEventDate,
+                        nextEventVenue = nextEventVenue,
+                        nextEventDaysLeft = nextEventDaysLeft,
+                        langCode = langCode
+                    )
+                    result.success(true)
                 }
                 else -> result.notImplemented()
             }

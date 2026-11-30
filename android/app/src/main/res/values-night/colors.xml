@@ -4,4 +4,20 @@
     <color name="focus_break">#FBBF24</color>
     <color name="focus_paused">#FB7185</color>
     <color name="focus_done">#A78BFA</color>
+
+    <color name="vya_widget_bg">#151923</color>
+    <color name="vya_widget_surface">#1E2432</color>
+    <color name="vya_widget_border">#2C3548</color>
+    <color name="vya_widget_text_primary">#F1F5F9</color>
+    <color name="vya_widget_text_secondary">#94A3B8</color>
+    <color name="vya_widget_mila_bg">#132B1E</color>
+    <color name="vya_widget_mila_border">#1F5134</color>
+    <color name="vya_widget_mila_fg">#4ADE80</color>
+    <color name="vya_widget_diya_bg">#2D1617</color>
+    <color name="vya_widget_diya_border">#5E2326</color>
+    <color name="vya_widget_diya_fg">#F87171</color>
+    <color name="vya_widget_pill_bg">#232A3A</color>
+    <color name="vya_widget_accent_bg">#C05A2B</color>
+    <color name="vya_widget_badge_bg">#3A2B12</color>
+    <color name="vya_widget_badge_fg">#FBBF24</color>
 </resources>

@@ -7,6 +7,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/image_storage_service.dart';
 import '../../../core/theme/app_semantic_colors.dart';
+import '../../../core/utils/app_nav_utils.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../domain/entities/entities.dart';
@@ -1075,7 +1076,7 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
           );
         }
         if (mounted) {
-          Navigator.pop(context, event);
+          AppNavUtils.safePop(context, event);
         }
       }
     } catch (err) {
@@ -1107,6 +1108,7 @@ class _AddEventScreenState extends ConsumerState<AddEventScreen> {
     return Scaffold(
       backgroundColor: scaffoldBg,
       appBar: AppBar(
+        leading: AppNavUtils.maybeBackLeading(context, iconColor: textPrimary),
         title: Text(
           l10n.createNewEvent,
           style: TextStyle(

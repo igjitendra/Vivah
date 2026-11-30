@@ -6,40 +6,69 @@ import '../../domain/entities/entities.dart';
 import '../../domain/enums/transaction_enums.dart';
 import '../localization/app_localizations.dart';
 
+/// Parsed launch target from an Android notification, launcher shortcut, or widget tap.
+class LaunchRouteTarget {
+  final String route;
+  final bool isQuickIsolated;
+
+  const LaunchRouteTarget({
+    required this.route,
+    required this.isQuickIsolated,
+  });
+}
+
 /// Unified native platform bridge for:
 /// - Streak-style big Android notifications + live Chronometer countdown
 /// - Scheduled offline event/reminder/backup alerts
 /// - Native Android speech-to-text voice input
 /// - Native Android BiometricPrompt / device credential unlock
+/// - Home screen widget live data sync & launcher shortcut deep routing
 class NativePlatformService {
   NativePlatformService._();
 
   static const MethodChannel _channel =
       MethodChannel('com.procsctools.vyavahaar/native');
 
+  static const String _quickPrefix = '__quick__:';
   static bool _routeListenerRegistered = false;
 
+  static LaunchRouteTarget? parseRoutePayload(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    if (raw.startsWith(_quickPrefix)) {
+      final clean = raw.substring(_quickPrefix.length);
+      if (clean.isEmpty) return null;
+      return LaunchRouteTarget(route: clean, isQuickIsolated: true);
+    }
+    return LaunchRouteTarget(route: raw, isQuickIsolated: false);
+  }
+
   static void registerNotificationRouteListener(
-      void Function(String route) onRoute) {
+      void Function(String route, bool isQuickIsolated) onRoute) {
     if (kIsWeb || !Platform.isAndroid || _routeListenerRegistered) return;
     _routeListenerRegistered = true;
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'onNotificationRoute') {
-        final route = call.arguments as String?;
-        if (route != null && route.isNotEmpty) {
-          onRoute(route);
+        final target = parseRoutePayload(call.arguments as String?);
+        if (target != null) {
+          onRoute(target.route, target.isQuickIsolated);
         }
       }
     });
   }
 
-  static Future<String?> consumeInitialRoute() async {
+  static Future<LaunchRouteTarget?> consumeInitialLaunchTarget() async {
     if (kIsWeb || !Platform.isAndroid) return null;
     try {
-      return await _channel.invokeMethod<String>('getInitialRoute');
+      final raw = await _channel.invokeMethod<String>('getInitialRoute');
+      return parseRoutePayload(raw);
     } catch (_) {
       return null;
     }
+  }
+
+  static Future<String?> consumeInitialRoute() async {
+    final target = await consumeInitialLaunchTarget();
+    return target?.route;
   }
 
   static Future<bool> requestNotificationPermission() async {
@@ -256,5 +285,38 @@ class NativePlatformService {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Syncs live Bahi totals, reminders count, and upcoming event metadata
+  /// to Android Home Screen AppWidgets.
+  static Future<void> syncHomeWidgets({
+    required int milaPaise,
+    required int diyaPaise,
+    required int entryCount,
+    required int peopleCount,
+    required int pendingReminders,
+    required String langCode,
+    String? nextEventId,
+    String? nextEventTitle,
+    String? nextEventDate,
+    String? nextEventVenue,
+    int nextEventDaysLeft = -1,
+  }) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod('syncWidgets', {
+        'milaPaise': milaPaise,
+        'diyaPaise': diyaPaise,
+        'entryCount': entryCount,
+        'peopleCount': peopleCount,
+        'pendingReminders': pendingReminders,
+        'nextEventId': nextEventId,
+        'nextEventTitle': nextEventTitle,
+        'nextEventDate': nextEventDate,
+        'nextEventVenue': nextEventVenue,
+        'nextEventDaysLeft': nextEventDaysLeft,
+        'langCode': langCode,
+      });
+    } catch (_) {}
   }
 }

@@ -6,6 +6,7 @@ import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import '../core/constants/app_strings.dart';
 import '../core/services/native_platform_service.dart';
+import '../core/services/widget_sync_service.dart';
 import '../core/theme/theme_notifier.dart';
 import '../core/theme/ui_preferences_notifier.dart';
 import '../core/localization/locale_notifier.dart';
@@ -35,8 +36,12 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
     WidgetsBinding.instance.addObserver(this);
     AppShortcuts.install();
     AppShortcuts.addListener(_handleShortcut);
-    NativePlatformService.registerNotificationRouteListener((route) {
-      appRouter.push(route);
+    NativePlatformService.registerNotificationRouteListener((route, isQuickIsolated) {
+      if (isQuickIsolated && route != '/') {
+        appRouter.go(route);
+      } else {
+        appRouter.push(route);
+      }
     });
   }
 
@@ -99,6 +104,7 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(widgetSyncProvider);
     final themeState = ref.watch(themeProvider);
     final uiPrefs = ref.watch(uiPreferencesProvider);
     final activeLocale = ref.watch(localeProvider);

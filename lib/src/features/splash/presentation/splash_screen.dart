@@ -53,8 +53,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _checkAppStatusAndNavigate() async {
-    // Fast, responsive presentation delay (650ms) for smooth entrance
-    final minDelay = Future.delayed(const Duration(milliseconds: 650));
+    final initialTarget = await NativePlatformService.consumeInitialLaunchTarget();
 
     String? onboardingStatus;
     try {
@@ -64,16 +63,27 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       onboardingStatus = null;
     }
 
-    await minDelay;
+    if (!mounted) return;
+
+    if (onboardingStatus == 'true' &&
+        initialTarget != null &&
+        initialTarget.isQuickIsolated &&
+        initialTarget.route != '/') {
+      // Direct isolated launch from Android App Shortcut or Home Widget:
+      // skip splash delay and do not open the full Home dashboard underneath.
+      context.go(initialTarget.route);
+      return;
+    }
+
+    // Standard launch presentation delay (650ms) for smooth entrance
+    await Future.delayed(const Duration(milliseconds: 650));
 
     if (!mounted) return;
 
     if (onboardingStatus == 'true') {
-      final initialRoute = await NativePlatformService.consumeInitialRoute();
-      if (!mounted) return;
       context.go('/');
-      if (initialRoute != null && initialRoute.isNotEmpty && initialRoute != '/') {
-        context.push(initialRoute);
+      if (initialTarget != null && initialTarget.route != '/') {
+        context.push(initialTarget.route);
       }
     } else {
       context.go('/onboarding');

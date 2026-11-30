@@ -7,6 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/services/native_platform_service.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../app/app_providers.dart';
 
@@ -68,7 +69,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (!mounted) return;
 
     if (onboardingStatus == 'true') {
+      final initialRoute = await NativePlatformService.consumeInitialRoute();
+      if (!mounted) return;
       context.go('/');
+      if (initialRoute != null && initialRoute.isNotEmpty && initialRoute != '/') {
+        context.push(initialRoute);
+      }
     } else {
       context.go('/onboarding');
     }

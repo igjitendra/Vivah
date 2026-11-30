@@ -28,7 +28,6 @@ class EventBannerWidget extends StatelessWidget {
   List<Color> _gradientForType(AppSemanticColors semantic) {
     switch (eventType) {
       case EventType.shaadi:
-      case EventType.wedding:
       case EventType.sagai:
       case EventType.engagement:
       case EventType.tilak:

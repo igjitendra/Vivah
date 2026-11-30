@@ -8,6 +8,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/image_storage_service.dart';
+import '../../../core/services/native_platform_service.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../domain/entities/entities.dart';
@@ -2267,6 +2268,19 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                           decoration: InputDecoration(
                             hintText: l10n.notesPlaceholder,
                             hintStyle: TextStyle(color: textSecondary, fontSize: 13),
+                            suffixIcon: IconButton(
+                              icon: Icon(Icons.mic_rounded, color: theme.colorScheme.primary, size: 20),
+                              onPressed: () async {
+                                final spoken = await NativePlatformService.startVoiceInput(
+                                  languageCode: l10n.locale.languageCode,
+                                  prompt: l10n.notes,
+                                );
+                                if (spoken != null && spoken.trim().isNotEmpty && mounted) {
+                                  final cur = _notesController.text.trim();
+                                  _notesController.text = cur.isEmpty ? spoken.trim() : '$cur, ${spoken.trim()}';
+                                }
+                              },
+                            ),
                             filled: true,
                             fillColor: inputBg,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

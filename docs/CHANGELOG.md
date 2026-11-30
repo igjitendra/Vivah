@@ -5,6 +5,26 @@
 
 ---
 
+## [1.4.27] — 2026-11-30
+
+### Added & Changed
+- **Event Cover Banners (`EventBannerWidget`) + Schema v13 (`events.banner_image_path`)**:
+  - Added optional cover banner upload in `AddEventScreen` and `EventDetailScreen`; when no image is chosen, `EventBannerWidget` renders a celebratory gradient banner displaying the Event Name in bold display typography across `EventsListScreen`, `EventDetailScreen`, and `DashboardScreen`.
+- **Streak-Style Big Live Phone Notification & Countdown Timer (Android Native Kotlin Engine)**:
+  - Implemented `VyavahaarNotificationHelper` & `VyavahaarNotificationReceiver` (`android/app/src/main/kotlin/com/procsctools/vyavahaar/`) with custom `vyavahaar_notify_live_compact.xml` / `vyavahaar_notify_live_big.xml` layouts featuring live ticking `Chronometer` countdown, remaining days badge, up to 4 ceremony/task items, optional event cover image, deep-link actions (`Event` / `Counter` / `Hide`), and `AlarmManager` + `BOOT_COMPLETED` scheduled reminders wired via `NativePlatformService`.
+- **App Lock (`lib/src/features/security/`)**:
+  - Added 4-digit salted SHA-256 PIN lock (`FlutterSecureStorage`) + native Android `BiometricPrompt` / device credential unlock (`AppLockNotifier`, `AppLockScreen`, `AppLockSettingsSheet`), lifecycle background re-lock, and Settings integration.
+- **Return Shagun Lookup & Shagun Counter Desk Mode (`lib/src/features/tools/`)**:
+  - Added `NautaLookupScreen` (`/nauta`) for searching relatives by name/village, viewing separated `Received` vs `Given` history, and 1-tap `Plan Return` creation.
+  - Added `ShagunCounterScreen` (`/counter`) with 1-tap amount chips (`₹51`–`₹5,100`), native Hindi/English voice input (`RecognizerIntent`), live session total, and instant thermal slip printing.
+- **Gold/Silver Metal Weight, Village-Wise Bahi PDF & Dashboard Countdown**:
+  - Added optional `Gold`/`Silver` + `Weight (g)` fields to `EntryItem` (`SchemaMigrations` v13, `AddEntryScreen`, `EntryDetailScreen`, `ThermalReceiptService`).
+  - Added `PdfService.generateVillageRegisterPdf` / `buildVillageRegisterPdfBytes` and integrated it into `ReportsScreen`.
+  - Added live 1-second ticking Next Event Countdown banner, Smart 7-Day Auto-Backup reminder card, and Counter/Nauta shortcuts to `DashboardScreen` and `MoreScreen`.
+  - Added comprehensive unit & widget tests in `test/unit/vyavahaar_suite_upgrade_test.dart`.
+
+---
+
 ## [1.4.26] — 2026-11-30
 
 ### Added & Fixed

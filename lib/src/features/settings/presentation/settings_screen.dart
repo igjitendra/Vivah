@@ -21,6 +21,7 @@ import '../../../shared/widgets/express_shapes.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
 import '../../budget/presentation/budget_providers.dart';
+import '../../reminders/data/live_notification_notifier.dart';
 import '../services/backup_service.dart';
 import 'settings_subpages.dart';
 import 'widgets/app_style_picker.dart';
@@ -436,6 +437,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         () => service.createZipBackup(password: pwd.isNotEmpty ? pwd : null),
       );
       if (!mounted) return;
+      await ref.read(notificationPrefsProvider.notifier).markBackupCompleted();
 
       final sizeText = ImageStorageService.formatFileSize(result.fileSizeBytes);
       await showDialog<void>(

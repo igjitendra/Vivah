@@ -19,6 +19,9 @@ import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
 import '../../printing/data/printer_settings_notifier.dart';
 import '../../printing/presentation/printer_settings_page.dart';
+import '../../reminders/data/live_notification_notifier.dart';
+import '../../security/data/app_lock_notifier.dart';
+import '../../security/presentation/app_lock_settings_sheet.dart';
 import '../services/backup_service.dart';
 import 'widgets/app_style_picker.dart';
 
@@ -342,6 +345,57 @@ class PreferencesSettingsPage extends ConsumerWidget {
               tint: semantic.warning,
               title: l10n.keyboardShortcuts,
               onTap: () => ShortcutsSheet.show(context),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.lock_outline_rounded,
+              tint: semantic.mila,
+              title: l10n.appLockTitle,
+              subtitle: l10n.appLockSubtitle,
+              value: ref.watch(appLockProvider).isEnabled
+                  ? 'ON'
+                  : 'OFF',
+              onTap: () => AppLockSettingsSheet.show(context),
+            ),
+            SettingsAdaptiveToggleRow(
+              isExpress: isExpress,
+              icon: Icons.timer_outlined,
+              tint: semantic.primary,
+              title: l10n.liveNotifyTitle,
+              subtitle: l10n.liveNotifySubtitle,
+              value: ref.watch(notificationPrefsProvider).liveCountdownEnabled,
+              onChanged: (v) async {
+                final events = ref.read(activeEventsListProvider).value ?? const [];
+                final rems = await db.remindersDao.watchAllReminders().first;
+                await ref
+                    .read(notificationPrefsProvider.notifier)
+                    .setLiveCountdownEnabled(
+                      v,
+                      activeEvents: events,
+                      reminders: rems,
+                      l10n: l10n,
+                    );
+              },
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.notifications_active_outlined,
+              tint: semantic.info,
+              title: l10n.testBigNotifyBtn,
+              onTap: () async {
+                final events = ref.read(activeEventsListProvider).value ?? const [];
+                final today = DateTime.now().toIso8601String().substring(0, 10);
+                final next = events
+                    .where((e) => !e.isArchived && e.eventDate.compareTo(today) >= 0)
+                    .toList()
+                  ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
+                await ref
+                    .read(notificationPrefsProvider.notifier)
+                    .sendTestBigNotification(
+                      l10n,
+                      nextEvent: next.isNotEmpty ? next.first : null,
+                    );
+              },
             ),
           ],
         ),

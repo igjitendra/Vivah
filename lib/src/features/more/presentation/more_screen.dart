@@ -197,6 +197,45 @@ class MoreScreen extends ConsumerWidget {
 
                 SizedBox(height: uiPrefs.compactMode ? 10 : 12),
 
+                // 3B. Rapid Shagun Counter & Return Shagun Lookup Bento Row
+                ExpressReveal(
+                  index: 3,
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _MoreToolCard(
+                            icon: Icons.bolt_rounded,
+                            title: l10n.shagunCounterTitle,
+                            subtitle: l10n.shagunCounterShort,
+                            accentColor: semantic.mila,
+                            containerColor: semantic.milaContainer,
+                            semantic: semantic,
+                            isExpress: isExpress,
+                            onTap: () => context.push('/counter'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _MoreToolCard(
+                            icon: Icons.manage_search_rounded,
+                            title: l10n.nautaLookupShort,
+                            subtitle: l10n.nautaLookupTitle,
+                            accentColor: semantic.primary,
+                            containerColor: semantic.primary.withValues(alpha: 0.12),
+                            semantic: semantic,
+                            isExpress: isExpress,
+                            onTap: () => context.push('/nauta'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: uiPrefs.compactMode ? 10 : 12),
+
                 // 4. Archive & Recovery Card
                 ExpressReveal(
                   index: 4,

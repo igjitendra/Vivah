@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -255,6 +256,156 @@ class PdfService {
     final outputDir = await getApplicationDocumentsDirectory();
     final file = File('${outputDir.path}/vyavahaar_events_${DateTime.now().millisecondsSinceEpoch}.pdf');
     await file.writeAsBytes(await pdf.save());
+    return file;
+  }
+
+  /// Builds Village/City-grouped Bahi Register PDF bytes cleanly.
+  static Future<Uint8List> buildVillageRegisterPdfBytes({
+    required List<TransactionEntry> entries,
+    required String title,
+    String? subtitle,
+    AppLocalizations? l10n,
+  }) async {
+    final pdf = pw.Document();
+    final fonts = await _loadFonts();
+    final font = fonts.regular;
+    final boldFont = fonts.bold;
+    final appName = l10n?.appName ?? 'Vyavahaar';
+    final unknownPlace = l10n?.generalCategory ?? 'Other';
+
+    final grouped = <String, List<TransactionEntry>>{};
+    for (final e in entries) {
+      final place = (e.personAddress != null && e.personAddress!.trim().isNotEmpty)
+          ? e.personAddress!.trim()
+          : unknownPlace;
+      grouped.putIfAbsent(place, () => []).add(e);
+    }
+    final sortedPlaces = grouped.keys.toList()..sort();
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(24),
+        header: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text(
+                  appName,
+                  style: pw.TextStyle(font: boldFont, fontSize: 18, color: PdfColor.fromHex('#1F3352')),
+                ),
+                pw.Text(
+                  AppDateUtils.getTodayIsoString(),
+                  style: pw.TextStyle(font: font, fontSize: 10, color: PdfColor.fromHex('#6B7280')),
+                ),
+              ],
+            ),
+            pw.SizedBox(height: 4),
+            pw.Text(
+              title,
+              style: pw.TextStyle(font: boldFont, fontSize: 14, color: PdfColor.fromHex('#111827')),
+            ),
+            if (subtitle != null)
+              pw.Text(
+                subtitle,
+                style: pw.TextStyle(font: font, fontSize: 10, color: PdfColor.fromHex('#4B5563')),
+              ),
+            pw.SizedBox(height: 10),
+          ],
+        ),
+        build: (context) {
+          final widgets = <pw.Widget>[];
+          for (final place in sortedPlaces) {
+            final placeEntries = grouped[place]!;
+            final rec = placeEntries
+                .where((e) => e.direction.isReceived && e.status.value == 'recorded')
+                .fold<int>(0, (s, e) => s + (e.amountPaise ?? 0));
+            final giv = placeEntries
+                .where((e) => e.direction.isGiven && e.status.value == 'recorded')
+                .fold<int>(0, (s, e) => s + (e.amountPaise ?? 0));
+
+            widgets.add(
+              pw.Container(
+                margin: const pw.EdgeInsets.only(top: 10, bottom: 4),
+                padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: pw.BoxDecoration(
+                  color: PdfColor.fromHex('#F4EFE7'),
+                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+                ),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(
+                      '$place (${placeEntries.length})',
+                      style: pw.TextStyle(font: boldFont, fontSize: 11, color: PdfColor.fromHex('#1F3352')),
+                    ),
+                    pw.Text(
+                      '+${CurrencyUtils.formatPaise(rec)}  /  -${CurrencyUtils.formatPaise(giv)}',
+                      style: pw.TextStyle(font: boldFont, fontSize: 10, color: PdfColor.fromHex('#C05A2B')),
+                    ),
+                  ],
+                ),
+              ),
+            );
+            widgets.add(
+              pw.TableHelper.fromTextArray(
+                headers: [
+                  l10n?.personName ?? 'Person',
+                  l10n?.direction ?? 'Direction',
+                  l10n?.cashAmount ?? 'Amount',
+                  l10n?.transactionDate ?? 'Date',
+                ],
+                data: placeEntries
+                    .map((e) => [
+                          e.personName ?? '—',
+                          e.direction.isReceived
+                              ? (l10n?.received ?? 'Received')
+                              : (l10n?.given ?? 'Given'),
+                          e.amountPaise != null ? CurrencyUtils.formatPaise(e.amountPaise!) : '—',
+                          e.transactionDate,
+                        ])
+                    .toList(),
+                headerStyle: pw.TextStyle(font: boldFont, fontSize: 8.5, color: PdfColor.fromHex('#FFFFFF')),
+                headerDecoration: pw.BoxDecoration(color: PdfColor.fromHex('#1F3352')),
+                cellStyle: pw.TextStyle(font: font, fontSize: 8.5),
+                cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              ),
+            );
+          }
+          return widgets;
+        },
+        footer: (context) => pw.Container(
+          alignment: pw.Alignment.center,
+          margin: const pw.EdgeInsets.only(top: 10),
+          child: pw.Text(
+            '$appName • ${context.pageNumber} / ${context.pagesCount}',
+            style: pw.TextStyle(font: font, fontSize: 8, color: PdfColor.fromHex('#9CA3AF')),
+          ),
+        ),
+      ),
+    );
+
+    return pdf.save();
+  }
+
+  /// Generates a Village/City-grouped Bahi Register PDF book file.
+  static Future<File> generateVillageRegisterPdf({
+    required List<TransactionEntry> entries,
+    required String title,
+    String? subtitle,
+    AppLocalizations? l10n,
+  }) async {
+    final bytes = await buildVillageRegisterPdfBytes(
+      entries: entries,
+      title: title,
+      subtitle: subtitle,
+      l10n: l10n,
+    );
+    final outputDir = await getApplicationDocumentsDirectory();
+    final file = File('${outputDir.path}/vyavahaar_village_bahi_${DateTime.now().millisecondsSinceEpoch}.pdf');
+    await file.writeAsBytes(bytes);
     return file;
   }
 

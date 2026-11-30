@@ -1370,6 +1370,46 @@ class AppLocalizations {
   String onboardingAddedCount(int count) => isEnglish
       ? 'Added ($count)'
       : (isUrdu ? 'شامل اراکین ($count)' : 'जुड़े सदस्य ($count)');
+
+  // App Lock & Security
+  String get appLockTitle => isEnglish ? 'App Lock' : (isUrdu ? 'ایپ لاک' : 'ऐप लॉक');
+  String get appLockSubtitle => isEnglish ? '4-digit PIN & Fingerprint' : (isUrdu ? '4 ہندسوں کا پن اور فنگر پرنٹ' : '4-अंक PIN व फिंगरप्रिंट');
+  String get appLockSetPin => isEnglish ? 'Set 4-Digit PIN' : (isUrdu ? '4 ہندسوں کا پن بنائیں' : '4-अंक PIN सेट करें');
+  String get appLockChangePin => isEnglish ? 'Change PIN' : (isUrdu ? 'پن تبدیل کریں' : 'PIN बदलें');
+  String get appLockConfirmPin => isEnglish ? 'Confirm PIN' : (isUrdu ? 'پن کی تصدیق کریں' : 'PIN दोहराएं');
+  String get appLockEnterPin => isEnglish ? 'Enter PIN' : (isUrdu ? 'پن درج کریں' : 'PIN दर्ज करें');
+  String get appLockWrongPin => isEnglish ? 'Incorrect PIN' : (isUrdu ? 'غلط پن' : 'गलत PIN');
+  String get appLockPinMismatch => isEnglish ? 'PINs do not match' : (isUrdu ? 'پن مماثل نہیں' : 'PIN मेल नहीं खाता');
+  String get appLockBiometricToggle => isEnglish ? 'Unlock with Fingerprint / Face' : (isUrdu ? 'فنگر پرنٹ سے کھولیں' : 'फिंगरप्रिंट से अनलॉक');
+  String get appLockUnlockBtn => isEnglish ? 'Use Fingerprint' : (isUrdu ? 'فنگر پرنٹ استعمال کریں' : 'फिंगरप्रिंट लगाएं');
+  String get appLockDisable => isEnglish ? 'Turn Off App Lock' : (isUrdu ? 'ایپ لاک بند کریں' : 'ऐप लॉक हटाएं');
+
+  // Live Streak Notifications & Event Countdown
+  String get liveNotifyTitle => isEnglish ? 'Live Countdown Notification' : (isUrdu ? 'لائیو الٹی گنتی نوٹیفکیشن' : 'लाइव काउंटडाउन नोटिफिकेशन');
+  String get liveNotifySubtitle => isEnglish ? 'Show live timer in phone tray' : (isUrdu ? 'فون نوٹیفکیشن میں لائیو ٹائمر دکھائیں' : 'फ़ोन में बड़ा लाइव टाइमर कार्ड दिखाएं');
+  String get testBigNotifyBtn => isEnglish ? 'Test Big Notification' : (isUrdu ? 'بڑا نوٹیفکیشن ٹیسٹ' : 'बड़ा नोटिफिकेशन टेस्ट');
+  String get liveCountdownPin => isEnglish ? 'Live Alert' : (isUrdu ? 'لائیو الرٹ' : 'लाइव अलर्ट');
+  String get upcomingEventLabel => isEnglish ? 'Next Event' : (isUrdu ? 'आगामी कार्यक्रम' : 'आगामी उत्सव');
+
+  // Nauta / Return Shagun Lookup
+  String get nautaLookupTitle => isEnglish ? 'Return Shagun Lookup' : (isUrdu ? 'نوتہ / واپسی شگون' : 'किसने कितना दिया?');
+  String get nautaLookupShort => isEnglish ? 'Shagun Lookup' : (isUrdu ? 'شگون دیکھیں' : 'वापसी हिसाब');
+  String get nautaSearchHint => isEnglish ? 'Search name or village...' : (isUrdu ? 'نام یا گاؤں تلاش کریں...' : 'नाम या गाँव लिखें...');
+  String get planReturnBtn => isEnglish ? 'Plan Return' : (isUrdu ? 'واپسی طے کریں' : 'लौटाने हेतु जोड़ें');
+  String get suggestedReturnLabel => isEnglish ? 'Last Received' : (isUrdu ? 'پچھلا ملا' : 'पिछला मिला');
+
+  // Shagun Counter Desk Mode
+  String get shagunCounterTitle => isEnglish ? 'Shagun Counter' : (isUrdu ? 'شگون کاؤنٹر' : 'शगुन काउंटर');
+  String get shagunCounterShort => isEnglish ? 'Fast Counter' : (isUrdu ? 'تیز کاؤنٹر' : 'तेज़ काउंटर');
+  String get saveAndNextBtn => isEnglish ? 'Save & Next' : (isUrdu ? 'محفوظ کریں اور اگلا' : 'सेव करें व अगला');
+  String get sessionTotalLabel => isEnglish ? 'Session Total' : (isUrdu ? 'آج کا کاؤنٹر' : 'आज का काउंटर');
+  String get voiceSpeakPrompt => isEnglish ? 'Speak name...' : (isUrdu ? 'نام بولیں...' : 'नाम बोलें...');
+
+  // Village-wise Register & Auto Backup Reminder
+  String get villageRegisterPdf => isEnglish ? 'Village-wise Bahi PDF' : (isUrdu ? 'گاؤں وار بہی کتاب PDF' : 'गाँव-वार बही किताब PDF');
+  String get backupDueLabel => isEnglish ? 'Backup Recommended' : (isUrdu ? 'بیک اپ کا مشورہ' : 'बैकअप सुरक्षित करें');
+  String get backupShareBtn => isEnglish ? 'Backup & Share' : (isUrdu ? 'بیک اپ و شیئر' : 'बैकअप / शेयर');
+  String get backupRemindLater => isEnglish ? 'Later' : (isUrdu ? 'بعد میں' : 'बाद में');
 }
 
 class _AppLocalizationsDelegate

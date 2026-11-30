@@ -1041,6 +1041,24 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ],
 
         _ExportActionTile(
+          title: l10n.villageRegisterPdf,
+          subtitle: '${filtered.length} ${l10n.items}',
+          icon: Icons.location_city_rounded,
+          iconColor: semantic.info,
+          semantic: semantic,
+          onTap: () => _runExportTask(() async {
+            final file = await PdfService.generateVillageRegisterPdf(
+              entries: filtered,
+              title: l10n.villageRegisterPdf,
+              subtitle: filterDesc,
+              l10n: l10n,
+            );
+            await PdfService.printOrSharePdf(file);
+          }),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+
+        _ExportActionTile(
           title: l10n.csvExport,
           subtitle: '$filterDesc • UTF-8 Excel CSV',
           icon: Icons.table_chart_outlined,

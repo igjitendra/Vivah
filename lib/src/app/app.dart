@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import '../core/constants/app_strings.dart';
+import '../core/services/native_platform_service.dart';
 import '../core/theme/theme_notifier.dart';
 import '../core/theme/ui_preferences_notifier.dart';
 import '../core/localization/locale_notifier.dart';
@@ -12,6 +13,8 @@ import '../core/localization/language_registry.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/shortcuts/app_shortcuts.dart';
 import '../core/shortcuts/shortcuts_sheet.dart';
+import '../features/security/data/app_lock_notifier.dart';
+import '../features/security/presentation/app_lock_screen.dart';
 
 /// Root Application Widget for व्यवहार (Vyavahaar) with dynamic Light/Dark/Auto theme support,
 /// complete Indian Multilingual Localization (English + 22 Scheduled Languages), and PC desktop shortcuts.
@@ -22,18 +25,40 @@ class VyavahaarApp extends ConsumerStatefulWidget {
   ConsumerState<VyavahaarApp> createState() => _VyavahaarAppState();
 }
 
-class _VyavahaarAppState extends ConsumerState<VyavahaarApp> {
+class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
+    with WidgetsBindingObserver {
+  DateTime? _pausedAt;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     AppShortcuts.install();
     AppShortcuts.addListener(_handleShortcut);
+    NativePlatformService.registerNotificationRouteListener((route) {
+      appRouter.push(route);
+    });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     AppShortcuts.removeListener(_handleShortcut);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _pausedAt = DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
+      final paused = _pausedAt;
+      _pausedAt = null;
+      if (paused != null &&
+          DateTime.now().difference(paused).inSeconds >= 15) {
+        ref.read(appLockProvider.notifier).lockIfEnabled();
+      }
+    }
   }
 
   void _handleShortcut(AppShortcut shortcut) {
@@ -77,6 +102,7 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp> {
     final themeState = ref.watch(themeProvider);
     final uiPrefs = ref.watch(uiPreferencesProvider);
     final activeLocale = ref.watch(localeProvider);
+    final lockState = ref.watch(appLockProvider);
     final allLanguages = LanguageRegistry.instance.getAllLanguages();
     final supportedLocales = allLanguages.map((lang) => lang.locale).toSet().toList();
 
@@ -98,7 +124,15 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp> {
             data: mq.copyWith(
               disableAnimations: mq.disableAnimations || !uiPrefs.animationsEnabled,
             ),
-            child: child ?? const SizedBox.shrink(),
+            child: Stack(
+              children: [
+                child ?? const SizedBox.shrink(),
+                if (lockState.isLocked)
+                  const Positioned.fill(
+                    child: AppLockScreen(),
+                  ),
+              ],
+            ),
           ),
         );
       },

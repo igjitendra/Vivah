@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../app/app_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/services/native_platform_service.dart';
 import '../../../core/shortcuts/shortcuts_sheet.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/currency_utils.dart';
@@ -14,6 +17,11 @@ import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/express_squish.dart';
+import '../../events/presentation/widgets/event_banner_widget.dart';
+import '../../reminders/data/live_notification_notifier.dart';
+import '../../settings/services/backup_service.dart';
+import '../../tools/presentation/nauta_lookup_screen.dart';
+import '../../tools/presentation/shagun_counter_screen.dart';
 
 /// Theme-adaptive Hero & Bento Dashboard for व्यवहार (Vyavahaar).
 /// Derives 100% of colors from [AppSemanticColors] and [ThemeData] with zero hardcoded color literals.
@@ -90,8 +98,28 @@ class DashboardScreen extends ConsumerWidget {
           final allReminders = reminderSnapshot.data ?? const <ReminderRow>[];
           final pendingReminders = allReminders.where((r) => !r.isCompleted).toList()
             ..sort((a, b) => a.reminderDate.compareTo(b.reminderDate));
+          final activeEvents = eventsAsync.value ?? const <Event>[];
+          final todayIso = AppDateUtils.getTodayIsoString();
+          final upcomingEvents = activeEvents
+              .where((e) =>
+                  !e.isArchived &&
+                  e.status != EventStatus.cancelled &&
+                  e.eventDate.compareTo(todayIso) >= 0)
+              .toList()
+            ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
+          final nextUpcomingEvent =
+              upcomingEvents.isNotEmpty ? upcomingEvents.first : null;
+          final notifyPrefs = ref.watch(notificationPrefsProvider);
+          final notifyNotifier = ref.read(notificationPrefsProvider.notifier);
+          final backupDue =
+              notifyNotifier.isBackupDue(totalEntries: summary.totalEntries);
 
-          return CustomScrollView(
+          return _NotificationSyncBridge(
+            activeEvents: activeEvents,
+            reminders: allReminders,
+            liveEnabled: notifyPrefs.liveCountdownEnabled,
+            l10n: l10n,
+            child: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
               // 1. Rich Theme-Adaptive Hero Banner + Overlapping Family Profile Card
@@ -202,6 +230,44 @@ class DashboardScreen extends ConsumerWidget {
 
                     const SizedBox(height: AppSpacing.md),
 
+                    // B2. Next Upcoming Event Live Countdown Banner + Smart Backup Reminder
+                    if (nextUpcomingEvent != null) ...[
+                      _UpcomingEventLiveBanner(
+                        event: nextUpcomingEvent,
+                        semantic: semantic,
+                        l10n: l10n,
+                        liveNotifyEnabled: notifyPrefs.liveCountdownEnabled,
+                        onOpenEvent: () =>
+                            onOpenEventDetails?.call(nextUpcomingEvent.id),
+                        onOpenCounter: () => _openCounter(context,
+                            eventId: nextUpcomingEvent.id),
+                        onToggleLiveNotify: () {
+                          notifyNotifier.setLiveCountdownEnabled(
+                            !notifyPrefs.liveCountdownEnabled,
+                            activeEvents: activeEvents,
+                            reminders: allReminders,
+                            l10n: l10n,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+
+                    if (backupDue) ...[
+                      _AutoBackupReminderCard(
+                        semantic: semantic,
+                        l10n: l10n,
+                        onBackupShare: () async {
+                          final res =
+                              await BackupService(db).createZipBackup();
+                          await notifyNotifier.markBackupCompleted();
+                          await BackupService.shareBackup(res.file);
+                        },
+                        onLater: () => notifyNotifier.snoozeBackupBanner(),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+
                     // C. Quick Actions Card (त्वरित कार्य)
                     _ThemedSectionCard(
                       semantic: semantic,
@@ -281,6 +347,81 @@ class DashboardScreen extends ConsumerWidget {
                       ),
                     ),
 
+                    const SizedBox(height: AppSpacing.sm),
+
+                    // C2. Smart Shagun Tools Strip (Counter + Return Lookup)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ExpressSquish(
+                            onTap: () => _openCounter(context),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: semantic.cardBg,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: semantic.cardBorder),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.bolt_rounded,
+                                      size: 18, color: semantic.mila),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.shagunCounterTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: semantic.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: ExpressSquish(
+                            onTap: () => _openNautaLookup(context),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: semantic.cardBg,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: semantic.cardBorder),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.manage_search_rounded,
+                                      size: 18, color: semantic.primary),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.nautaLookupShort,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: semantic.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
                     const SizedBox(height: AppSpacing.md),
 
                     // D. Side-by-Side Bento Cards: Upcoming Events & Upcoming Reminders
@@ -338,6 +479,7 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
             ],
+            ),
           );
         },
       ),
@@ -1978,5 +2120,419 @@ class _MiniTrendBarsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _MiniTrendBarsPainter oldDelegate) {
     return oldDelegate.color != color || oldDelegate.ascending != ascending;
+  }
+}
+
+void _openCounter(BuildContext context, {String? eventId}) {
+  final router = GoRouter.maybeOf(context);
+  if (router != null) {
+    router.push(eventId != null ? '/counter?eventId=$eventId' : '/counter');
+  } else {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ShagunCounterScreen(initialEventId: eventId),
+      ),
+    );
+  }
+}
+
+void _openNautaLookup(BuildContext context) {
+  final router = GoRouter.maybeOf(context);
+  if (router != null) {
+    router.push('/nauta');
+  } else {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NautaLookupScreen()),
+    );
+  }
+}
+
+/// Syncs native Android Streak-style live countdown & scheduled alerts once per change.
+class _NotificationSyncBridge extends StatefulWidget {
+  final List<Event> activeEvents;
+  final List<ReminderRow> reminders;
+  final bool liveEnabled;
+  final AppLocalizations l10n;
+  final Widget child;
+
+  const _NotificationSyncBridge({
+    required this.activeEvents,
+    required this.reminders,
+    required this.liveEnabled,
+    required this.l10n,
+    required this.child,
+  });
+
+  @override
+  State<_NotificationSyncBridge> createState() =>
+      _NotificationSyncBridgeState();
+}
+
+class _NotificationSyncBridgeState extends State<_NotificationSyncBridge> {
+  String _lastSig = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleSync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NotificationSyncBridge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _scheduleSync();
+  }
+
+  void _scheduleSync() {
+    final sig = [
+      widget.liveEnabled.toString(),
+      widget.l10n.locale.languageCode,
+      widget.activeEvents.map((e) => '${e.id}:${e.eventDate}:${e.tasks.length}').join('|'),
+      widget.reminders.map((r) => '${r.id}:${r.reminderDate}:${r.isCompleted}').join('|'),
+    ].join('::');
+    if (sig == _lastSig) return;
+    _lastSig = sig;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      NativePlatformService.syncEventAndReminderAlerts(
+        activeEvents: widget.activeEvents,
+        reminders: widget.reminders,
+        l10n: widget.l10n,
+        liveNotificationEnabled: widget.liveEnabled,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Live ticking Countdown Banner Card for the next upcoming event.
+class _UpcomingEventLiveBanner extends StatefulWidget {
+  final Event event;
+  final AppSemanticColors semantic;
+  final AppLocalizations l10n;
+  final bool liveNotifyEnabled;
+  final VoidCallback onOpenEvent;
+  final VoidCallback onOpenCounter;
+  final VoidCallback onToggleLiveNotify;
+
+  const _UpcomingEventLiveBanner({
+    required this.event,
+    required this.semantic,
+    required this.l10n,
+    required this.liveNotifyEnabled,
+    required this.onOpenEvent,
+    required this.onOpenCounter,
+    required this.onToggleLiveNotify,
+  });
+
+  @override
+  State<_UpcomingEventLiveBanner> createState() =>
+      _UpcomingEventLiveBannerState();
+}
+
+class _UpcomingEventLiveBannerState extends State<_UpcomingEventLiveBanner> {
+  Timer? _ticker;
+  Duration _remaining = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) _recompute();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _UpcomingEventLiveBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.event.id != widget.event.id ||
+        oldWidget.event.eventDate != widget.event.eventDate) {
+      _recompute();
+    }
+  }
+
+  void _recompute() {
+    final target = NativePlatformService.eventTargetDateTime(widget.event);
+    final diff = target.difference(DateTime.now());
+    setState(() {
+      _remaining = diff.isNegative ? Duration.zero : diff;
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final semantic = widget.semantic;
+    final l10n = widget.l10n;
+    final ev = widget.event;
+
+    final days = _remaining.inDays;
+    final hours = _remaining.inHours % 24;
+    final mins = _remaining.inMinutes % 60;
+    final secs = _remaining.inSeconds % 60;
+    final clockText =
+        '${hours.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+
+    return Container(
+      decoration: BoxDecoration(
+        color: semantic.cardBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: semantic.cardBorder),
+        boxShadow: [
+          BoxShadow(
+            color: semantic.shadow,
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: widget.onOpenEvent,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
+            child: EventBannerWidget(
+              title: ev.title,
+              eventType: ev.eventType,
+              bannerImagePath: ev.bannerImagePath,
+              height: 86,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(17)),
+              topRightOverlay: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.56),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${days}d • $clockText',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.upcomingEventLabel,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: semantic.primary,
+                        ),
+                      ),
+                      Text(
+                        '${AppDateUtils.formatIsoDate(ev.eventDate, l10n.locale.languageCode)}${ev.venue != null ? ' • ${ev.venue}' : ''}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: semantic.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                InkWell(
+                  onTap: widget.onToggleLiveNotify,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: widget.liveNotifyEnabled
+                          ? semantic.primary.withValues(alpha: 0.14)
+                          : semantic.cardSubtleBg,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: widget.liveNotifyEnabled
+                            ? semantic.primary
+                            : semantic.cardBorder,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          widget.liveNotifyEnabled
+                              ? Icons.notifications_active_rounded
+                              : Icons.notifications_off_outlined,
+                          size: 14,
+                          color: widget.liveNotifyEnabled
+                              ? semantic.primary
+                              : semantic.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.liveCountdownPin,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: widget.liveNotifyEnabled
+                                ? semantic.primary
+                                : semantic.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                InkWell(
+                  onTap: widget.onOpenCounter,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: semantic.mila,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      l10n.tr('Counter', 'काउंटर', 'کاؤنٹر'),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: semantic.onVibrant,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact Smart Auto-Backup Reminder Card (shown when backup is >= 7 days old).
+class _AutoBackupReminderCard extends StatefulWidget {
+  final AppSemanticColors semantic;
+  final AppLocalizations l10n;
+  final Future<void> Function() onBackupShare;
+  final VoidCallback onLater;
+
+  const _AutoBackupReminderCard({
+    required this.semantic,
+    required this.l10n,
+    required this.onBackupShare,
+    required this.onLater,
+  });
+
+  @override
+  State<_AutoBackupReminderCard> createState() =>
+      _AutoBackupReminderCardState();
+}
+
+class _AutoBackupReminderCardState extends State<_AutoBackupReminderCard> {
+  bool _running = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final semantic = widget.semantic;
+    final l10n = widget.l10n;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: semantic.warningContainer,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: semantic.warning.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.backup_outlined, size: 20, color: semantic.warning),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              l10n.backupDueLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: semantic.textPrimary,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: widget.onLater,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              l10n.backupRemindLater,
+              style: TextStyle(fontSize: 11.5, color: semantic.textSecondary),
+            ),
+          ),
+          const SizedBox(width: 4),
+          ElevatedButton(
+            onPressed: _running
+                ? null
+                : () async {
+                    setState(() => _running = true);
+                    try {
+                      await widget.onBackupShare();
+                    } finally {
+                      if (mounted) setState(() => _running = false);
+                    }
+                  },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.warning,
+              foregroundColor: semantic.onVibrant,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: _running
+                ? SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: semantic.onVibrant,
+                    ),
+                  )
+                : Text(
+                    l10n.backupShareBtn,
+                    style: const TextStyle(
+                        fontSize: 11.5, fontWeight: FontWeight.w700),
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 }

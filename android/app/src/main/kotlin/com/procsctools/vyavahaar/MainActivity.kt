@@ -6,7 +6,11 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
 import android.hardware.biometrics.BiometricPrompt
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -35,14 +39,29 @@ class MainActivity : FlutterActivity() {
     private fun extractRoutePayload(intent: Intent?): String? {
         if (intent == null) return null
         val fromExtra = intent.getStringExtra(VyavahaarNotificationHelper.EXTRA_ROUTE)
-        val fromUri = intent.data?.getQueryParameter("route")
+        val uri = intent.data
+        val fromUriQuery = uri?.getQueryParameter("route")
+        val fromQuickPath = if (uri?.scheme == "vyavahaar" && uri.host == "quick") {
+            when (uri.path) {
+                "/mila" -> "/entry/new?direction=received"
+                "/diya" -> "/entry/new?direction=given"
+                "/scan" -> "/scan-event"
+                "/nauta" -> "/nauta"
+                "/counter" -> "/counter"
+                "/reminders" -> "/reminders"
+                else -> null
+            }
+        } else {
+            null
+        }
         val rawRoute = when {
             !fromExtra.isNullOrBlank() -> fromExtra
-            !fromUri.isNullOrBlank() -> fromUri
+            !fromUriQuery.isNullOrBlank() -> fromUriQuery
+            !fromQuickPath.isNullOrBlank() -> fromQuickPath
             else -> return null
         }
         val isQuick = intent.getBooleanExtra(VyavahaarWidgetData.EXTRA_QUICK_ISOLATED, false) ||
-            intent.data?.scheme == "vyavahaar" ||
+            uri?.scheme == "vyavahaar" ||
             intent.action == VyavahaarWidgetData.ACTION_QUICK_ROUTE
         return if (isQuick && rawRoute != "/") {
             "__quick__:$rawRoute"
@@ -51,10 +70,77 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun ensureAppShortcuts() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
+        try {
+            val sm = getSystemService(ShortcutManager::class.java) ?: return
+            if (sm.manifestShortcuts.isNotEmpty()) return
+
+            fun buildShortcut(
+                id: String,
+                shortRes: Int,
+                longRes: Int,
+                iconRes: Int,
+                uriStr: String,
+                rank: Int
+            ): ShortcutInfo {
+                val shortcutIntent = Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse(uriStr),
+                    this,
+                    MainActivity::class.java
+                )
+                return ShortcutInfo.Builder(this, id)
+                    .setShortLabel(getString(shortRes))
+                    .setLongLabel(getString(longRes))
+                    .setIcon(Icon.createWithResource(this, iconRes))
+                    .setIntent(shortcutIntent)
+                    .setRank(rank)
+                    .build()
+            }
+
+            sm.dynamicShortcuts = listOf(
+                buildShortcut(
+                    "shortcut_mila",
+                    R.string.shortcut_mila_short,
+                    R.string.shortcut_mila_long,
+                    R.drawable.ic_shortcut_mila,
+                    "vyavahaar://quick/mila",
+                    0
+                ),
+                buildShortcut(
+                    "shortcut_diya",
+                    R.string.shortcut_diya_short,
+                    R.string.shortcut_diya_long,
+                    R.drawable.ic_shortcut_diya,
+                    "vyavahaar://quick/diya",
+                    1
+                ),
+                buildShortcut(
+                    "shortcut_qr",
+                    R.string.shortcut_qr_short,
+                    R.string.shortcut_qr_long,
+                    R.drawable.ic_shortcut_qr,
+                    "vyavahaar://quick/scan",
+                    2
+                ),
+                buildShortcut(
+                    "shortcut_nauta",
+                    R.string.shortcut_nauta_short,
+                    R.string.shortcut_nauta_long,
+                    R.drawable.ic_shortcut_nauta,
+                    "vyavahaar://quick/nauta",
+                    3
+                )
+            )
+        } catch (_: Throwable) {}
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pendingRoute = extractRoutePayload(intent)
         VyavahaarNotificationHelper.ensureChannels(this)
+        ensureAppShortcuts()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -115,6 +201,8 @@ class MainActivity : FlutterActivity() {
                     val actionOpen = call.argument<String>("actionOpenLabel") ?: "Open"
                     val actionCounter = call.argument<String>("actionCounterLabel") ?: "Counter"
                     val actionClose = call.argument<String>("actionCloseLabel") ?: "Close"
+                    val eventKey = call.argument<String>("eventKey")
+                    val forceShow = call.argument<Boolean>("forceShow") ?: false
                     VyavahaarNotificationHelper.showLiveCountdownNotification(
                         context = this,
                         title = title,
@@ -127,12 +215,48 @@ class MainActivity : FlutterActivity() {
                         counterRoute = counterRoute,
                         actionOpenLabel = actionOpen,
                         actionCounterLabel = actionCounter,
-                        actionCloseLabel = actionClose
+                        actionCloseLabel = actionClose,
+                        eventKey = eventKey,
+                        forceShow = forceShow
+                    )
+                    result.success(true)
+                }
+                "scheduleLiveCountdownStart" -> {
+                    val title = call.argument<String>("title") ?: ""
+                    val subtitle = call.argument<String>("subtitle") ?: ""
+                    val daysBadge = call.argument<String>("daysBadge")
+                    val targetMillis = call.argument<Number>("targetEpochMillis")?.toLong() ?: 0L
+                    val steps = call.argument<List<String>>("steps") ?: emptyList()
+                    val bannerPath = call.argument<String>("bannerImagePath")
+                    val openRoute = call.argument<String>("openRoute") ?: "/events"
+                    val counterRoute = call.argument<String>("counterRoute") ?: "/counter"
+                    val actionOpen = call.argument<String>("actionOpenLabel") ?: "Open"
+                    val actionCounter = call.argument<String>("actionCounterLabel") ?: "Counter"
+                    val actionClose = call.argument<String>("actionCloseLabel") ?: "Close"
+                    val eventKey = call.argument<String>("eventKey")
+                    VyavahaarNotificationHelper.scheduleLiveCountdownStart(
+                        context = this,
+                        title = title,
+                        subtitle = subtitle,
+                        daysBadge = daysBadge,
+                        targetEpochMillis = targetMillis,
+                        steps = steps,
+                        bannerImagePath = bannerPath,
+                        openRoute = openRoute,
+                        counterRoute = counterRoute,
+                        actionOpenLabel = actionOpen,
+                        actionCounterLabel = actionCounter,
+                        actionCloseLabel = actionClose,
+                        eventKey = eventKey
                     )
                     result.success(true)
                 }
                 "cancelLiveCountdown" -> {
                     VyavahaarNotificationHelper.cancelLiveNotification(this)
+                    result.success(true)
+                }
+                "cancelScheduledLiveCountdownStart" -> {
+                    VyavahaarNotificationHelper.cancelScheduledLiveCountdownStart(this)
                     result.success(true)
                 }
                 "showBigAlert" -> {
@@ -142,6 +266,10 @@ class MainActivity : FlutterActivity() {
                     val badge = call.argument<String>("badge")
                     val steps = call.argument<List<String>>("steps") ?: emptyList()
                     val route = call.argument<String>("route")
+                    val bannerPath = call.argument<String>("bannerImagePath")
+                    val actionPrimary = call.argument<String>("actionPrimaryLabel")
+                    val snoozeLabel = call.argument<String>("snoozeLabel")
+                    val reminderId = call.argument<String>("reminderId")
                     VyavahaarNotificationHelper.showBigAlertNotification(
                         context = this,
                         id = id,
@@ -149,7 +277,11 @@ class MainActivity : FlutterActivity() {
                         body = body,
                         badge = badge,
                         steps = steps,
-                        route = route
+                        route = route,
+                        bannerImagePath = bannerPath,
+                        actionPrimaryLabel = actionPrimary,
+                        snoozeLabel = snoozeLabel,
+                        reminderId = reminderId
                     )
                     result.success(true)
                 }
@@ -161,6 +293,10 @@ class MainActivity : FlutterActivity() {
                     val steps = call.argument<List<String>>("steps") ?: emptyList()
                     val triggerAt = call.argument<Number>("triggerAtEpochMillis")?.toLong() ?: 0L
                     val route = call.argument<String>("route")
+                    val bannerPath = call.argument<String>("bannerImagePath")
+                    val actionPrimary = call.argument<String>("actionPrimaryLabel")
+                    val snoozeLabel = call.argument<String>("snoozeLabel")
+                    val reminderId = call.argument<String>("reminderId")
                     VyavahaarNotificationHelper.scheduleAlert(
                         context = this,
                         id = id,
@@ -169,7 +305,11 @@ class MainActivity : FlutterActivity() {
                         badge = badge,
                         steps = steps,
                         triggerAtEpochMillis = triggerAt,
-                        route = route
+                        route = route,
+                        bannerImagePath = bannerPath,
+                        actionPrimaryLabel = actionPrimary,
+                        snoozeLabel = snoozeLabel,
+                        reminderId = reminderId
                     )
                     result.success(true)
                 }
@@ -177,6 +317,15 @@ class MainActivity : FlutterActivity() {
                     val id = call.argument<Int>("id") ?: 9300
                     VyavahaarNotificationHelper.cancelScheduledAlert(this, id)
                     result.success(true)
+                }
+                "reconcileAlerts" -> {
+                    val activeList = call.argument<List<Number>>("activeIds") ?: emptyList()
+                    val activeSet = activeList.map { it.toInt() }.toSet()
+                    VyavahaarNotificationHelper.reconcileScheduledAlertIds(this, activeSet)
+                    result.success(true)
+                }
+                "consumePendingSnoozes" -> {
+                    result.success(VyavahaarNotificationHelper.consumePendingSnoozes(this))
                 }
                 "startVoiceInput" -> {
                     val localeTag = call.argument<String>("locale") ?: "hi-IN"

@@ -300,6 +300,11 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
+      path: '/events/:id',
+      redirect: (context, state) => '/event/${state.pathParameters['id']}',
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
       path: '/person/new',
       builder: (context, state) => const AddPersonScreen(),
     ),
@@ -358,7 +363,13 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/reminders',
-      builder: (context, state) => const RemindersScreen(),
+      pageBuilder: (context, state) {
+        final remId = state.uri.queryParameters['id'];
+        return MaterialPage(
+          key: ValueKey('reminders_${state.uri}'),
+          child: RemindersScreen(initialReminderId: remId),
+        );
+      },
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,

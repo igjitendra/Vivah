@@ -30,12 +30,12 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
             android:background="@drawable/vya_widget_pill_btn_bg"
-            android:clickable="true"
-            android:focusable="true"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
+            android:paddingBottom="4dp"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingTop="4dp">
 
             <ImageView
                 android:layout_width="14dp"
@@ -58,12 +58,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/vya_widget_badge_bg"
-            android:clickable="true"
-            android:focusable="true"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
+            android:paddingBottom="4dp"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingTop="4dp">
 
             <ImageView
                 android:layout_width="13dp"
@@ -98,12 +98,12 @@
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:background="@drawable/vya_widget_mila_card_bg"
-            android:clickable="true"
-            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="8dp">
+            android:paddingBottom="8dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="8dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -140,9 +140,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:background="@drawable/vya_widget_plus_mila_bg"
-                android:clickable="true"
                 android:contentDescription="@null"
-                android:focusable="true"
                 android:padding="6dp"
                 android:src="@drawable/ic_vya_add" />
         </LinearLayout>
@@ -153,12 +151,12 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/vya_widget_diya_card_bg"
-            android:clickable="true"
-            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="8dp">
+            android:paddingBottom="8dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="8dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -195,9 +193,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:background="@drawable/vya_widget_plus_diya_bg"
-                android:clickable="true"
                 android:contentDescription="@null"
-                android:focusable="true"
                 android:padding="6dp"
                 android:src="@drawable/ic_vya_add" />
         </LinearLayout>
@@ -216,12 +212,11 @@
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/vya_widget_surface_bg"
-            android:clickable="true"
             android:ellipsize="end"
-            android:focusable="true"
             android:gravity="center"
             android:maxLines="1"
-            android:paddingVertical="5dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="नौटा खोजें"
             android:textColor="@color/vya_widget_text_primary"
             android:textSize="11.5sp"
@@ -234,12 +229,11 @@
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/vya_widget_surface_bg"
-            android:clickable="true"
             android:ellipsize="end"
-            android:focusable="true"
             android:gravity="center"
             android:maxLines="1"
-            android:paddingVertical="5dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="काउंटर"
             android:textColor="@color/vya_widget_text_primary"
             android:textSize="11.5sp"
@@ -251,12 +245,11 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@drawable/vya_widget_surface_bg"
-            android:clickable="true"
             android:ellipsize="end"
-            android:focusable="true"
             android:gravity="center"
             android:maxLines="1"
-            android:paddingVertical="5dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="रिश्तेदार"
             android:textColor="@color/vya_widget_text_primary"
             android:textSize="11.5sp"

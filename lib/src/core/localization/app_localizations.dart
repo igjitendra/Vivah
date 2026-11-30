@@ -429,6 +429,7 @@ class AppLocalizations {
       ? 'Used in Dark mode'
       : (isUrdu ? 'ڈارک موڈ تھیم' : 'डार्क मोड के लिए');
   String get done => isEnglish ? 'Done' : (isUrdu ? 'مکمل' : 'पूर्ण');
+  String get completed => isEnglish ? 'Completed' : (isUrdu ? 'مکمل' : 'पूर्ण');
 
   // Common Actions & Dialogs
   String get add => isEnglish ? 'Add' : (isUrdu ? 'شامل کریں' : 'जोड़ें');
@@ -1427,6 +1428,21 @@ class AppLocalizations {
   String get syncHostWaiting => isEnglish ? 'Ready to pair' : (isUrdu ? 'جوڑنے کے لیے تیار' : 'जुड़ने के लिए तैयार');
   String get syncInvalidQrOrPin => isEnglish ? 'Connection failed' : (isUrdu ? 'کنکشن ناکام' : 'कनेक्ट नहीं हो सका');
   String syncMergedToast(int count) => isEnglish ? 'Synced $count update(s)' : (isUrdu ? '$count ریکارڈ سنک ہو گئے' : '$count रिकॉर्ड सिंक हुए');
+
+  // Reminders & Notifications Polish
+  String get reminderOpenAction => isEnglish ? 'Open' : (isUrdu ? 'کھولیں' : 'देखें');
+  String get reminderSnoozeAction => isEnglish ? 'Tomorrow' : (isUrdu ? 'کل' : 'कल');
+  String get reminderEditAction => isEnglish ? 'Edit' : (isUrdu ? 'ترمیم' : 'बदलें');
+  String get reminderDoneAction => isEnglish ? 'Done' : (isUrdu ? 'مکمل' : 'पूरा');
+  String get reminderReopenAction => isEnglish ? 'Reopen' : (isUrdu ? 'دوبارہ کھولیں' : 'फिर खोलें');
+  String get reminderNotifyTest => isEnglish ? 'Notify Now' : (isUrdu ? 'ابھی الرٹ دیکھیں' : 'अभी अलर्ट देखें');
+  String get reminderLinkedEntry => isEnglish ? 'Linked Entry' : (isUrdu ? 'مربوط اندراج' : 'जुड़ा लेनदेन');
+  String get reminderLinkEntryOptional => isEnglish ? 'Link Transaction (Optional)' : (isUrdu ? 'لین دین جوڑیں (اختیاری)' : 'लेनदेन जोड़ें (ऐच्छिक)');
+  String get reminderTimeLabel => isEnglish ? 'Time' : (isUrdu ? 'وقت' : 'समय');
+  String get reminderOverdueLabel => isEnglish ? 'Overdue' : (isUrdu ? 'زائد المیعاد' : 'समय बीता');
+  String get reminderUpcomingLabel => isEnglish ? 'Upcoming' : (isUrdu ? 'آنے والا' : 'आगामी');
+  String get reminderAllFilter => isEnglish ? 'All' : (isUrdu ? 'سب' : 'सभी');
+  String get reminderSnoozedToast => isEnglish ? 'Moved to tomorrow' : (isUrdu ? 'کل کے لیے طے کیا گیا' : 'कल के लिए टाला गया');
 }
 
 class _AppLocalizationsDelegate

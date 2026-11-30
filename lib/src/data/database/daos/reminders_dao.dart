@@ -101,6 +101,25 @@ class RemindersDao extends DatabaseAccessor<AppDatabase> with _$RemindersDaoMixi
     );
   }
 
+  /// Update existing reminder title, date, optional notes & linked entry
+  Future<int> updateReminder({
+    required String id,
+    required String title,
+    required String reminderDate,
+    String? notes,
+    String? entryId,
+  }) {
+    return (update(reminders)..where((t) => t.id.equals(id))).write(
+      RemindersCompanion(
+        title: Value(title),
+        reminderDate: Value(reminderDate),
+        notes: Value(notes?.trim().isEmpty == true ? null : notes?.trim()),
+        entryId: Value(entryId?.trim().isEmpty == true ? null : entryId?.trim()),
+        updatedAt: Value(DateTime.now().toIso8601String()),
+      ),
+    );
+  }
+
   /// Soft-archive a reminder so it can be recovered from Archive
   Future<int> archiveReminder(String id) async {
     final nowIso = DateTime.now().toIso8601String();

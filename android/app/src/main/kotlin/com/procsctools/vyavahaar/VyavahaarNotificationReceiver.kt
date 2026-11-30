@@ -13,7 +13,18 @@ class VyavahaarNotificationReceiver : BroadcastReceiver() {
                 VyavahaarNotificationHelper.restoreAllScheduledAlerts(context)
             }
             VyavahaarNotificationHelper.ACTION_DISMISS_LIVE -> {
-                VyavahaarNotificationHelper.cancelLiveNotification(context)
+                VyavahaarNotificationHelper.dismissLiveNotification(
+                    context,
+                    intent.getStringExtra("live_key")
+                )
+            }
+            VyavahaarNotificationHelper.ACTION_SNOOZE_REMINDER -> {
+                val raw = intent.getStringExtra("payload") ?: return
+                VyavahaarNotificationHelper.snoozeReminderFromPayload(context, raw)
+            }
+            VyavahaarNotificationHelper.ACTION_START_LIVE_COUNTDOWN -> {
+                val raw = intent.getStringExtra("live_payload") ?: return
+                VyavahaarNotificationHelper.triggerLiveFromPayload(context, raw)
             }
             VyavahaarNotificationHelper.ACTION_SHOW_ALERT -> {
                 val raw = intent.getStringExtra("payload") ?: return
@@ -24,6 +35,10 @@ class VyavahaarNotificationReceiver : BroadcastReceiver() {
                     val body = obj.optString("body", "")
                     val badge = obj.optString("badge", "").ifBlank { null }
                     val route = obj.optString("route", "").ifBlank { null }
+                    val bannerPath = obj.optString("bannerImagePath", "").ifBlank { null }
+                    val actionPrimary = obj.optString("actionPrimaryLabel", "").ifBlank { null }
+                    val snoozeLabel = obj.optString("snoozeLabel", "").ifBlank { null }
+                    val reminderId = obj.optString("reminderId", "").ifBlank { null }
                     val stepsArr = obj.optJSONArray("steps")
                     val steps = mutableListOf<String>()
                     if (stepsArr != null) {
@@ -39,7 +54,11 @@ class VyavahaarNotificationReceiver : BroadcastReceiver() {
                         body = body,
                         badge = badge,
                         steps = steps,
-                        route = route
+                        route = route,
+                        bannerImagePath = bannerPath,
+                        actionPrimaryLabel = actionPrimary,
+                        snoozeLabel = snoozeLabel,
+                        reminderId = reminderId
                     )
                     VyavahaarNotificationHelper.removeScheduledPayload(context, id)
                 } catch (_: Throwable) {

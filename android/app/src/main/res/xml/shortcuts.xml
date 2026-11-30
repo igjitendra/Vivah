@@ -7,14 +7,10 @@
         android:shortcutShortLabel="@string/shortcut_mila_short"
         android:shortcutLongLabel="@string/shortcut_mila_long">
         <intent
-            android:action="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE"
-            android:data="vyavahaar://quick?route=%2Fentry%2Fnew%3Fdirection%3Dreceived"
+            android:action="android.intent.action.VIEW"
+            android:data="vyavahaar://quick/mila"
             android:targetClass="com.procsctools.vyavahaar.MainActivity"
-            android:targetPackage="com.procsctools.vyavahaar">
-            <extra
-                android:name="vyavahaar_route"
-                android:value="/entry/new?direction=received" />
-        </intent>
+            android:targetPackage="com.procsctools.vyavahaar" />
     </shortcut>
 
     <shortcut
@@ -24,14 +20,10 @@
         android:shortcutShortLabel="@string/shortcut_diya_short"
         android:shortcutLongLabel="@string/shortcut_diya_long">
         <intent
-            android:action="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE"
-            android:data="vyavahaar://quick?route=%2Fentry%2Fnew%3Fdirection%3Dgiven"
+            android:action="android.intent.action.VIEW"
+            android:data="vyavahaar://quick/diya"
             android:targetClass="com.procsctools.vyavahaar.MainActivity"
-            android:targetPackage="com.procsctools.vyavahaar">
-            <extra
-                android:name="vyavahaar_route"
-                android:value="/entry/new?direction=given" />
-        </intent>
+            android:targetPackage="com.procsctools.vyavahaar" />
     </shortcut>
 
     <shortcut
@@ -41,14 +33,10 @@
         android:shortcutShortLabel="@string/shortcut_qr_short"
         android:shortcutLongLabel="@string/shortcut_qr_long">
         <intent
-            android:action="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE"
-            android:data="vyavahaar://quick?route=%2Fscan-event"
+            android:action="android.intent.action.VIEW"
+            android:data="vyavahaar://quick/scan"
             android:targetClass="com.procsctools.vyavahaar.MainActivity"
-            android:targetPackage="com.procsctools.vyavahaar">
-            <extra
-                android:name="vyavahaar_route"
-                android:value="/scan-event" />
-        </intent>
+            android:targetPackage="com.procsctools.vyavahaar" />
     </shortcut>
 
     <shortcut
@@ -58,13 +46,9 @@
         android:shortcutShortLabel="@string/shortcut_nauta_short"
         android:shortcutLongLabel="@string/shortcut_nauta_long">
         <intent
-            android:action="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE"
-            android:data="vyavahaar://quick?route=%2Fnauta"
+            android:action="android.intent.action.VIEW"
+            android:data="vyavahaar://quick/nauta"
             android:targetClass="com.procsctools.vyavahaar.MainActivity"
-            android:targetPackage="com.procsctools.vyavahaar">
-            <extra
-                android:name="vyavahaar_route"
-                android:value="/nauta" />
-        </intent>
+            android:targetPackage="com.procsctools.vyavahaar" />
     </shortcut>
 </shortcuts>

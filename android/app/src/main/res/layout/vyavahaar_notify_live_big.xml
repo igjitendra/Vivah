@@ -3,15 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingBottom="4dp">
-
-    <ImageView
-        android:id="@+id/vya_big_banner"
-        android:layout_width="match_parent"
-        android:layout_height="88dp"
-        android:layout_marginBottom="8dp"
-        android:scaleType="centerCrop"
-        android:visibility="gone" />
+    android:paddingBottom="4dp"
+    android:paddingTop="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,34 +12,54 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <ImageView
+            android:id="@+id/vya_big_banner"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:src="@mipmap/ic_launcher_round" />
+
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginLeft="12dp"
+            android:layout_marginRight="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/vya_big_badge"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/vyavahaar_pill_bg"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp"
-                android:textColor="#C05A2B"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/vya_big_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/vya_big_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/vya_big_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/vyavahaar_pill_bg"
+                    android:paddingBottom="2dp"
+                    android:paddingLeft="7dp"
+                    android:paddingRight="7dp"
+                    android:paddingTop="2dp"
+                    android:textColor="#22C55E"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/vya_big_sub"
@@ -54,7 +67,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -63,13 +76,23 @@
             android:id="@+id/vya_big_clock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
-            android:textColor="#C05A2B"
-            android:textSize="32sp"
+            android:textColor="#22C55E"
+            android:textSize="23sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/vya_big_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="10dp"
+        android:indeterminate="false"
+        android:max="100"
+        android:progress="35"
+        android:progressDrawable="@drawable/vya_notify_progress" />
 
     <LinearLayout
         android:id="@+id/vya_big_steps_container"
@@ -83,78 +106,81 @@
             android:id="@+id/vya_step_1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="3dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="8dp"
-                android:layout_height="8dp"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:contentDescription="@null"
                 android:src="@drawable/vyavahaar_step_dot" />
 
             <TextView
                 android:id="@+id/vya_step_1_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="9dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="13.5sp" />
+                android:textSize="12.5sp" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/vya_step_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="3dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="8dp"
-                android:layout_height="8dp"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:contentDescription="@null"
                 android:src="@drawable/vyavahaar_step_dot" />
 
             <TextView
                 android:id="@+id/vya_step_2_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="9dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="13.5sp" />
+                android:textSize="12.5sp" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/vya_step_3"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="3dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="8dp"
-                android:layout_height="8dp"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:contentDescription="@null"
                 android:src="@drawable/vyavahaar_step_dot" />
 
             <TextView
                 android:id="@+id/vya_step_3_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="9dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="13.5sp" />
+                android:textSize="12.5sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -166,20 +192,21 @@
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="8dp"
-                android:layout_height="8dp"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:contentDescription="@null"
                 android:src="@drawable/vyavahaar_step_dot" />
 
             <TextView
                 android:id="@+id/vya_step_4_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="9dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="13.5sp" />
+                android:textSize="12.5sp" />
         </LinearLayout>
     </LinearLayout>
 

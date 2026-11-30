@@ -91,11 +91,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <intent-filter>
-                <action android:name="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE" />
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vyavahaar" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.procsctools.vyavahaar.ACTION_QUICK_ROUTE" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
@@ -146,6 +149,8 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="com.procsctools.vyavahaar.ACTION_SHOW_ALERT" />
                 <action android:name="com.procsctools.vyavahaar.ACTION_DISMISS_LIVE" />
+                <action android:name="com.procsctools.vyavahaar.ACTION_START_LIVE_COUNTDOWN" />
+                <action android:name="com.procsctools.vyavahaar.ACTION_SNOOZE_REMINDER" />
             </intent-filter>
         </receiver>
     </application>

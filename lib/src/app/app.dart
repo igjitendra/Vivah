@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'router/app_router.dart';
+import 'app_providers.dart';
 import 'theme/app_theme.dart';
 import '../core/constants/app_strings.dart';
 import '../core/services/native_platform_service.dart';
@@ -14,6 +15,7 @@ import '../core/localization/language_registry.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/shortcuts/app_shortcuts.dart';
 import '../core/shortcuts/shortcuts_sheet.dart';
+import '../features/reminders/data/live_notification_notifier.dart';
 import '../features/security/data/app_lock_notifier.dart';
 import '../features/security/presentation/app_lock_screen.dart';
 
@@ -39,9 +41,19 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
     NativePlatformService.registerNotificationRouteListener((route, isQuickIsolated) {
       if (isQuickIsolated && route != '/') {
         appRouter.go(route);
-      } else {
+        return;
+      }
+      final currentUri =
+          appRouter.routerDelegate.currentConfiguration.uri.toString();
+      if (currentUri != route) {
         appRouter.push(route);
       }
+    });
+    Future.microtask(() {
+      if (!mounted) return;
+      ref
+          .read(notificationPrefsProvider.notifier)
+          .applyPendingNativeSnoozes(ref.read(databaseProvider));
     });
   }
 
@@ -57,6 +69,9 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
     if (state == AppLifecycleState.paused) {
       _pausedAt = DateTime.now();
     } else if (state == AppLifecycleState.resumed) {
+      ref
+          .read(notificationPrefsProvider.notifier)
+          .applyPendingNativeSnoozes(ref.read(databaseProvider));
       final paused = _pausedAt;
       _pausedAt = null;
       if (paused != null &&

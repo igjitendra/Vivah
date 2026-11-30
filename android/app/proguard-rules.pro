@@ -1,4 +1,6 @@
 -keep class com.dexterous.** { *; }
+-keep class com.procsctools.vyavahaar.** { *; }
+-keep public class * extends android.appwidget.AppWidgetProvider
 -keep class * extends com.google.gson.TypeAdapter
 -keepattributes Signature
 -keepattributes *Annotation*

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app_providers.dart';
@@ -9,19 +10,23 @@ import '../../../domain/entities/entities.dart';
 class NotificationPreferencesState {
   final bool liveCountdownEnabled;
   final DateTime? lastBackupAt;
+  final Map<String, String> reminderTimes;
 
   const NotificationPreferencesState({
     this.liveCountdownEnabled = true,
     this.lastBackupAt,
+    this.reminderTimes = const {},
   });
 
   NotificationPreferencesState copyWith({
     bool? liveCountdownEnabled,
     DateTime? lastBackupAt,
+    Map<String, String>? reminderTimes,
   }) {
     return NotificationPreferencesState(
       liveCountdownEnabled: liveCountdownEnabled ?? this.liveCountdownEnabled,
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
+      reminderTimes: reminderTimes ?? this.reminderTimes,
     );
   }
 }
@@ -32,6 +37,7 @@ class NotificationPreferencesNotifier
   static const _kLiveNotify = 'live_countdown_notification_enabled';
   static const _kLastBackup = 'last_backup_iso';
   static const _kBackupSnooze = 'backup_banner_snoozed_until';
+  static const _kReminderTimes = 'reminder_times_json';
 
   DateTime? _snoozedUntil;
 
@@ -46,11 +52,50 @@ class NotificationPreferencesNotifier
       final liveRaw = await repo.getSetting(_kLiveNotify);
       final backupIso = await repo.getSetting(_kLastBackup);
       final snoozeIso = await repo.getSetting(_kBackupSnooze);
+      final timesRaw = await repo.getSetting(_kReminderTimes);
+      Map<String, String> parsedTimes = const {};
+      if (timesRaw != null && timesRaw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(timesRaw);
+          if (decoded is Map) {
+            parsedTimes = decoded.map(
+              (k, v) => MapEntry(k.toString(), v.toString()),
+            );
+          }
+        } catch (_) {}
+      }
       _snoozedUntil = snoozeIso != null ? DateTime.tryParse(snoozeIso) : null;
       state = NotificationPreferencesState(
         liveCountdownEnabled: liveRaw != 'false',
         lastBackupAt: backupIso != null ? DateTime.tryParse(backupIso) : null,
+        reminderTimes: parsedTimes,
       );
+    } catch (_) {}
+  }
+
+  String timeForReminder(String reminderId) =>
+      state.reminderTimes[reminderId] ?? '09:00';
+
+  Future<void> setReminderTime(String reminderId, String hhMm) async {
+    final next = Map<String, String>.from(state.reminderTimes);
+    next[reminderId] = hhMm;
+    state = state.copyWith(reminderTimes: next);
+    try {
+      await _ref
+          .read(settingsRepositoryProvider)
+          .setSetting(_kReminderTimes, jsonEncode(next));
+    } catch (_) {}
+  }
+
+  Future<void> removeReminderTime(String reminderId) async {
+    if (!state.reminderTimes.containsKey(reminderId)) return;
+    final next = Map<String, String>.from(state.reminderTimes)
+      ..remove(reminderId);
+    state = state.copyWith(reminderTimes: next);
+    try {
+      await _ref
+          .read(settingsRepositoryProvider)
+          .setSetting(_kReminderTimes, jsonEncode(next));
     } catch (_) {}
   }
 
@@ -103,7 +148,26 @@ class NotificationPreferencesNotifier
       reminders: reminders,
       l10n: l10n,
       liveNotificationEnabled: enabled,
+      reminderTimes: state.reminderTimes,
     );
+  }
+
+  /// Syncs any reminders snoozed (+24h) directly from the Android notification shade.
+  Future<void> applyPendingNativeSnoozes(AppDatabase db) async {
+    final snoozed = await NativePlatformService.consumePendingSnoozes();
+    if (snoozed.isEmpty) return;
+    for (final entry in snoozed.entries) {
+      final rem = await db.remindersDao.getReminderById(entry.key);
+      if (rem != null) {
+        await db.remindersDao.updateReminder(
+          id: rem.id,
+          title: rem.title,
+          reminderDate: entry.value,
+          notes: rem.notes,
+          entryId: rem.entryId,
+        );
+      }
+    }
   }
 
   Future<void> sendTestBigNotification(AppLocalizations l10n,
@@ -113,6 +177,7 @@ class NotificationPreferencesNotifier
       await NativePlatformService.showLiveEventCountdown(
         event: nextEvent,
         l10n: l10n,
+        forceShow: true,
       );
     } else {
       await NativePlatformService.showBigAlert(
@@ -125,7 +190,8 @@ class NotificationPreferencesNotifier
           l10n.onboardingPillSlip,
           l10n.onboardingPillOffline,
         ],
-        route: '/events',
+        route: '/reminders',
+        actionPrimaryLabel: l10n.reminderOpenAction,
       );
     }
   }
@@ -136,7 +202,7 @@ final notificationPrefsProvider = StateNotifierProvider<
   return NotificationPreferencesNotifier(ref);
 });
 
-/// Helper to schedule a weekly local backup reminder notification cleanly.
+/// Helper to sync all upcoming events, reminders & custom reminder times with Android alarms.
 Future<void> syncNotificationState(
   WidgetRef ref,
   BuildContext context, {
@@ -150,5 +216,6 @@ Future<void> syncNotificationState(
     reminders: reminders,
     l10n: l10n,
     liveNotificationEnabled: prefs.liveCountdownEnabled,
+    reminderTimes: prefs.reminderTimes,
   );
 }

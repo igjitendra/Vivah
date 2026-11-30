@@ -6,6 +6,7 @@
     android:minResizeHeight="96dp"
     android:minResizeWidth="200dp"
     android:minWidth="240dp"
+    android:previewImage="@drawable/vya_widget_preview_event"
     android:previewLayout="@layout/vya_widget_upcoming_event"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="2"

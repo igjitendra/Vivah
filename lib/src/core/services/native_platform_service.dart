@@ -31,6 +31,7 @@ class NativePlatformService {
 
   static const String _quickPrefix = '__quick__:';
   static bool _routeListenerRegistered = false;
+  static bool _notificationPermissionPrompted = false;
 
   static LaunchRouteTarget? parseRoutePayload(String? raw) {
     if (raw == null || raw.isEmpty) return null;
@@ -95,10 +96,11 @@ class NativePlatformService {
     return DateTime(base.year, base.month, base.day, hour, minute);
   }
 
-  /// Shows/updates the Streak-style big live countdown notification for [event].
+  /// Shows/updates the Focus-style big live countdown notification for [event].
   static Future<void> showLiveEventCountdown({
     required Event event,
     required AppLocalizations l10n,
+    bool forceShow = false,
   }) async {
     if (kIsWeb || !Platform.isAndroid) return;
     final target = eventTargetDateTime(event);
@@ -124,7 +126,7 @@ class NativePlatformService {
           .where((t) => t.status != TaskStatus.completed)
           .take(2)
           .map((t) => t.title),
-    ].take(4).toList();
+    ].take(2).toList();
 
     try {
       await _channel.invokeMethod('showLiveCountdown', {
@@ -134,11 +136,52 @@ class NativePlatformService {
         'targetEpochMillis': target.millisecondsSinceEpoch,
         'steps': steps,
         'bannerImagePath': event.bannerImagePath,
-        'openRoute': '/events/${event.id}',
+        'openRoute': '/event/${event.id}',
         'counterRoute': '/counter?eventId=${event.id}',
         'actionOpenLabel': l10n.tr('Event', 'कार्यक्रम', 'تقریب'),
         'actionCounterLabel': l10n.tr('Counter', 'काउंटर', 'کاؤنٹر'),
         'actionCloseLabel': l10n.tr('Hide', 'हटाएं', 'بند'),
+        'eventKey': '${event.id}_${target.millisecondsSinceEpoch}',
+        'forceShow': forceShow,
+      });
+    } catch (_) {}
+  }
+
+  static Future<void> scheduleLiveEventStartAt12Hours({
+    required Event event,
+    required AppLocalizations l10n,
+  }) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    final target = eventTargetDateTime(event);
+    final subtitleParts = <String>[
+      event.eventDate,
+      if (event.venue != null && event.venue!.trim().isNotEmpty)
+        event.venue!.trim(),
+    ];
+    final steps = <String>[
+      ...event.functions
+          .take(2)
+          .map((f) => '${f.title} (${f.functionDate})'),
+      ...event.tasks
+          .where((t) => t.status != TaskStatus.completed)
+          .take(2)
+          .map((t) => t.title),
+    ].take(2).toList();
+
+    try {
+      await _channel.invokeMethod('scheduleLiveCountdownStart', {
+        'title': event.title,
+        'subtitle': subtitleParts.join(' • '),
+        'daysBadge': l10n.tr('Today', 'आज', 'آج'),
+        'targetEpochMillis': target.millisecondsSinceEpoch,
+        'steps': steps,
+        'bannerImagePath': event.bannerImagePath,
+        'openRoute': '/event/${event.id}',
+        'counterRoute': '/counter?eventId=${event.id}',
+        'actionOpenLabel': l10n.tr('Event', 'कार्यक्रम', 'تقریب'),
+        'actionCounterLabel': l10n.tr('Counter', 'काउंटर', 'کاؤنٹر'),
+        'actionCloseLabel': l10n.tr('Hide', 'हटाएं', 'بند'),
+        'eventKey': '${event.id}_${target.millisecondsSinceEpoch}',
       });
     } catch (_) {}
   }
@@ -147,7 +190,48 @@ class NativePlatformService {
     if (kIsWeb || !Platform.isAndroid) return;
     try {
       await _channel.invokeMethod('cancelLiveCountdown');
+      await _channel.invokeMethod('cancelScheduledLiveCountdownStart');
     } catch (_) {}
+  }
+
+  static int eventNotificationId(String eventId) =>
+      eventId.hashCode.abs() % 50000 + 1000;
+
+  static int reminderNotificationId(String reminderId) =>
+      reminderId.hashCode.abs() % 50000 + 52000;
+
+  /// Combines `YYYY-MM-DD` and optional `HH:mm` (defaults to 09:00) into DateTime.
+  static DateTime? parseReminderTriggerTime(String isoDate, String? hhMm) {
+    final dt = DateTime.tryParse(isoDate);
+    if (dt == null) return null;
+    int hour = 9;
+    int minute = 0;
+    if (hhMm != null && hhMm.contains(':')) {
+      final parts = hhMm.split(':');
+      hour = (int.tryParse(parts[0]) ?? 9).clamp(0, 23);
+      minute = (int.tryParse(parts[1]) ?? 0).clamp(0, 59);
+    }
+    return DateTime(dt.year, dt.month, dt.day, hour, minute);
+  }
+
+  /// Cancels any scheduled & visible alert notification by ID.
+  static Future<void> cancelAlert(int id) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod('cancelAlert', {'id': id});
+    } catch (_) {}
+  }
+
+  /// Consumes reminder IDs snoozed natively (+24h) from the Android notification shade.
+  static Future<Map<String, String>> consumePendingSnoozes() async {
+    if (kIsWeb || !Platform.isAndroid) return const {};
+    try {
+      final raw =
+          await _channel.invokeMapMethod<String, String>('consumePendingSnoozes');
+      return raw ?? const {};
+    } catch (_) {
+      return const {};
+    }
   }
 
   /// Immediately displays a big Streak-style notification card (alerts / test).
@@ -158,6 +242,10 @@ class NativePlatformService {
     String? badge,
     List<String> steps = const [],
     String? route,
+    String? bannerImagePath,
+    String? actionPrimaryLabel,
+    String? snoozeLabel,
+    String? reminderId,
   }) async {
     if (kIsWeb || !Platform.isAndroid) return;
     try {
@@ -168,6 +256,10 @@ class NativePlatformService {
         'badge': badge,
         'steps': steps,
         'route': route,
+        'bannerImagePath': bannerImagePath,
+        'actionPrimaryLabel': actionPrimaryLabel,
+        'snoozeLabel': snoozeLabel,
+        'reminderId': reminderId,
       });
     } catch (_) {}
   }
@@ -178,35 +270,52 @@ class NativePlatformService {
     required List<ReminderRow> reminders,
     required AppLocalizations l10n,
     required bool liveNotificationEnabled,
+    Map<String, String> reminderTimes = const {},
   }) async {
     if (kIsWeb || !Platform.isAndroid) return;
     final now = DateTime.now();
-    final todayIso =
-        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final activeAlertIds = <int>[];
 
-    // 1. Live Streak-style notification for nearest upcoming active event
+    // 1. Live Focus-style big notification auto-turns ON when <= 12 hours remain
+    // before the nearest upcoming event (and schedules background alarm at T-12h).
     final upcoming = activeEvents
         .where((e) =>
             !e.isArchived &&
             e.status != EventStatus.cancelled &&
-            e.eventDate.compareTo(todayIso) >= 0)
+            eventTargetDateTime(e).isAfter(now))
         .toList()
-      ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
+      ..sort(
+          (a, b) => eventTargetDateTime(a).compareTo(eventTargetDateTime(b)));
 
-    if (liveNotificationEnabled && upcoming.isNotEmpty) {
-      await showLiveEventCountdown(event: upcoming.first, l10n: l10n);
-    } else if (!liveNotificationEnabled) {
+    if (!liveNotificationEnabled || upcoming.isEmpty) {
       await cancelLiveEventCountdown();
+    } else {
+      if (!_notificationPermissionPrompted) {
+        _notificationPermissionPrompted = true;
+        await requestNotificationPermission();
+      }
+      final nearest = upcoming.first;
+      final remaining = eventTargetDateTime(nearest).difference(now);
+      if (remaining <= const Duration(hours: 12)) {
+        await showLiveEventCountdown(event: nearest, l10n: l10n);
+      } else {
+        try {
+          await _channel.invokeMethod('cancelLiveCountdown');
+        } catch (_) {}
+        await scheduleLiveEventStartAt12Hours(event: nearest, l10n: l10n);
+      }
     }
 
-    // 2. Schedule 1-day-before (9 AM) alerts for next 5 upcoming events
+    // 2. Schedule 1-day-before alerts for next 5 upcoming events
     for (final ev in upcoming.take(5)) {
       final target = eventTargetDateTime(ev);
       final dayBefore = target.subtract(const Duration(days: 1));
       if (dayBefore.isAfter(now)) {
+        final alertId = eventNotificationId(ev.id);
+        activeAlertIds.add(alertId);
         try {
           await _channel.invokeMethod('scheduleAlert', {
-            'id': ev.id.hashCode.abs() % 50000 + 1000,
+            'id': alertId,
             'title': ev.title,
             'body': '${ev.eventDate}${ev.venue != null ? ' • ${ev.venue}' : ''}',
             'badge': l10n.tr('Tomorrow', 'कल', 'کل'),
@@ -216,31 +325,51 @@ class NativePlatformService {
                 .map((t) => t.title)
                 .toList(),
             'triggerAtEpochMillis': dayBefore.millisecondsSinceEpoch,
-            'route': '/events/${ev.id}',
+            'route': '/event/${ev.id}',
+            'bannerImagePath': ev.bannerImagePath,
+            'actionPrimaryLabel': l10n.reminderOpenAction,
           });
         } catch (_) {}
       }
     }
 
-    // 3. Schedule pending reminders (morning 9 AM)
-    for (final rem in reminders.where((r) => !r.isCompleted).take(10)) {
-      final dt = DateTime.tryParse(rem.reminderDate);
-      if (dt == null) continue;
-      final fireAt = DateTime(dt.year, dt.month, dt.day, 9, 0);
+    // 3. Schedule pending reminders using custom HH:mm time (default 09:00 AM)
+    for (final rem in reminders.where((r) => !r.isCompleted).take(15)) {
+      final hhMm = reminderTimes[rem.id] ?? '09:00';
+      final fireAt = parseReminderTriggerTime(rem.reminderDate, hhMm);
+      if (fireAt == null) continue;
       if (fireAt.isAfter(now)) {
+        final alertId = reminderNotificationId(rem.id);
+        activeAlertIds.add(alertId);
+        final steps = <String>[
+          '${rem.reminderDate} • $hhMm',
+          if (rem.notes != null && rem.notes!.trim().isNotEmpty) rem.notes!.trim(),
+        ];
         try {
           await _channel.invokeMethod('scheduleAlert', {
-            'id': rem.id.hashCode.abs() % 50000 + 52000,
+            'id': alertId,
             'title': rem.title,
-            'body': rem.notes ?? rem.reminderDate,
+            'body': rem.notes?.trim().isNotEmpty == true
+                ? rem.notes!.trim()
+                : '${rem.reminderDate} • $hhMm',
             'badge': l10n.remindersTitle,
-            'steps': <String>[],
+            'steps': steps,
             'triggerAtEpochMillis': fireAt.millisecondsSinceEpoch,
-            'route': '/reminders',
+            'route': '/reminders?id=${Uri.encodeComponent(rem.id)}',
+            'actionPrimaryLabel': l10n.reminderOpenAction,
+            'snoozeLabel': l10n.reminderSnoozeAction,
+            'reminderId': rem.id,
           });
         } catch (_) {}
       }
     }
+
+    // 4. Reconcile & cancel any stale alarms from deleted/completed reminders or events
+    try {
+      await _channel.invokeMethod('reconcileAlerts', {
+        'activeIds': activeAlertIds,
+      });
+    } catch (_) {}
   }
 
   /// Launches native Android voice recognition dialog and returns spoken text.

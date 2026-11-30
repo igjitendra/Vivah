@@ -5,6 +5,14 @@
 
 ---
 
+## [1.4.29] — 2026-11-30
+
+### Fixed & Improved
+- **Reminder & Notification Deep Linking:** Fixed notification tap routing (`/event/:id` for tomorrow event alerts, `/events/:id` redirect fallback, and `/reminders?id=<id>` to automatically open the exact Reminder Detail sheet) and isolated each Android notification `PendingIntent` action so distinct alerts never collide.
+- **Professional Reminders & Time Scheduling:** Upgraded `RemindersScreen` with date + custom time scheduling (`09:00 AM` default or future Today time), filter pills (`All`, `Pending`, `Today`, `Completed`), overdue/today indicators, optional linked Bahi transaction (`entry_id`) picker & 1-tap open, 1-tap `+1 Day` snooze (both in-app and directly from Android notification action with SQLite sync on resume), in-place editing, live alert preview, and automatic cancellation/reconciliation of completed or deleted reminder alarms.
+
+---
+
 ## [1.4.28] — 2026-11-30
 
 ### Added

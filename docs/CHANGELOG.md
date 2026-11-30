@@ -5,6 +5,14 @@
 
 ---
 
+## [1.4.28] — 2026-11-30
+
+### Added
+- **Offline Multi-Device Live Sync (`/sync` in More tab):** Pair 2+ Android phones and PCs/laptops over local Wi-Fi or Mobile Hotspot using QR code scan or Host IP + 4-digit PIN with bidirectional Last-Write-Wins WebSocket SQLite delta sync.
+- **Computer Browser Counter Desk:** Host devices serve an embedded responsive web counter page (`http://<ip>:<port>/?pin=<code>`) allowing PCs/browsers to enter Shagun entries and view the live counter feed without installing software.
+
+---
+
 ## [1.4.27] — 2026-11-30
 
 ### Added & Changed

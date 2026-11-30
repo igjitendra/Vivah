@@ -16,6 +16,8 @@ import '../../../shared/widgets/profile_share_actions.dart';
 import '../../budget/domain/budget_models.dart';
 import '../../budget/presentation/budget_providers.dart';
 import '../../archive/presentation/archive_providers.dart';
+import '../../sync/presentation/live_sync_screen.dart';
+import '../../sync/services/local_sync_notifier.dart';
 
 /// Clean Hub screen for the 5th bottom navigation tab ("More" / "अधिक").
 /// Focused strictly on non-settings household tools: Family Profile,
@@ -50,6 +52,7 @@ class MoreScreen extends ConsumerWidget {
         ref.watch(familyProfileProvider).value ?? const FamilyProfile();
     final pendingCount = ref.watch(pendingRemindersCountProvider).value ?? 0;
     final archivedCount = ref.watch(archivedTotalCountProvider);
+    final syncState = ref.watch(localSyncProvider);
     final budgetSnapshot = ref.watch(budgetDashboardProvider).asData?.value;
     final budgetStats = budgetSnapshot == null
         ? const BudgetOverviewStats()
@@ -230,6 +233,132 @@ class MoreScreen extends ConsumerWidget {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: uiPrefs.compactMode ? 10 : 12),
+
+                // 3C. Multi-Device Live Sync (Phones & Computer Browser)
+                ExpressReveal(
+                  index: 4,
+                  child: ExpressSquish(
+                    scale: 0.97,
+                    onTap: () {
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null) {
+                        router.push('/sync');
+                      } else {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const LiveSyncScreen(),
+                          ),
+                        );
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 15,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: syncState.isActive
+                            ? semantic.milaContainer
+                            : semantic.cardBg,
+                        borderRadius: BorderRadius.circular(isExpress ? 22 : 18),
+                        border: Border.all(
+                          color: syncState.isActive
+                              ? semantic.mila.withValues(alpha: 0.45)
+                              : semantic.cardBorder,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: semantic.shadow,
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          ExpressBlob(
+                            size: 42,
+                            color: syncState.isActive
+                                ? semantic.mila.withValues(alpha: 0.16)
+                                : semantic.primary.withValues(alpha: 0.12),
+                            shape: ExpressShape.cookie,
+                            child: Icon(
+                              syncState.isActive
+                                  ? Icons.sync_rounded
+                                  : Icons.devices_rounded,
+                              size: 20,
+                              color: syncState.isActive
+                                  ? semantic.mila
+                                  : semantic.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.liveSyncTitle,
+                                  style: ExpressType.titleMedium(
+                                    color: semantic.textPrimary,
+                                    weight: FontWeight.w800,
+                                  ).copyWith(fontSize: 15),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  syncState.isActive
+                                      ? (syncState.peers.isNotEmpty
+                                          ? l10n.syncConnectedBadge(
+                                              syncState.peers.length,
+                                            )
+                                          : l10n.syncHostWaiting)
+                                      : l10n.liveSyncSubtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: syncState.isActive
+                                        ? semantic.mila
+                                        : semantic.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (syncState.isActive) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: semantic.mila.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '${syncState.peers.isNotEmpty ? syncState.peers.length : 1}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: semantic.mila,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                            color: semantic.textSecondary,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

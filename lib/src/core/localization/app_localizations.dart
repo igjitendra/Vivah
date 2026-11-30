@@ -1410,6 +1410,23 @@ class AppLocalizations {
   String get backupDueLabel => isEnglish ? 'Backup Recommended' : (isUrdu ? 'بیک اپ کا مشورہ' : 'बैकअप सुरक्षित करें');
   String get backupShareBtn => isEnglish ? 'Backup & Share' : (isUrdu ? 'بیک اپ و شیئر' : 'बैकअप / शेयर');
   String get backupRemindLater => isEnglish ? 'Later' : (isUrdu ? 'بعد میں' : 'बाद में');
+
+  // Offline Multi-Device Live Sync (Wi-Fi / Hotspot + Browser Desk)
+  String get liveSyncTitle => isEnglish ? 'Live Device Sync' : (isUrdu ? 'لائیو ڈیوائس سنک' : 'लाइव डिवाइस सिंक');
+  String get liveSyncSubtitle => isEnglish ? 'Pair phones & PC offline' : (isUrdu ? 'فون اور کمپیوٹر جوڑیں' : 'फ़ोन व कंप्यूटर आपस में जोड़ें');
+  String get hostSyncBtn => isEnglish ? 'Start Host (QR)' : (isUrdu ? 'ہوسٹ شروع (QR)' : 'होस्ट शुरू (QR)');
+  String get joinSyncBtn => isEnglish ? 'Join (Scan QR)' : (isUrdu ? 'جڑیں (QR اسکین)' : 'जुड़ें (QR स्कैन)');
+  String get stopSyncBtn => isEnglish ? 'Disconnect' : (isUrdu ? 'بند کریں' : 'बंद करें');
+  String get syncNowBtn => isEnglish ? 'Sync Now' : (isUrdu ? 'ابھی سنک کریں' : 'अभी सिंक करें');
+  String get pairedDevicesTitle => isEnglish ? 'Paired Devices' : (isUrdu ? 'جڑے ہوئے آلات' : 'जुड़े डिवाइस');
+  String get browserDeskLinkLabel => isEnglish ? 'Computer Browser Link' : (isUrdu ? 'کمپیوٹر براؤزر لنک' : 'कंप्यूटर ब्राउज़र लिंक');
+  String get manualConnectTitle => isEnglish ? 'Join via IP & PIN' : (isUrdu ? 'IP اور پن سے جڑیں' : 'IP व PIN से जोड़ें');
+  String get hostIpHint => isEnglish ? '192.168.43.1:8765' : (isUrdu ? '192.168.43.1:8765' : '192.168.43.1:8765');
+  String get syncPinLabel => isEnglish ? '4-Digit PIN' : (isUrdu ? '4 ہندسوں کا پن' : '4-अंक PIN');
+  String syncConnectedBadge(int count) => isEnglish ? '$count Live' : (isUrdu ? '$count لائیو' : '$count लाइव');
+  String get syncHostWaiting => isEnglish ? 'Ready to pair' : (isUrdu ? 'جوڑنے کے لیے تیار' : 'जुड़ने के लिए तैयार');
+  String get syncInvalidQrOrPin => isEnglish ? 'Connection failed' : (isUrdu ? 'کنکشن ناکام' : 'कनेक्ट नहीं हो सका');
+  String syncMergedToast(int count) => isEnglish ? 'Synced $count update(s)' : (isUrdu ? '$count ریکارڈ سنک ہو گئے' : '$count रिकॉर्ड सिंक हुए');
 }
 
 class _AppLocalizationsDelegate

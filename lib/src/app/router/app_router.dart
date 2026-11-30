@@ -23,6 +23,7 @@ import '../../features/more/presentation/more_screen.dart';
 import '../../features/archive/presentation/archive_hub_screen.dart';
 import '../../features/tools/presentation/nauta_lookup_screen.dart';
 import '../../features/tools/presentation/shagun_counter_screen.dart';
+import '../../features/sync/presentation/live_sync_screen.dart';
 import '../../features/family_profile/presentation/family_profile_screen.dart';
 import '../../features/family_profile/presentation/edit_family_profile_screen.dart';
 import '../../features/reminders/presentation/reminders_screen.dart';
@@ -363,6 +364,11 @@ final GoRouter appRouter = GoRouter(
         final eventId = state.uri.queryParameters['eventId'];
         return ShagunCounterScreen(initialEventId: eventId);
       },
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/sync',
+      builder: (context, state) => const LiveSyncScreen(),
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,

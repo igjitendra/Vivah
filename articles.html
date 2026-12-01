@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="hi" data-lang="hi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Articles &amp; Blog — व्यवहार (Vyavahaar) | procsctools</title>
+  <meta name="description" content="Articles on digital family bahi khata, offline AES-256 privacy architecture, modern wedding shagun counters, and Indian multilingual software by procsctools.">
+  <link rel="icon" type="image/png" href="./assets/vyavahaar-icon-512.png">
+  <link rel="canonical" href="https://procsctools.in/articles.html">
+  <link rel="stylesheet" href="./css/style.css">
+  <script>
+    (function(){
+      var t = localStorage.getItem('vya_site_theme');
+      if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+      document.documentElement.setAttribute('data-theme', t || 'light');
+      document.documentElement.setAttribute('data-lang', localStorage.getItem('vya_site_lang') || 'hi');
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon"><img src="./assets/vyavahaar-symbol.svg" alt="Vyavahaar logo"></span>
+        <span class="brand-meta"><span class="brand-title">Vyavahaar</span><span class="brand-sub">by procsctools</span></span>
+      </a>
+      <nav id="navLinks" class="nav-links">
+        <a href="./index.html">Home</a>
+        <a href="./tutorials.html">Tutorials</a>
+        <a class="active" href="./articles.html">Articles</a>
+        <a href="./index.html#download">Download</a>
+        <a href="./privacy.html">Legal</a>
+      </nav>
+      <div class="nav-controls">
+        <button id="langToggle" class="pill-btn" type="button">EN</button>
+        <button id="themeToggle" class="pill-btn" type="button">Dark</button>
+        <button id="menuToggle" class="icon-btn hamburger" type="button" aria-label="Menu">=</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="./index.html">Home</a> / <span>Articles</span></div>
+        <h1><span class="lang-hi">लेख व जानकारी (Articles &amp; Insights)</span><span class="lang-en">Articles &amp; Insights</span></h1>
+        <p><span class="lang-hi">पारंपरिक बही-खाता, ऑफलाइन प्राइवेसी और आधुनिक समारोह प्रबंधन पर लेख।</span><span class="lang-en">Deep-dives on traditional family ledgers, offline security, and modern wedding desk workflows.</span></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="toolbar">
+          <input id="hubSearch" class="search-input" type="search" placeholder="Search articles (Bahi, AES-256, QR, Weddings)...">
+          <div class="filter-chips">
+            <button class="chip-btn active" type="button" data-filter="all"><span class="lang-hi">सभी</span><span class="lang-en">All</span></button>
+            <button class="chip-btn" type="button" data-filter="culture"><span class="lang-hi">बही व परंपरा</span><span class="lang-en">Tradition &amp; Bahi</span></button>
+            <button class="chip-btn" type="button" data-filter="privacy"><span class="lang-hi">प्राइवेसी व सुरक्षा</span><span class="lang-en">Security</span></button>
+            <button class="chip-btn" type="button" data-filter="tech"><span class="lang-hi">शादी टेक</span><span class="lang-en">Ceremony Tech</span></button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" data-category="culture">
+            <span class="card-kicker">Article 01 · Tradition</span>
+            <h3><span class="lang-hi">कागज की बही बनाम डिजिटल शगुन डायरी</span><span class="lang-en">Paper Bahi Register vs Digital Shagun Ledger</span></h3>
+            <p><span class="lang-hi">क्यों मिला और दिया का हिसाब कभी घटाना (Netting) नहीं चाहिए और डिजिटल नौटा खोज क्यों ज़रूरी है।</span><span class="lang-en">Why Received and Given totals must remain strictly separated and how instant Nauta lookup replaces torn paper registers.</span></p>
+            <a class="btn btn-outline btn-sm" href="./articles/digital-bahi-khata-vs-paper-register.html"><span class="lang-hi">लेख पढ़ें</span><span class="lang-en">Read Article</span></a>
+          </div>
+
+          <div class="card" data-category="privacy">
+            <span class="card-kicker">Article 02 · Security</span>
+            <h3><span class="lang-hi">ऑफलाइन SQLite व AES-256 बैकअप से डेटा सुरक्षा</span><span class="lang-en">Offline SQLite &amp; AES-256 Encryption Architecture</span></h3>
+            <p><span class="lang-hi">क्लाउड के बिना पारिवारिक बही कैसे सुरक्षित रहती है और PBKDF2 + Biometric App Lock कैसे काम करते हैं।</span><span class="lang-en">How Vyavahaar keeps sensitive family data off remote servers using SQLite, Keystore PIN/Biometrics, and 600k-round PBKDF2 backups.</span></p>
+            <a class="btn btn-outline btn-sm" href="./articles/offline-privacy-aes256-security.html"><span class="lang-hi">लेख पढ़ें</span><span class="lang-en">Read Article</span></a>
+          </div>
+
+          <div class="card" data-category="tech">
+            <span class="card-kicker">Article 03 · Weddings</span>
+            <h3><span class="lang-hi">शादी में शगुन काउंटर, QR और थर्मल प्रिंटिंग</span><span class="lang-en">Shagun Counters, QR Sync &amp; Thermal Slips in Modern Weddings</span></h3>
+            <p><span class="lang-hi">भीड़-भाड़ वाले मंडप में बिना इंटरनेट वॉइस इनपुट, PC ब्राउज़र डेस्क और 58mm रसीद का उपयोग कैसे करें।</span><span class="lang-en">Eliminate manual queue mistakes using multi-device Wi-Fi Hotspot sync, voice entry, and instant Bluetooth receipts.</span></p>
+            <a class="btn btn-outline btn-sm" href="./articles/shagun-counter-qr-modern-weddings.html"><span class="lang-hi">लेख पढ़ें</span><span class="lang-en">Read Article</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 procsctools · Jitendra Kumar · <a href="https://procsctools.in">procsctools.in</a></span>
+        <span><a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="./contact.html">Contact</a></span>
+      </div>
+    </div>
+  </footer>
+  <script src="./js/main.js"></script>
+</body>
+</html>

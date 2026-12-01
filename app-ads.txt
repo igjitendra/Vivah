@@ -1,0 +1,4 @@
+# procsctools.in app-ads.txt — Authorized Digital Sellers for Vyavahaar (com.procsctools.vyavahaar)
+# Currently Vyavahaar has zero ads. When Google AdMob is enabled in a future release,
+# replace pub-0000000000000000 below with your verified AdMob Publisher ID.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

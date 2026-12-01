@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="hi" data-lang="hi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial 03: Live QR Sync, Thermal Printing &amp; Backups — Vyavahaar | procsctools</title>
+  <meta name="description" content="Connect multiple Android phones and PC browsers offline via Wi-Fi Hotspot Sync, print 58mm/80mm thermal receipts, and restore encrypted backups or Archive items.">
+  <link rel="icon" type="image/png" href="../assets/vyavahaar-icon-512.png">
+  <link rel="canonical" href="https://procsctools.in/tutorials/live-sync-thermal-printing-backup.html">
+  <link rel="stylesheet" href="../css/style.css">
+  <script>
+    (function(){
+      var t = localStorage.getItem('vya_site_theme');
+      if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+      document.documentElement.setAttribute('data-theme', t || 'light');
+      document.documentElement.setAttribute('data-lang', localStorage.getItem('vya_site_lang') || 'hi');
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-icon"><img src="../assets/vyavahaar-symbol.svg" alt="Vyavahaar logo"></span>
+        <span class="brand-meta"><span class="brand-title">Vyavahaar</span><span class="brand-sub">by procsctools</span></span>
+      </a>
+      <nav id="navLinks" class="nav-links">
+        <a href="../index.html">Home</a>
+        <a class="active" href="../tutorials.html">Tutorials</a>
+        <a href="../articles.html">Articles</a>
+        <a href="../privacy.html">Legal</a>
+      </nav>
+      <div class="nav-controls">
+        <button id="langToggle" class="pill-btn" type="button">EN</button>
+        <button id="themeToggle" class="pill-btn" type="button">Dark</button>
+        <button id="menuToggle" class="icon-btn hamburger" type="button" aria-label="Menu">=</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container narrow">
+        <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../tutorials.html">Tutorials</a> / <span>03</span></div>
+        <h1><span class="lang-hi">ऑफलाइन लाइव सिंक, थर्मल प्रिंटर और बैकअप रिकवरी</span><span class="lang-en">Offline Live QR Sync, Thermal Printing &amp; Backups</span></h1>
+        <p><span class="lang-hi">एक साथ 2+ काउंटर चलाएं और डेटा को हमेशा सुरक्षित रखें</span><span class="lang-en">Run multi-device counters without internet and protect every record</span></p>
+      </div>
+    </section>
+
+    <div class="container narrow">
+      <article class="prose-card">
+        <h2>1. <span class="lang-hi">मल्टी-डिवाइस Live QR Sync (बिना इंटरनेट)</span><span class="lang-en">Pair Phones over Local Wi-Fi or Hotspot</span></h2>
+        <ol>
+          <li><span class="lang-hi">मुख्य फोन से मोबाइल हॉटस्पॉट चालू करें और दूसरे फोन या लैपटॉप को उससे जोड़ें।</span><span class="lang-en">Turn on Mobile Hotspot on the host phone (or connect devices to the same Wi-Fi router).</span></li>
+          <li><span class="lang-hi">होस्ट फोन में <b>More -&gt; Live Sync</b> खोलकर <b>Start Host</b> दबाएं।</span><span class="lang-en">On the host device, open <b>More -&gt; Live Sync</b> and tap <b>Start Host</b> to display the QR code and PIN.</span></li>
+          <li><span class="lang-hi">दूसरे फोन में QR स्कैन करें (या लैपटॉप ब्राउज़र में दिखाया गया <code>http://ip:port/?pin=...</code> लिंक खोलें) — दोनों जगह की एंट्री तुरंत सिंक हो जाएंगी।</span><span class="lang-en">Scan the QR from another phone — or open the local URL in any laptop browser to use the built-in Browser Counter Desk live.</span></li>
+        </ol>
+
+        <h2>2. <span class="lang-hi">58mm / 80mm Bluetooth थर्मल रसीद प्रिंटिंग</span><span class="lang-en">Bluetooth Thermal Slip Printing</span></h2>
+        <p><span class="lang-hi">फोन के Bluetooth में अपना 58mm या 80mm थर्मल प्रिंटर पेयर करें। शगुन दर्ज करने के तुरंत बाद <b>Print Receipt</b> चुनें या Settings में प्रिंटर पेपर साइज व ऑटो-प्रिंट सेट करें।</span><span class="lang-en">Pair your 58mm or 80mm ESC/POS printer in Android Bluetooth settings, configure paper width in Vyavahaar Settings, and print receipts right after saving any Shagun entry.</span></p>
+
+        <h2>3. <span class="lang-hi">AES-256 ZIP बैकअप व Archive रिकवरी</span><span class="lang-en">AES-256 Encrypted Backups &amp; Archive Recovery</span></h2>
+        <ul>
+          <li><span class="lang-hi"><b>Archive Recovery:</b> अगर कोई एंट्री, आयोजन, रिश्तेदार, रिमाइंडर या बजट आइटम गलती से हट जाए, तो <b>More -&gt; आर्काइव</b> से 1-टैप में वापस लाएं।</span><span class="lang-en"><b>Soft Archive:</b> Deleted entries, families, reminders, and budget items move to <b>More -&gt; Archive</b> where you can recover them in 1 tap.</span></li>
+          <li><span class="lang-hi"><b>Encrypted Backup:</b> <b>Settings -&gt; Backup</b> से पासवर्ड डालकर पूरा डेटा + फोटो ZIP में सुरक्षित सेव करें और किसी भी नए फोन पर रिस्टोर करें।</span><span class="lang-en"><b>Encrypted ZIP Backup:</b> Export database and proof attachments protected by AES-256-GCM encryption via Settings and restore anytime.</span></li>
+        </ul>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 procsctools · Jitendra Kumar · <a href="https://procsctools.in">procsctools.in</a></span>
+        <span><a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../contact.html">Contact</a></span>
+      </div>
+    </div>
+  </footer>
+  <script src="../js/main.js"></script>
+</body>
+</html>

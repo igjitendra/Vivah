@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="hi" data-lang="hi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — व्यवहार (Vyavahaar) | procsctools</title>
+  <meta name="description" content="Official Privacy Policy and Google Play Data Safety &amp; AdMob disclosure for Vyavahaar by procsctools (Jitendra Kumar).">
+  <link rel="icon" type="image/png" href="./assets/vyavahaar-icon-512.png">
+  <link rel="canonical" href="https://procsctools.in/privacy.html">
+  <link rel="stylesheet" href="./css/style.css">
+  <script>
+    (function(){
+      var t = localStorage.getItem('vya_site_theme');
+      if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+      document.documentElement.setAttribute('data-theme', t || 'light');
+      document.documentElement.setAttribute('data-lang', localStorage.getItem('vya_site_lang') || 'hi');
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon"><img src="./assets/vyavahaar-symbol.svg" alt="Vyavahaar logo"></span>
+        <span class="brand-meta">
+          <span class="brand-title">Vyavahaar</span>
+          <span class="brand-sub">by procsctools</span>
+        </span>
+      </a>
+      <nav id="navLinks" class="nav-links">
+        <a href="./index.html"><span class="lang-hi">होम</span><span class="lang-en">Home</span></a>
+        <a href="./tutorials.html"><span class="lang-hi">ट्यूटोरियल</span><span class="lang-en">Tutorials</span></a>
+        <a href="./articles.html"><span class="lang-hi">लेख</span><span class="lang-en">Articles</span></a>
+        <a class="active" href="./privacy.html">Privacy</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./disclaimer.html">Disclaimer</a>
+        <a href="./contact.html">Contact</a>
+      </nav>
+      <div class="nav-controls">
+        <button id="langToggle" class="pill-btn" type="button">EN</button>
+        <button id="themeToggle" class="pill-btn" type="button">Dark</button>
+        <button id="menuToggle" class="icon-btn hamburger" type="button" aria-label="Menu">=</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container narrow">
+        <div class="breadcrumb"><a href="./index.html">Home</a> / <span>Privacy Policy</span></div>
+        <h1><span class="lang-hi">गोपनीयता नीति (Privacy Policy)</span><span class="lang-en">Privacy Policy</span></h1>
+        <p>Effective Date: December 1, 2026 · Company: <b>procsctools</b> · Developer: <b>Jitendra Kumar</b> · App ID: <code>com.procsctools.vyavahaar</code></p>
+      </div>
+    </section>
+
+    <div class="container narrow">
+      <article class="prose-card">
+        <h2>1. <span class="lang-hi">परिचय और ऑफलाइन सिद्धांत</span><span class="lang-en">Overview &amp; Offline-First Principle</span></h2>
+        <p>
+          <span class="lang-hi"><b>Vyavahaar (व्यवहार)</b>, जिसे <b>procsctools</b> (डेवलपर: <b>Jitendra Kumar</b>) द्वारा बनाया गया है, 100% ऑफलाइन-फर्स्ट पारिवारिक शगुन बही व आयोजन ऐप है। हम आपका कोई भी व्यक्तिगत बही डेटा, रिश्तेदारों के नाम, फोन नंबर या लेन-देन किसी रिमोट सर्वर पर एकत्र, अपलोड या बेचते नहीं हैं।</span>
+          <span class="lang-en"><b>Vyavahaar</b>, developed by <b>Jitendra Kumar</b> at <b>procsctools</b> (`https://procsctools.in`), is built on a strict offline-first philosophy. We do not collect, upload, store, sell, or analyze your family ledger entries, relative contacts, or ceremony budgets on any remote server.</span>
+        </p>
+
+        <h2>2. <span class="lang-hi">डिवाइस पर डेटा संग्रहण व एन्क्रिप्शन</span><span class="lang-en">On-Device Storage &amp; Backup Security</span></h2>
+        <ul>
+          <li><b>Local SQLite Database:</b> All entries, relatives, road route folders, events, and budgets stay inside private sandboxed storage (`vyavahaar.db`) on your device.</li>
+          <li><b>Encrypted ZIP/JSON Backups:</b> User-initiated backups are encrypted locally using <b>AES-256-GCM</b> with <b>PBKDF2-HMAC-SHA256 (600,000 iterations)</b>. Your backup password is never transmitted or stored remotely.</li>
+          <li><b>App Lock:</b> Optional 4-digit PIN (salted SHA-256 via Android Keystore / `FlutterSecureStorage`) and system BiometricPrompt lock remain completely local.</li>
+        </ul>
+
+        <h2>3. <span class="lang-hi">Android अनुमतियाँ (Exact Permissions Audit)</span><span class="lang-en">Device Permissions &amp; Purpose</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Permission</th>
+                <th>Purpose inside Vyavahaar</th>
+                <th>Background / Server Upload?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>CAMERA</code></td>
+                <td>Scan Vyavahaar Family or Event QR codes</td>
+                <td>No · Offline on-device ML Kit scan</td>
+              </tr>
+              <tr>
+                <td><code>READ_CONTACTS</code> / <code>WRITE_CONTACTS</code> / <code>CALL_PHONE</code></td>
+                <td>Import relatives from phone book, save vCards, or dial when user taps Call</td>
+                <td>No · User action only</td>
+              </tr>
+              <tr>
+                <td><code>BLUETOOTH_*</code></td>
+                <td>Connect directly to 58mm/80mm ESC/POS thermal receipt printers</td>
+                <td>No · Direct local Bluetooth</td>
+              </tr>
+              <tr>
+                <td><code>INTERNET</code> / <code>ACCESS_WIFI_STATE</code> / <code>ACCESS_NETWORK_STATE</code></td>
+                <td>Local Wi-Fi / Hotspot LAN Multi-Device Live Sync &amp; PC Browser Counter Desk</td>
+                <td>Local LAN only · Zero cloud upload</td>
+              </tr>
+              <tr>
+                <td><code>POST_NOTIFICATIONS</code> / <code>RECEIVE_BOOT_COMPLETED</code></td>
+                <td>Local reminders and 12-hour pre-event live countdown card</td>
+                <td>No · Local AlarmManager</td>
+              </tr>
+              <tr>
+                <td><code>USE_BIOMETRIC</code></td>
+                <td>Unlock App Lock with fingerprint or device screen lock</td>
+                <td>No · Handled by Android OS</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>4. <span class="lang-hi">कोई सब्सक्रिप्शन नहीं और भविष्य में Google AdMob विज्ञापन</span><span class="lang-en">Zero Subscription &amp; Future Google AdMob Disclosure</span></h2>
+        <div class="callout">
+          <p style="margin:0;">
+            <span class="lang-hi"><b>सब्सक्रिप्शन नहीं:</b> Vyavahaar ऐप हमेशा मुफ्त रहेगा और इसमें कोई पेड सब्सक्रिप्शन नहीं होगा। वर्तमान रिलीज़ में कोई विज्ञापन (Ads) नहीं हैं। भविष्य में ऐप को मुफ्त बनाए रखने के लिए <b>Google AdMob</b> विज्ञापन जोड़े जा सकते हैं।</span>
+            <span class="lang-en"><b>No Subscription:</b> Vyavahaar is completely free without any subscription tier. The current release contains zero ads. To keep the app free in future updates, <b>Google AdMob</b> may optionally be integrated.</span>
+          </p>
+        </div>
+        <p>If Google AdMob is enabled in a future version:</p>
+        <ul>
+          <li>Google AdMob SDK may process your device's Advertising ID, IP-derived coarse region, and ad interaction diagnostics strictly to deliver and measure ads, subject to <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy &amp; Terms</a>.</li>
+          <li>Where legally required, a consent prompt (Google UMP / CMP) will allow choosing personalized or non-personalized ads.</li>
+          <li>Your personal Vyavahaar ledger data (names, amounts, gifts, notes, routes) is <b>never</b> accessible to or shared with AdMob or any third party.</li>
+          <li>Official publisher verification file: <a href="https://procsctools.in/app-ads.txt">https://procsctools.in/app-ads.txt</a>.</li>
+        </ul>
+
+        <h2>5. Google Play Data Safety Summary</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data Category</th>
+                <th>Collected by procsctools?</th>
+                <th>Shared with Third Parties?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Personal Info (Name, Phone, Village)</td><td>No (0%)</td><td>No (0%)</td></tr>
+              <tr><td>Financial Shagun &amp; Budget Records</td><td>No (0%)</td><td>No (0%)</td></tr>
+              <tr><td>Contacts &amp; Photos</td><td>No (0%)</td><td>No (0%)</td></tr>
+              <tr><td>Future AdMob SDK (if enabled later)</td><td>Not by procsctools servers</td><td>Disclosed via Google AdMob Data Safety &amp; consent before activation</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>6. <span class="lang-hi">बच्चों की सुरक्षा व डेटा हटाने का अधिकार (DPDP Act 2023 &amp; COPPA)</span><span class="lang-en">Children's Privacy &amp; User Rights (DPDP Act 2023)</span></h2>
+        <p>Vyavahaar does not knowingly collect data from children under 13 (or under 18 under India's Digital Personal Data Protection Act, 2023). Because all records remain on your device, you can export (PDF/CSV/Encrypted ZIP), archive, recover, or permanently delete all data anytime by clearing app storage or uninstalling the application.</p>
+
+        <h2>7. <span class="lang-hi">शिकायत अधिकारी व संपर्क विवरण</span><span class="lang-en">Contact &amp; Grievance Officer</span></h2>
+        <p>
+          <b>Company:</b> procsctools (<a href="https://procsctools.in">https://procsctools.in</a>)<br>
+          <b>Developer / Grievance Contact:</b> Jitendra Kumar<br>
+          <b>Phone:</b> <a href="tel:+916387617678">+91 6387617678</a><br>
+          <b>Email:</b> <a href="mailto:jitendraeditiz@gmail.com">jitendraeditiz@gmail.com</a>
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 procsctools · Jitendra Kumar · <a href="https://procsctools.in">procsctools.in</a></span>
+        <span><a href="./terms.html">Terms</a> · <a href="./disclaimer.html">Disclaimer</a> · <a href="./contact.html">Contact</a></span>
+      </div>
+    </div>
+  </footer>
+  <script src="./js/main.js"></script>
+</body>
+</html>

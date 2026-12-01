@@ -1,72 +1,112 @@
 <!doctype html>
-<html lang="hi" data-lang="hi" data-theme="light">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shagun Counter, QR Sync &amp; Thermal Printing — Vyavahaar | procsctools</title>
-  <meta name="description" content="How Vyavahaar speeds up wedding Shagun counters using voice input, Wi-Fi Hotspot multi-device sync, PC browser desk, and 58mm thermal receipts.">
-  <link rel="icon" type="image/png" href="../assets/vyavahaar-icon-512.png">
-  <link rel="canonical" href="https://procsctools.in/articles/shagun-counter-qr-modern-weddings.html">
-  <link rel="stylesheet" href="../css/style.css">
+  <title>Shagun Counters, QR Sync &amp; Thermal Slips · Vyavahaar</title>
+  <meta name="description" content="Field guide for running two live Shagun counters over offline Wi-Fi Hotspot with voice input and 58mm thermal printing.">
+  <meta name="theme-color" content="#09090B">
+  <link rel="icon" type="image/svg+xml" href="../assets/vyavahaar-symbol.svg">
   <script>
-    (function(){
-      var t = localStorage.getItem('vya_site_theme');
-      if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
-      document.documentElement.setAttribute('data-theme', t || 'light');
-      document.documentElement.setAttribute('data-lang', localStorage.getItem('vya_site_lang') || 'hi');
+    (function () {
+      var root = document.documentElement;
+      var saved = null;
+      try { saved = localStorage.getItem('vyavahaar-lang'); } catch (e) {}
+      if (!saved) saved = (navigator.language || '').slice(0, 2).toLowerCase() === 'hi' ? 'hi' : 'en';
+      root.dataset.lang = saved === 'hi' ? 'hi' : 'en';
+      root.lang = root.dataset.lang;
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
-  <header class="topbar">
-    <div class="container nav-inner">
+<body class="page-blog">
+  <header class="bar">
+    <div class="bar__in">
       <a class="brand" href="../index.html">
-        <span class="brand-icon"><img src="../assets/vyavahaar-symbol.svg" alt="Vyavahaar logo"></span>
-        <span class="brand-meta"><span class="brand-title">Vyavahaar</span><span class="brand-sub">by procsctools</span></span>
+        <img src="../assets/vyavahaar-symbol.svg" width="26" height="26" alt="Vyavahaar">
+        <span><span class="en">Vyavahaar</span><span class="hi">व्यवहार</span></span>
       </a>
-      <nav id="navLinks" class="nav-links">
-        <a href="../index.html">Home</a>
-        <a href="../tutorials.html">Tutorials</a>
-        <a class="active" href="../articles.html">Articles</a>
-        <a href="../privacy.html">Legal</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../index.html#download"><span class="en">Download</span><span class="hi">डाउनलोड</span></a>
+        <a href="../tutorials.html"><span class="en">Tutorials</span><span class="hi">ट्यूटोरियल</span></a>
+        <a href="../articles.html" aria-current="page"><span class="en">Articles</span><span class="hi">लेख</span></a>
+        <a class="nav__love" href="../index.html#support">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3 4.3 12.8a4.6 4.6 0 0 1 6.5-6.5l1.2 1.2 1.2-1.2a4.6 4.6 0 0 1 6.5 6.5Z"></path></svg>
+          <span class="en">Support</span><span class="hi">संपर्क</span>
+        </a>
       </nav>
-      <div class="nav-controls">
-        <button id="langToggle" class="pill-btn" type="button">EN</button>
-        <button id="themeToggle" class="pill-btn" type="button">Dark</button>
-        <button id="menuToggle" class="icon-btn hamburger" type="button" aria-label="Menu">=</button>
+      <div class="bar__end">
+        <button class="lang" id="lang" type="button" aria-label="Switch language">
+          <span data-l="en">EN</span><span data-l="hi">HI</span>
+        </button>
+        <a class="stars" href="https://github.com/igjitendra/Vivah" target="_blank" rel="noopener" aria-label="Vyavahaar on GitHub">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.2-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.75.81 1.2 1.84 1.2 3.1 0 4.43-2.7 5.4-5.28 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"></path></svg>
+          <svg class="stars__star" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.95 5.98 6.6.96-4.78 4.65 1.13 6.57L12 17.46l-5.9 3.1 1.13-6.57L2.45 9.34l6.6-.96L12 2.4Z"></path></svg>
+          <span data-count="stars">0</span>
+        </a>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="page-hero">
-      <div class="container narrow">
-        <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../articles.html">Articles</a> / <span>Ceremony Tech</span></div>
-        <h1><span class="lang-hi">शादी-समारोह में शगुन काउंटर, QR और थर्मल पर्ची</span><span class="lang-en">Running Smooth Wedding Desks with Vyavahaar</span></h1>
-        <p>By <b>Jitendra Kumar</b> · <b>procsctools</b></p>
-      </div>
-    </section>
-
-    <div class="container narrow">
-      <article class="prose-card">
-        <h2>1. <span class="lang-hi">भीड़ में कतार कम करने के लिए वॉइस व 1-टैप चिप्स</span><span class="lang-en">Cut Queue Time with Voice &amp; Quick Chips</span></h2>
-        <p><span class="lang-hi">विवाह मंडप में कई मेहमान एक साथ लिफाफा लिखाते हैं। Vyavahaar के Shagun Counter में माइक बटन से नाम बोलें, ₹101/₹501/₹1100 चिप दबाएं और सेकंडों में सेव करें।</span><span class="lang-en">During peak reception hours, guests crowd the counter desk. Speak guest names with native speech recognition, tap denomination chips, and record entries in under 3 seconds.</span></p>
-
-        <h2>2. <span class="lang-hi">2 फोन + लैपटॉप डेस्क एक साथ (Zero Internet)</span><span class="lang-en">Simultaneous Multi-Counter Sync over Hotspot</span></h2>
-        <p><span class="lang-hi">महिला पक्ष व पुरुष पक्ष या मुख्य गेट व हॉल के दो अलग काउंटर को मोबाइल हॉटस्पॉट से जोड़ें। लैपटॉप ब्राउज़र पर भी बिना कोई सॉफ्टवेयर डाले एंट्री की जा सकती है।</span><span class="lang-en">Connect separate entry desks using one phone's hotspot. Even a volunteer on a laptop can open the Browser Counter URL to enter guests while staying synchronized.</span></p>
-
-        <h2>3. <span class="lang-hi">58mm/80mm थर्मल पर्ची व 22 भारतीय भाषाएं</span><span class="lang-en">Instant Paper Slips &amp; Native Language Support</span></h2>
-        <p><span class="lang-hi">तुरंत रसीद प्रिंट देने से भरोसा बढ़ता है और बही में नाम-राशि की गलती की गुंजाइश खत्म हो जाती है। पूरा इंटरफ़ेस हिंदी, English, उर्दू व क्षेत्रीय भाषाओं में सहज काम करता है।</span><span class="lang-en">Handing a crisp 58mm thermal slip confirms accuracy on the spot, while Vyavahaar's multilingual architecture supports English, Hindi, Urdu (RTL), and regional Indian scripts cleanly.</span></p>
-      </article>
+    <div class="glow" aria-hidden="true">
+      <div class="veil"></div>
+      <svg class="spot" viewBox="0 0 3787 2842" fill="none">
+        <g filter="url(#spotblur)">
+          <ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="rgba(224,116,66,.52)" fill-opacity="0.22"></ellipse>
+        </g>
+        <defs>
+          <filter id="spotblur" x="0.86" y="0.84" width="3785.16" height="2840.26" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="bg"></feFlood>
+            <feBlend mode="normal" in="SourceGraphic" in2="bg" result="shape"></feBlend>
+            <feGaussianBlur stdDeviation="151" result="blur"></feGaussianBlur>
+          </filter>
+        </defs>
+      </svg>
     </div>
+
+    <article class="post">
+      <a class="post__back" href="../articles.html">← <span class="en">All articles</span><span class="hi">सभी लेख</span></a>
+      <div class="post__meta">
+        <span class="badge">Ceremony Tech</span>
+        <time datetime="2026-11-29">2026-11-29</time>
+        <span>By Jitendra Kumar</span>
+      </div>
+      <h1 class="post__title"><span class="en">Shagun Counters, QR Sync &amp; Thermal Slips in Modern Weddings</span><span class="hi">शादी-समारोह में शगुन काउंटर, QR और थर्मल पर्ची</span></h1>
+      <p class="post__lede"><span class="en">Eliminate manual queue mistakes across dual reception desks with offline sync.</span><span class="hi">भीड़ में भी शून्य कतार: ऑफ़लाइन वाई-फाई से तेज़ प्रविष्टि करने की विधि।</span></p>
+
+      <div class="prose">
+        <h2>1. <span class="en">Cut Queue Time with Voice &amp; Quick Chips</span><span class="hi">भीड़ में कतार कम करने के लिए वॉइस व 1-टैप चिप्स</span></h2>
+        <p><span class="en">During peak reception hours, guests crowd the counter desk. Speak guest names with native speech recognition, tap denomination chips, and record entries in under 3 seconds.</span><span class="hi">विवाह मंडप में कई मेहमान एक साथ लिफाफा लिखाते हैं। Vyavahaar के Shagun Counter में माइक बटन से नाम बोलें, ₹101/₹501/₹1100 चिप दबाएं और सेकंडों में सेव करें।</span></p>
+
+        <h2>2. <span class="en">Simultaneous Multi-Counter Sync over Hotspot</span><span class="hi">2 फोन + लैपटॉप डेस्क एक साथ (Zero Internet)</span></h2>
+        <p><span class="en">Connect separate entry desks using one phone's hotspot. Even a volunteer on a laptop can open the Browser Counter URL to enter guests while staying synchronized.</span><span class="hi">महिला पक्ष व पुरुष पक्ष या मुख्य गेट व हॉल के दो अलग काउंटर को मोबाइल हॉटस्पॉट से जोड़ें। लैपटॉप ब्राउज़र पर भी बिना कोई सॉफ्टवेयर डाले एंट्री की जा सकती है।</span></p>
+
+        <h2>3. <span class="en">Instant Paper Slips &amp; Native Language Support</span><span class="hi">58mm/80mm थर्मल पर्ची व 22 भारतीय भाषाएं</span></h2>
+        <p><span class="en">Handing a crisp 58mm thermal slip confirms accuracy on the spot, while Vyavahaar's multilingual architecture supports English, Hindi, Urdu (RTL), and regional Indian scripts cleanly.</span><span class="hi">तुरंत रसीद प्रिंट देने से भरोसा बढ़ता है और बही में नाम-राशि की गलती की गुंजाइश खत्म हो जाती है। पूरा इंटरफ़ेस हिंदी, English, उर्दू व क्षेत्रीय भाषाओं में सहज काम करता है।</span></p>
+      </div>
+    </article>
   </main>
 
-  <footer>
-    <div class="container">
-      <div class="footer-bottom">
-        <span>&copy; 2026 procsctools · Jitendra Kumar · <a href="https://procsctools.in">procsctools.in</a></span>
-        <span><a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../contact.html">Contact</a></span>
-      </div>
+  <footer class="foot">
+    <div class="foot__in">
+      <a class="brand" href="../index.html">
+        <img src="../assets/vyavahaar-symbol.svg" width="20" height="20" alt="Vyavahaar">
+        <span><span class="en">Vyavahaar</span><span class="hi">व्यवहार</span></span>
+      </a>
+      <nav class="foot__nav" aria-label="Footer">
+        <a href="../tutorials.html"><span class="en">Tutorials</span><span class="hi">ट्यूटोरियल</span></a>
+        <a href="../articles.html"><span class="en">Articles</span><span class="hi">लेख</span></a>
+        <a href="../privacy.html"><span class="en">Privacy</span><span class="hi">गोपनीयता</span></a>
+        <a href="../contact.html"><span class="en">Contact</span><span class="hi">संपर्क</span></a>
+      </nav>
+      <p class="foot__c">
+        <a href="https://procsctools.in" target="_blank" rel="noopener">procsctools.in</a>
+        · <span class="en">Developed by</span><span class="hi">निर्माता</span> <a href="../contact.html">Jitendra Kumar</a>
+      </p>
     </div>
   </footer>
   <script src="../js/main.js"></script>

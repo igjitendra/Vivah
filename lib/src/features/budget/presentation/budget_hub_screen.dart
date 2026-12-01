@@ -45,12 +45,20 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
   int _payeeFilter = 0; // 0: All, 1: Pending, 2: Settled
   int _borrowFilter = 0; // 0: All, 1: Pending, 2: Settled
   bool _exportingPdf = false;
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _selectedEventId = widget.initialEventId;
     _activeTab = widget.initialTab.clamp(0, 3);
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _exportPdf(
@@ -425,13 +433,51 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
                         activeTab: _activeTab,
                         onTabChanged: (t) => setState(() => _activeTab = t),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
+
+                      // Compact Search Box across Vendors, Categories, Expenses & Borrowed
+                      TextField(
+                        controller: _searchCtrl,
+                        onChanged: (v) =>
+                            setState(() => _searchQuery = v.trim().toLowerCase()),
+                        decoration: InputDecoration(
+                          hintText: l10n.budgetSearchHint,
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            size: 19,
+                            color: semantic.textSecondary,
+                          ),
+                          suffixIcon: _searchQuery.isEmpty
+                              ? null
+                              : IconButton(
+                                  onPressed: () {
+                                    _searchCtrl.clear();
+                                    setState(() => _searchQuery = '');
+                                  },
+                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                ),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
 
                       if (_activeTab == 0)
                         _OverviewTab(
                           stats: stats,
                           categories: scopedCategories,
-                          expenses: scopedExpenses,
+                          expenses: _searchQuery.isEmpty
+                              ? scopedExpenses
+                              : scopedExpenses
+                                  .where((e) =>
+                                      e.vendorName.toLowerCase().contains(_searchQuery) ||
+                                      e.title.toLowerCase().contains(_searchQuery) ||
+                                      e.categoryName.toLowerCase().contains(_searchQuery) ||
+                                      (e.notes?.toLowerCase().contains(_searchQuery) ?? false))
+                                  .toList(),
                           events: snapshot.events,
                           selectedEventId: _selectedEventId,
                           onSwitchTab: (t) => setState(() => _activeTab = t),
@@ -462,8 +508,25 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
                         )
                       else if (_activeTab == 1)
                         _CategoriesTab(
-                          categories: scopedCategories,
-                          expenses: scopedExpenses,
+                          categories: _searchQuery.isEmpty
+                              ? scopedCategories
+                              : scopedCategories.where((c) {
+                                  if (c.categoryName.toLowerCase().contains(_searchQuery)) {
+                                    return true;
+                                  }
+                                  return scopedExpenses.any((e) =>
+                                      e.categoryId == c.id &&
+                                      (e.vendorName.toLowerCase().contains(_searchQuery) ||
+                                          e.title.toLowerCase().contains(_searchQuery)));
+                                }).toList(),
+                          expenses: _searchQuery.isEmpty
+                              ? scopedExpenses
+                              : scopedExpenses
+                                  .where((e) =>
+                                      e.vendorName.toLowerCase().contains(_searchQuery) ||
+                                      e.title.toLowerCase().contains(_searchQuery) ||
+                                      e.categoryName.toLowerCase().contains(_searchQuery))
+                                  .toList(),
                           events: snapshot.events,
                           eventNamesById: eventNamesById,
                           selectedEventId: _selectedEventId,
@@ -475,6 +538,27 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
                           ),
                           onAddCustomCategory: () =>
                               _showCreateSingleCategoryDialog(snapshot.events),
+                          onQuickTransport: () {
+                            final transportCat = scopedCategories.where((c) {
+                              final lower = c.categoryName.toLowerCase();
+                              return lower.contains('वाहन') ||
+                                  lower.contains('यात्रा') ||
+                                  lower.contains('transport') ||
+                                  lower.contains('travel') ||
+                                  lower.contains('vehicles') ||
+                                  lower.contains('سفر');
+                            }).firstOrNull;
+                            showAddBudgetExpenseSheet(
+                              context: context,
+                              ref: ref,
+                              events: snapshot.events,
+                              allCategories: snapshot.categories,
+                              preselectedEventId:
+                                  transportCat?.eventId ?? _selectedEventId,
+                              preselectedCategoryId: transportCat?.id,
+                              prefillTitle: transportCat == null ? 'Transport' : null,
+                            );
+                          },
                           onEditCategory: _showEditCategoryBudgetDialog,
                           onAddExpenseForCategory: (cat) =>
                               showAddBudgetExpenseSheet(
@@ -493,7 +577,17 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
                         )
                       else if (_activeTab == 2)
                         _PayeesTab(
-                          vendorSummaries: stats.vendorSummaries,
+                          vendorSummaries: _searchQuery.isEmpty
+                              ? stats.vendorSummaries
+                              : stats.vendorSummaries.where((v) {
+                                  if (v.vendorName.toLowerCase().contains(_searchQuery) ||
+                                      (v.vendorPhone?.toLowerCase().contains(_searchQuery) ?? false)) {
+                                    return true;
+                                  }
+                                  return v.expenses.any((e) =>
+                                      e.title.toLowerCase().contains(_searchQuery) ||
+                                      e.categoryName.toLowerCase().contains(_searchQuery));
+                                }).toList(),
                           filterMode: _payeeFilter,
                           onFilterChanged: (f) => setState(() => _payeeFilter = f),
                           onAddInstallment: (exp) => showAddInstallmentSheet(
@@ -519,7 +613,13 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
                       else
                         _BorrowedFundsTab(
                           stats: stats,
-                          arrangements: scopedArrangements,
+                          arrangements: _searchQuery.isEmpty
+                              ? scopedArrangements
+                              : scopedArrangements
+                                  .where((a) =>
+                                      a.lenderName.toLowerCase().contains(_searchQuery) ||
+                                      (a.notes?.toLowerCase().contains(_searchQuery) ?? false))
+                                  .toList(),
                           eventNamesById: eventNamesById,
                           filterMode: _borrowFilter,
                           onFilterChanged: (f) => setState(() => _borrowFilter = f),
@@ -1441,6 +1541,7 @@ class _CategoriesTab extends StatelessWidget {
   final String? selectedEventId;
   final VoidCallback onAddPresets;
   final VoidCallback onAddCustomCategory;
+  final VoidCallback onQuickTransport;
   final ValueChanged<EventBudgetCategory> onEditCategory;
   final ValueChanged<EventBudgetCategory> onAddExpenseForCategory;
   final ValueChanged<BudgetExpense> onTapExpense;
@@ -1453,6 +1554,7 @@ class _CategoriesTab extends StatelessWidget {
     required this.selectedEventId,
     required this.onAddPresets,
     required this.onAddCustomCategory,
+    required this.onQuickTransport,
     required this.onEditCategory,
     required this.onAddExpenseForCategory,
     required this.onTapExpense,
@@ -1484,6 +1586,12 @@ class _CategoriesTab extends StatelessWidget {
               avatar: Icon(Icons.add_rounded, size: 17, color: semantic.mila),
               label: Text(l10n.addNewCategoryBtn),
               onPressed: onAddCustomCategory,
+            ),
+            ActionChip(
+              avatar: Icon(Icons.local_shipping_outlined,
+                  size: 16, color: semantic.info),
+              label: Text(l10n.quickTransportBtn),
+              onPressed: onQuickTransport,
             ),
           ],
         ),
@@ -1548,8 +1656,17 @@ class _CategoryCard extends StatelessWidget {
     final semantic = AppSemanticColors.of(context);
     final est = category.estimatedAmountPaise;
     final spent = category.actualAmountPaise;
-    final over = est > 0 && spent > est;
-    final ratio = est > 0 ? (spent / est).clamp(0.0, 1.0) : 0.0;
+    final committed = expenses.fold<int>(
+      0,
+      (sum, e) => sum + e.effectiveTotalPaise,
+    );
+    final pending = expenses.fold<int>(
+      0,
+      (sum, e) => sum + e.remainingPaise,
+    );
+    final effectiveUsage = committed > spent ? committed : spent;
+    final over = est > 0 && effectiveUsage > est;
+    final ratio = est > 0 ? (effectiveUsage / est).clamp(0.0, 1.0) : 0.0;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -1630,13 +1747,29 @@ class _CategoryCard extends StatelessWidget {
                 '${l10n.plannedBudgetLabel}: ${CurrencyUtils.formatPaise(est)}',
                 style: ExpressType.labelSmall(color: semantic.textSecondary),
               ),
+              if (committed > spent)
+                Text(
+                  '${l10n.budgetCommittedLabel}: ${CurrencyUtils.formatPaise(committed)}',
+                  style: ExpressType.labelSmall(
+                    color: over ? semantic.diya : semantic.textPrimary,
+                    weight: FontWeight.w700,
+                  ),
+                ),
               Text(
                 '${l10n.totalPaidOutLabel}: ${CurrencyUtils.formatPaise(spent)}',
                 style: ExpressType.labelSmall(
-                  color: over ? semantic.diya : semantic.mila,
+                  color: semantic.mila,
                   weight: FontWeight.w800,
                 ),
               ),
+              if (pending > 0)
+                Text(
+                  '${l10n.balanceRemainingLabel}: ${CurrencyUtils.formatPaise(pending)}',
+                  style: ExpressType.labelSmall(
+                    color: semantic.warning,
+                    weight: FontWeight.w800,
+                  ),
+                ),
             ],
           ),
           if (expenses.isNotEmpty) ...[

@@ -200,6 +200,13 @@ class NativePlatformService {
   static int reminderNotificationId(String reminderId) =>
       reminderId.hashCode.abs() % 50000 + 52000;
 
+  /// Resolves exact navigation route for a scheduled reminder alert.
+  static String reminderRouteForId(String reminderId) {
+    if (reminderId.startsWith('rem_budget_')) return '/budget?tab=2';
+    if (reminderId.startsWith('rem_borrow_')) return '/budget?tab=3';
+    return '/reminders?id=${Uri.encodeComponent(reminderId)}';
+  }
+
   /// Combines `YYYY-MM-DD` and optional `HH:mm` (defaults to 09:00) into DateTime.
   static DateTime? parseReminderTriggerTime(String isoDate, String? hhMm) {
     final dt = DateTime.tryParse(isoDate);
@@ -355,7 +362,7 @@ class NativePlatformService {
             'badge': l10n.remindersTitle,
             'steps': steps,
             'triggerAtEpochMillis': fireAt.millisecondsSinceEpoch,
-            'route': '/reminders?id=${Uri.encodeComponent(rem.id)}',
+            'route': reminderRouteForId(rem.id),
             'actionPrimaryLabel': l10n.reminderOpenAction,
             'snoozeLabel': l10n.reminderSnoozeAction,
             'reminderId': rem.id,

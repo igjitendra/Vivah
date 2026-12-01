@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../app/app_providers.dart';
 import '../../../data/database/app_database.dart';
+import '../../budget/presentation/budget_providers.dart';
 import '../data/sync_repository.dart';
 import 'browser_desk_html.dart';
 
@@ -664,6 +665,7 @@ class LocalSyncNotifier extends StateNotifier<LocalSyncState> {
     _ref.invalidate(activeEventsListProvider);
     _ref.invalidate(activeFamiliesListProvider);
     _ref.invalidate(familyProfileProvider);
+    _ref.invalidate(budgetDashboardProvider);
   }
 
   Future<void> stopSync() async {

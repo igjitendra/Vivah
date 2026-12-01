@@ -12,9 +12,11 @@ import 'package:vyavahaar/src/data/repositories/people_repository.dart';
 import 'package:vyavahaar/src/domain/entities/entities.dart';
 import 'package:vyavahaar/src/domain/enums/transaction_enums.dart';
 import 'package:vyavahaar/src/domain/rules/financial_rules.dart';
+import 'package:vyavahaar/src/core/services/native_platform_service.dart';
 import 'package:vyavahaar/src/features/budget/data/budget_repository.dart';
 import 'package:vyavahaar/src/features/budget/domain/budget_models.dart';
 import 'package:vyavahaar/src/features/settings/services/backup_service.dart';
+import 'package:vyavahaar/src/features/sync/data/sync_repository.dart';
 
 void _configureLinuxSqlite() {
   open.overrideFor(OperatingSystem.linux, () {
@@ -320,6 +322,104 @@ void main() {
       expect(restoredSnap.arrangements.length, 1);
       expect(restoredSnap.arrangements.first.lenderName, 'सुनील गुप्ता');
       expect(restoredSnap.arrangements.first.principalPaise, 2500000);
+    });
+
+    test('supports editing deals without losing payments, links budget reminders & syncs across devices', () async {
+      final dbA = AppDatabase.inMemory();
+      final dbB = AppDatabase.inMemory();
+      addTearDown(() async {
+        await dbA.close();
+        await dbB.close();
+      });
+
+      final eventsRepoA = DriftEventsRepository(dbA);
+      final budgetRepoA = DriftBudgetRepository(dbA, eventsRepoA);
+      final now = DateTime.now();
+
+      await eventsRepoA.createEvent(
+        Event(
+          id: 'ev_wed_1',
+          title: 'बहन की शादी',
+          eventType: EventType.wedding,
+          eventDate: '2026-12-30',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      await budgetRepoA.createCategoriesFromPresets(
+        eventId: 'ev_wed_1',
+        presets: [
+          (name: 'टेंट, मंडप व सजावट', estimatedPaise: 10000000),
+          (name: 'वाहन व यात्रा', estimatedPaise: 3000000),
+        ],
+      );
+      var snapA = await budgetRepoA.getDashboardSnapshot();
+      final tentCat = snapA.categories.firstWhere((c) => c.categoryName.contains('टेंट'));
+      final travelCat = snapA.categories.firstWhere((c) => c.categoryName.contains('वाहन'));
+
+      // Tent deal 90,000 agreed with 10,000 advance paid -> 80,000 remaining
+      await budgetRepoA.saveExpense(
+        expense: BudgetExpense(
+          id: 'exp_tent_1',
+          eventId: 'ev_wed_1',
+          categoryId: tentCat.id,
+          categoryName: tentCat.categoryName,
+          vendorName: 'महादेव टेंट',
+          title: 'टेंट बुकिंग',
+          agreedAmountPaise: 9000000,
+          paidAmountPaise: 1000000,
+          paymentMode: 'cash',
+          expenseDate: '2026-12-01',
+          targetPayDate: '2026-12-25',
+          createdAt: now,
+          updatedAt: now,
+        ),
+        autoAddReminder: true,
+      );
+
+      final remRows = await dbA.remindersDao.watchAllReminders().first;
+      expect(remRows.any((r) => r.id == 'rem_budget_exp_tent_1'), isTrue);
+      expect(
+        NativePlatformService.reminderRouteForId('rem_budget_exp_tent_1'),
+        '/budget?tab=2',
+      );
+
+      // Edit deal from 90,000 -> 95,000 without wiping existing payment
+      snapA = await budgetRepoA.getDashboardSnapshot();
+      final existingTent = snapA.expenses.single;
+      await budgetRepoA.saveExpense(
+        expense: existingTent.copyWith(
+          agreedAmountPaise: 9500000,
+          categoryId: travelCat.id,
+          categoryName: travelCat.categoryName,
+          updatedAt: now.add(const Duration(minutes: 5)),
+        ),
+      );
+
+      snapA = await budgetRepoA.getDashboardSnapshot();
+      expect(snapA.expenses.single.agreedAmountPaise, 9500000);
+      expect(snapA.expenses.single.paidAmountPaise, 1000000);
+      expect(snapA.expenses.single.remainingPaise, 8500000);
+      expect(
+        snapA.categories.firstWhere((c) => c.id == tentCat.id).actualAmountPaise,
+        0,
+      );
+      expect(
+        snapA.categories.firstWhere((c) => c.id == travelCat.id).actualAmountPaise,
+        1000000,
+      );
+
+      // Live Sync exports and merges budget categories & expenses into second device DB B
+      final payload = await SyncRepository(dbA).exportPayload(sourceDeviceId: 'phone-a');
+      final merged = await SyncRepository(dbB).mergePayload(payload);
+      expect(merged, greaterThan(0));
+
+      final snapB = await DriftBudgetRepository(dbB).getDashboardSnapshot();
+      expect(snapB.categories.length, 2);
+      expect(snapB.expenses.single.vendorName, 'महादेव टेंट');
+      expect(snapB.expenses.single.agreedAmountPaise, 9500000);
+      expect(snapB.expenses.single.paidAmountPaise, 1000000);
     });
   });
 }

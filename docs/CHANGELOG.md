@@ -5,6 +5,19 @@
 
 ---
 
+## [1.4.30] — 2026-12-01
+
+### Added & Improved
+- **Wedding Expense Editing, Search & Transport Shortcut (`BudgetHubScreen` & `BudgetSheets`):**
+  - Added in-place **Edit Expense (`editExpenseTitle`)** from the Expense Detail sheet, preserving payment installment histories while recalculating both old and new category spend totals cleanly.
+  - Added unified **Search bar (`budgetSearchHint`)** across Overview, Categories, Payees & Borrowed tabs plus **`+ Transport` (`quickTransportBtn`)** quick entry shortcut in Categories.
+  - Upgraded `_CategoryCard` to display **Planned Budget**, **Committed Deal (`कुल सौदा`)**, **Paid**, and **Remaining Due (`बाकी शेष`)** side by side.
+- **Budget Reminder Deep-Links & Multi-Device Budget Sync:**
+  - Auto-reminders for Budget Payees (`rem_budget_<id>`) and Borrowed Funds (`rem_borrow_<id>`) upsert cleanly without duplicates and deep-link notifications directly to `/budget?tab=2` or `/budget?tab=3`.
+  - Included all 5 budget tables (`event_budget_categories`, `event_budget_expenses`, `event_expense_payments`, `event_fund_arrangements`, `event_fund_repayments`) in `SyncRepository` + `budgetDashboardProvider` invalidation in `LocalSyncNotifier`.
+
+---
+
 ## [1.4.29] — 2026-11-30
 
 ### Fixed & Improved

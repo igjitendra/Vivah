@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/database/app_database.dart';
+import '../../../data/database/migrations/schema_migrations.dart';
 
 /// Schema-aware offline delta & snapshot sync repository for multi-device LAN/Hotspot pairing.
 /// Uses Last-Write-Wins by `updated_at` in strict foreign-key insertion order so
@@ -19,6 +20,11 @@ class SyncRepository {
     'event_functions',
     'event_tasks',
     'event_guests',
+    'event_budget_categories',
+    'event_budget_expenses',
+    'event_expense_payments',
+    'event_fund_arrangements',
+    'event_fund_repayments',
     'entries',
     'entry_items',
     'reminders',
@@ -31,6 +37,8 @@ class SyncRepository {
     'event_functions',
     'event_tasks',
     'event_guests',
+    'event_budget_expenses',
+    'event_fund_arrangements',
     'entries',
     'entry_items',
     'reminders',
@@ -110,6 +118,12 @@ class SyncRepository {
         ? rawTables
         : (rawTables is Map ? Map<String, dynamic>.from(rawTables) : <String, dynamic>{});
     final familyProfileRaw = payload['familyProfile'];
+
+    if (tablesMap.keys.any(
+      (k) => k.startsWith('event_budget_') || k.startsWith('event_fund_'),
+    )) {
+      await SchemaMigrations.ensureAllTablesAndColumns(_db);
+    }
 
     int appliedCount = 0;
 

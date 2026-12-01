@@ -1443,6 +1443,14 @@ class AppLocalizations {
   String get reminderUpcomingLabel => isEnglish ? 'Upcoming' : (isUrdu ? 'آنے والا' : 'आगामी');
   String get reminderAllFilter => isEnglish ? 'All' : (isUrdu ? 'سب' : 'सभी');
   String get reminderSnoozedToast => isEnglish ? 'Moved to tomorrow' : (isUrdu ? 'کل کے لیے طے کیا گیا' : 'कल के लिए टाला गया');
+
+  // Wedding Budget & Expense Upgrades
+  String get editExpenseTitle => isEnglish ? 'Edit Expense' : (isUrdu ? 'خرچ میں ترمیم' : 'खर्च बदलें');
+  String get budgetSearchHint => isEnglish ? 'Search vendor or item...' : (isUrdu ? 'دکاندار یا سامان تلاش کریں...' : 'दुकानदार या खर्च खोजें...');
+  String get budgetCommittedLabel => isEnglish ? 'Deal' : (isUrdu ? 'تہ شدہ' : 'कुल सौदा');
+  String get quickTransportBtn => isEnglish ? '+ Transport' : (isUrdu ? '+ سفر خرچ' : '+ वाहन खर्च');
+  String get openBudgetPayeesBtn => isEnglish ? 'Open Payees & Dues' : (isUrdu ? 'باقی ادائیگیاں کھولیں' : 'बाकी भुगतान देखें');
+  String get openBudgetBorrowedBtn => isEnglish ? 'Open Borrowed Funds' : (isUrdu ? 'ہتھ ادھار کھولیں' : 'हथउधार देखें');
 }
 
 class _AppLocalizationsDelegate

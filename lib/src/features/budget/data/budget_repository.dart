@@ -211,10 +211,12 @@ class DriftBudgetRepository implements BudgetRepository {
       }
 
       final existingRows = await _db.customSelect(
-        'SELECT id FROM event_budget_expenses WHERE id = ?',
+        'SELECT id, category_id, paid_amount_paise FROM event_budget_expenses WHERE id = ?',
         variables: [Variable.withString(expense.id)],
       ).get();
       final isNew = existingRows.isEmpty;
+      final previousCategoryId =
+          isNew ? null : existingRows.first.data['category_id'] as String?;
 
       await _db.customInsert(
         '''
@@ -274,6 +276,11 @@ class DriftBudgetRepository implements BudgetRepository {
         );
       }
 
+      if (previousCategoryId != null &&
+          previousCategoryId.isNotEmpty &&
+          previousCategoryId != expense.categoryId) {
+        await _recalculateCategoryActualSpent(previousCategoryId);
+      }
       if (expense.categoryId != null && expense.categoryId!.isNotEmpty) {
         await _recalculateCategoryActualSpent(expense.categoryId!);
       }
@@ -283,6 +290,7 @@ class DriftBudgetRepository implements BudgetRepository {
           expense.targetPayDate!.trim().isNotEmpty &&
           expense.remainingPaise > 0) {
         await _insertAutoReminder(
+          id: 'rem_budget_${expense.id}',
           reminderDate: expense.targetPayDate!.trim(),
           title: (reminderTitle != null && reminderTitle.trim().isNotEmpty)
               ? reminderTitle.trim()
@@ -555,6 +563,7 @@ class DriftBudgetRepository implements BudgetRepository {
           arrangement.returnTargetDate!.trim().isNotEmpty &&
           !arrangement.effectiveIsSettled) {
         await _insertAutoReminder(
+          id: 'rem_borrow_${arrangement.id}',
           reminderDate: arrangement.returnTargetDate!.trim(),
           title: (reminderTitle != null && reminderTitle.trim().isNotEmpty)
               ? reminderTitle.trim()
@@ -804,21 +813,29 @@ class DriftBudgetRepository implements BudgetRepository {
   }
 
   Future<void> _insertAutoReminder({
+    String? id,
     required String reminderDate,
     required String title,
     String? notes,
   }) async {
     final nowIso = DateTime.now().toIso8601String();
-    await _db.remindersDao.insertReminder(
-      RemindersCompanion.insert(
-        id: _uuid.v4(),
-        reminderDate: reminderDate,
-        title: title,
-        notes: Value(notes?.trim().isNotEmpty == true ? notes!.trim() : null),
-        isCompleted: const Value(false),
-        createdAt: Value(nowIso),
-        updatedAt: Value(nowIso),
-      ),
+    final reminderId = id ?? _uuid.v4();
+    await _db.customInsert(
+      '''
+      INSERT OR REPLACE INTO reminders (
+        id, entry_id, reminder_date, title, notes, is_completed, created_at, updated_at, archived_at
+      ) VALUES (?, NULL, ?, ?, ?, 0, COALESCE((SELECT created_at FROM reminders WHERE id = ?), ?), ?, NULL)
+      ''',
+      variables: [
+        Variable.withString(reminderId),
+        Variable.withString(reminderDate),
+        Variable.withString(title),
+        _nullableText(notes),
+        Variable.withString(reminderId),
+        Variable.withString(nowIso),
+        Variable.withString(nowIso),
+      ],
+      updates: {_db.reminders},
     );
   }
 }

@@ -428,6 +428,59 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                   ),
                 ],
+                if (item.id.startsWith('rem_budget_') ||
+                    item.id.startsWith('rem_borrow_')) ...[
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(sheetCtx);
+                      final router = GoRouter.maybeOf(context);
+                      router?.push(
+                        NativePlatformService.reminderRouteForId(item.id),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: semantic.warningContainer,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: semantic.warning.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            item.id.startsWith('rem_borrow_')
+                                ? Icons.handshake_outlined
+                                : Icons.storefront_outlined,
+                            size: 20,
+                            color: semantic.warning,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              item.id.startsWith('rem_borrow_')
+                                  ? l10n.openBudgetBorrowedBtn
+                                  : l10n.openBudgetPayeesBtn,
+                              style: TextStyle(
+                                color: semantic.textPrimary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.open_in_new_rounded,
+                            size: 18,
+                            color: semantic.warning,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Row(
                   children: [

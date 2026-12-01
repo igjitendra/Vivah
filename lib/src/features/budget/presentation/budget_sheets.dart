@@ -285,7 +285,7 @@ Future<void> launchPhoneCall(BuildContext context, String phone) async {
   }
 }
 
-/// Sheet 1: Add New Event Expense / Vendor Deal (Cash/UPI + Receipt Photo + Optional Balance Reminder).
+/// Sheet 1: Add or Edit Event Expense / Vendor Deal (Cash/UPI + Receipt Photo + Optional Balance Reminder).
 Future<void> showAddBudgetExpenseSheet({
   required BuildContext context,
   required WidgetRef ref,
@@ -295,6 +295,8 @@ Future<void> showAddBudgetExpenseSheet({
   String? preselectedCategoryId,
   String? prefillVendorName,
   String? prefillVendorPhone,
+  String? prefillTitle,
+  BudgetExpense? existingExpense,
 }) async {
   final l10n = context.l10n;
   final semantic = AppSemanticColors.of(context);
@@ -308,24 +310,46 @@ Future<void> showAddBudgetExpenseSheet({
   final people = [...(ref.read(activePeopleListProvider).value ?? const <Person>[])]
     ..sort((a, b) => a.fullName.compareTo(b.fullName));
 
-  var selectedEventId = preselectedEventId ?? events.first.id;
-  var selectedCategoryId = preselectedCategoryId;
-  String? selectedPersonId;
-  var paymentMode = 'cash';
-  String? selectedUpiApp = 'GPay';
-  var expenseDate = AppDateUtils.getTodayIsoString();
-  String? targetPayDate;
+  final isEdit = existingExpense != null;
+  final hasPaymentsHistory =
+      isEdit && existingExpense.payments.isNotEmpty;
+
+  var selectedEventId =
+      existingExpense?.eventId ?? preselectedEventId ?? events.first.id;
+  if (!events.any((e) => e.id == selectedEventId)) {
+    selectedEventId = events.first.id;
+  }
+  var selectedCategoryId = existingExpense?.categoryId ?? preselectedCategoryId;
+  String? selectedPersonId = existingExpense?.personId;
+  var paymentMode = existingExpense?.paymentMode ?? 'cash';
+  String? selectedUpiApp = existingExpense?.upiApp ?? 'GPay';
+  var expenseDate =
+      existingExpense?.expenseDate ?? AppDateUtils.getTodayIsoString();
+  String? targetPayDate = existingExpense?.targetPayDate;
   var autoReminder = true;
-  String? receiptPath;
+  String? receiptPath = existingExpense?.billPhotoPath;
   var saving = false;
 
-  final vendorCtrl = TextEditingController(text: prefillVendorName ?? '');
-  final phoneCtrl = TextEditingController(text: prefillVendorPhone ?? '');
-  final titleCtrl = TextEditingController();
-  final agreedCtrl = TextEditingController();
-  final paidCtrl = TextEditingController();
-  final upiRefCtrl = TextEditingController();
-  final notesCtrl = TextEditingController();
+  String toWholeRupees(int paise) =>
+      paise > 0 ? (paise / 100).round().toString() : '';
+
+  final vendorCtrl = TextEditingController(
+    text: existingExpense?.vendorName ?? prefillVendorName ?? '',
+  );
+  final phoneCtrl = TextEditingController(
+    text: existingExpense?.vendorPhone ?? prefillVendorPhone ?? '',
+  );
+  final titleCtrl = TextEditingController(
+    text: existingExpense?.title ?? prefillTitle ?? '',
+  );
+  final agreedCtrl = TextEditingController(
+    text: isEdit ? toWholeRupees(existingExpense.agreedAmountPaise) : '',
+  );
+  final paidCtrl = TextEditingController(
+    text: isEdit ? toWholeRupees(existingExpense.paidAmountPaise) : '',
+  );
+  final upiRefCtrl = TextEditingController(text: existingExpense?.upiRef ?? '');
+  final notesCtrl = TextEditingController(text: existingExpense?.notes ?? '');
 
   await showModalBottomSheet<void>(
     context: context,
@@ -348,14 +372,15 @@ Future<void> showAddBudgetExpenseSheet({
         }
         final agreedPaise =
             CurrencyUtils.parseInputToPaise(agreedCtrl.text.trim()) ?? 0;
-        final paidPaise =
-            CurrencyUtils.parseInputToPaise(paidCtrl.text.trim()) ?? 0;
+        final paidPaise = hasPaymentsHistory
+            ? existingExpense.paidAmountPaise
+            : (CurrencyUtils.parseInputToPaise(paidCtrl.text.trim()) ?? 0);
         final remainingPaise =
             agreedPaise > paidPaise ? agreedPaise - paidPaise : 0;
 
         return _budgetModalShell(
           context: ctx,
-          title: l10n.addExpenseBtn,
+          title: isEdit ? l10n.editExpenseTitle : l10n.addExpenseBtn,
           subtitle: l10n.budgetIsolatedNote,
           children: [
             DropdownButtonFormField<String>(
@@ -469,6 +494,7 @@ Future<void> showAddBudgetExpenseSheet({
                 Expanded(
                   child: TextField(
                     controller: paidCtrl,
+                    enabled: !hasPaymentsHistory,
                     keyboardType: TextInputType.number,
                     onChanged: (_) => setSheetState(() {}),
                     decoration: InputDecoration(
@@ -602,7 +628,7 @@ Future<void> showAddBudgetExpenseSheet({
                     .firstOrNull;
                 final now = DateTime.now();
                 final expense = BudgetExpense(
-                  id: _uuid.v4(),
+                  id: existingExpense?.id ?? _uuid.v4(),
                   eventId: selectedEventId,
                   categoryId: selectedCategoryId,
                   categoryName: matchedCat?.categoryName ?? '',
@@ -619,8 +645,9 @@ Future<void> showAddBudgetExpenseSheet({
                   targetPayDate: targetPayDate,
                   billPhotoPath: receiptPath,
                   notes: notesCtrl.text.trim(),
-                  createdAt: now,
+                  createdAt: existingExpense?.createdAt ?? now,
                   updatedAt: now,
+                  payments: existingExpense?.payments ?? const [],
                 );
                 await ref.read(budgetRepositoryProvider).saveExpense(
                       expense: expense,
@@ -953,6 +980,24 @@ Future<void> showExpenseDetailSheet({
                 );
                 Navigator.pop(ctx);
                 ThermalPrintSheet.show(context, receipt: receipt);
+              },
+            ),
+            const SizedBox(width: 8),
+            ExpressIconButton(
+              icon: Icons.edit_outlined,
+              tooltip: l10n.editExpenseTitle,
+              onPressed: () {
+                final snap = ref.read(budgetDashboardProvider).asData?.value;
+                Navigator.pop(ctx);
+                if (snap != null) {
+                  showAddBudgetExpenseSheet(
+                    context: context,
+                    ref: ref,
+                    events: snap.events,
+                    allCategories: snap.categories,
+                    existingExpense: expense,
+                  );
+                }
               },
             ),
             const SizedBox(width: 8),

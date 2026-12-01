@@ -44,6 +44,56 @@ class SyncRepository {
     'reminders',
   };
 
+  Future<Map<String, dynamic>?> _exportAppSetting(
+    String key,
+    String? sinceIso,
+  ) async {
+    try {
+      final rows = await _db.customSelect(
+        'SELECT value, updated_at FROM app_settings WHERE key = ?',
+        variables: [Variable.withString(key)],
+      ).get();
+      if (rows.isNotEmpty) {
+        final val = rows.first.data['value']?.toString() ?? '';
+        final upd = rows.first.data['updated_at']?.toString() ?? '';
+        if (val.isNotEmpty && (sinceIso == null || upd.compareTo(sinceIso) >= 0)) {
+          return {'value': val, 'updated_at': upd};
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<bool> _upsertAppSettingLww(String key, dynamic rawSetting) async {
+    if (rawSetting is! Map) return false;
+    final val = rawSetting['value']?.toString() ?? '';
+    final incUpd = rawSetting['updated_at']?.toString() ?? '';
+    if (val.isEmpty) return false;
+
+    final curRows = await _db.customSelect(
+      'SELECT value, updated_at FROM app_settings WHERE key = ?',
+      variables: [Variable.withString(key)],
+    ).get();
+    final curUpd = curRows.isNotEmpty
+        ? (curRows.first.data['updated_at']?.toString() ?? '')
+        : '';
+    if (curRows.isNotEmpty && incUpd.compareTo(curUpd) <= 0) return false;
+
+    await _db.customInsert(
+      '''
+      INSERT INTO app_settings (key, value, updated_at)
+      VALUES (?, ?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+      ''',
+      variables: [
+        Variable.withString(key),
+        Variable.withString(val),
+        Variable.withString(incUpd.isNotEmpty ? incUpd : DateTime.now().toIso8601String()),
+      ],
+    );
+    return true;
+  }
+
   Future<Set<String>> _getColumns(String table) async {
     try {
       final info = await _db.customSelect('PRAGMA table_info($table)').get();
@@ -86,20 +136,10 @@ class SyncRepository {
       } catch (_) {}
     }
 
-    // Include family_profile_data if present
-    Map<String, dynamic>? familyProfileSetting;
-    try {
-      final rows = await _db.customSelect(
-        "SELECT value, updated_at FROM app_settings WHERE key = 'family_profile_data'",
-      ).get();
-      if (rows.isNotEmpty) {
-        final val = rows.first.data['value']?.toString() ?? '';
-        final upd = rows.first.data['updated_at']?.toString() ?? '';
-        if (val.isNotEmpty && (sinceIso == null || upd.compareTo(sinceIso) >= 0)) {
-          familyProfileSetting = {'value': val, 'updated_at': upd};
-        }
-      }
-    } catch (_) {}
+    final familyProfileSetting =
+        await _exportAppSetting('family_profile_data', sinceIso);
+    final organizerFoldersSetting =
+        await _exportAppSetting('people_organizer_folders_json', sinceIso);
 
     return {
       'schemaVersion': _db.schemaVersion,
@@ -107,6 +147,8 @@ class SyncRepository {
       'generatedAt': DateTime.now().toIso8601String(),
       'tables': tablesData,
       if (familyProfileSetting != null) 'familyProfile': familyProfileSetting,
+      if (organizerFoldersSetting != null)
+        'organizerFolders': organizerFoldersSetting,
     };
   }
 
@@ -118,6 +160,7 @@ class SyncRepository {
         ? rawTables
         : (rawTables is Map ? Map<String, dynamic>.from(rawTables) : <String, dynamic>{});
     final familyProfileRaw = payload['familyProfile'];
+    final organizerFoldersRaw = payload['organizerFolders'];
 
     if (tablesMap.keys.any(
       (k) => k.startsWith('event_budget_') || k.startsWith('event_fund_'),
@@ -192,31 +235,14 @@ class SyncRepository {
         }
       }
 
-      if (familyProfileRaw is Map) {
-        final val = familyProfileRaw['value']?.toString() ?? '';
-        final incUpd = familyProfileRaw['updated_at']?.toString() ?? '';
-        if (val.isNotEmpty) {
-          final curRows = await _db.customSelect(
-            "SELECT value, updated_at FROM app_settings WHERE key = 'family_profile_data'",
-          ).get();
-          final curUpd = curRows.isNotEmpty
-              ? (curRows.first.data['updated_at']?.toString() ?? '')
-              : '';
-          if (curRows.isEmpty || incUpd.compareTo(curUpd) > 0) {
-            await _db.customInsert(
-              '''
-              INSERT INTO app_settings (key, value, updated_at)
-              VALUES ('family_profile_data', ?, ?)
-              ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-              ''',
-              variables: [
-                Variable.withString(val),
-                Variable.withString(incUpd.isNotEmpty ? incUpd : DateTime.now().toIso8601String()),
-              ],
-            );
-            appliedCount++;
-          }
-        }
+      if (await _upsertAppSettingLww('family_profile_data', familyProfileRaw)) {
+        appliedCount++;
+      }
+      if (await _upsertAppSettingLww(
+        'people_organizer_folders_json',
+        organizerFoldersRaw,
+      )) {
+        appliedCount++;
       }
     });
 

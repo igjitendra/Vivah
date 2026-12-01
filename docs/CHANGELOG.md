@@ -5,6 +5,17 @@
 
 ---
 
+## [1.4.31] — 2026-12-01
+
+### Added
+- **People Organize Tab (`PeopleListScreen` Tab 3 / `/people`):**
+  - Added **Roads & Route Folders** (e.g. `Unnao to Hardoi Road`) with searchable multi-select relative picker (plus village filter chips), drag-and-drop + **▲ / ▼ Stop Reordering**, visited/card-distributed tick tracking, 1-tap Call, and **Route PDF / Share Text** export.
+  - Added **Relationships** view (`मामा`, `बुआ`, `चाचा`, `ससुराल`, unassigned) with 1-tap `Set Relation` assignment and `Add Group to Route`.
+  - Added **Villages & Areas** automatic grouping with 1-tap bulk addition to any Road Route folder.
+  - Synced `people_organizer_folders_json` in Multi-Device Live Sync (`SyncRepository`) alongside ZIP/JSON Backup & Restore.
+
+---
+
 ## [1.4.30] — 2026-12-01
 
 ### Added & Improved

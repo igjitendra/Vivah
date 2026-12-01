@@ -15,6 +15,7 @@ import '../../../shared/widgets/profile_share_actions.dart';
 import '../../../app/app_providers.dart';
 import 'person_detail_screen.dart';
 import 'widgets/contact_import_sheet.dart';
+import 'widgets/people_organize_tab.dart';
 import '../services/contacts_service.dart';
 
 enum PeopleSort { nameAsc, mostTransactions, highestReceived, highestGiven, recentlyAdded }
@@ -807,16 +808,37 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
               children: [
                 Expanded(
                   child: SegmentedButton<int>(
+                    showSelectedIcon: false,
                     segments: [
                       ButtonSegment(
                         value: 0,
-                        label: Text(l10n.peopleTab, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                        icon: const Icon(Icons.person, size: 16),
+                        label: Text(
+                          l10n.peopleTab,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                        icon: const Icon(Icons.person, size: 15),
                       ),
                       ButtonSegment(
                         value: 1,
-                        label: Text(l10n.familiesTab, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                        icon: const Icon(Icons.family_restroom, size: 16),
+                        label: Text(
+                          l10n.familiesTab,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                        icon: const Icon(Icons.family_restroom, size: 15),
+                      ),
+                      ButtonSegment(
+                        value: 2,
+                        label: Text(
+                          l10n.organizeTab,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                        icon: const Icon(Icons.folder_copy_outlined, size: 15),
                       ),
                     ],
                     selected: {_currentTab},
@@ -1062,16 +1084,27 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                   isDark: isDark,
                   l10n: l10n,
                 )
-              : _buildFamiliesTab(
-                  familiesAsync: familiesAsync,
-                  peopleAsync: peopleAsync,
-                  cardBg: cardBg,
-                  cardBorder: cardBorder,
-                  primaryAccent: primaryAccent,
-                  textPrimary: textPrimary,
-                  textSecondary: textSecondary,
-                  l10n: l10n,
-                ),
+              : _currentTab == 1
+                  ? _buildFamiliesTab(
+                      familiesAsync: familiesAsync,
+                      peopleAsync: peopleAsync,
+                      cardBg: cardBg,
+                      cardBorder: cardBorder,
+                      primaryAccent: primaryAccent,
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                      l10n: l10n,
+                    )
+                  : PeopleOrganizeTab(
+                      people: peopleAsync.value ?? const [],
+                      onOpenPersonDetail: (id) {
+                        if (wide) {
+                          setState(() => _selectedPersonId = id);
+                        } else {
+                          widget.onOpenPersonDetail?.call(id);
+                        }
+                      },
+                    ),
         ),
       ],
     );
@@ -1115,7 +1148,12 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                 scale: 0.94,
                 onTap: _currentTab == 0
                     ? widget.onNewPerson
-                    : () => _showAddOrEditFamilyDialog(context, ref, l10n),
+                    : (_currentTab == 1
+                        ? () => _showAddOrEditFamilyDialog(context, ref, l10n)
+                        : () => showCreateOrEditOrganizerFolderDialog(
+                              context: context,
+                              ref: ref,
+                            )),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   decoration: BoxDecoration(
@@ -1135,7 +1173,9 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                       const Icon(Icons.add, color: Colors.white, size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        _currentTab == 0 ? l10n.newPerson : l10n.newFamily,
+                        _currentTab == 0
+                            ? l10n.newPerson
+                            : (_currentTab == 1 ? l10n.newFamily : l10n.newFolderBtn),
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                     ],

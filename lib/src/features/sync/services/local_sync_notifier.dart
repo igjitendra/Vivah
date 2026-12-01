@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../app/app_providers.dart';
 import '../../../data/database/app_database.dart';
 import '../../budget/presentation/budget_providers.dart';
+import '../../people/data/people_organizer_repository.dart';
 import '../data/sync_repository.dart';
 import 'browser_desk_html.dart';
 
@@ -640,8 +641,9 @@ class LocalSyncNotifier extends StateNotifier<LocalSyncState> {
     _lastPushedIso = nowIso;
 
     final tables = payload['tables'] as Map?;
-    final hasAny =
-        (tables != null && tables.isNotEmpty) || payload['familyProfile'] != null;
+    final hasAny = (tables != null && tables.isNotEmpty) ||
+        payload['familyProfile'] != null ||
+        payload['organizerFolders'] != null;
     if (!hasAny) return;
 
     final encoded = jsonEncode({'type': 'delta', 'payload': payload});
@@ -666,6 +668,7 @@ class LocalSyncNotifier extends StateNotifier<LocalSyncState> {
     _ref.invalidate(activeFamiliesListProvider);
     _ref.invalidate(familyProfileProvider);
     _ref.invalidate(budgetDashboardProvider);
+    _ref.invalidate(peopleOrganizerProvider);
   }
 
   Future<void> stopSync() async {

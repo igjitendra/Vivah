@@ -1451,6 +1451,30 @@ class AppLocalizations {
   String get quickTransportBtn => isEnglish ? '+ Transport' : (isUrdu ? '+ سفر خرچ' : '+ वाहन खर्च');
   String get openBudgetPayeesBtn => isEnglish ? 'Open Payees & Dues' : (isUrdu ? 'باقی ادائیگیاں کھولیں' : 'बाकी भुगतान देखें');
   String get openBudgetBorrowedBtn => isEnglish ? 'Open Borrowed Funds' : (isUrdu ? 'ہتھ ادھار کھولیں' : 'हथउधार देखें');
+
+  // People Organizer (Roads/Routes, Relationships & Villages Folders)
+  String get organizeTab => isEnglish ? 'Organize' : (isUrdu ? 'ترتیب' : 'फ़ोल्डर');
+  String get roadFoldersLabel => isEnglish ? 'Roads & Routes' : (isUrdu ? 'سڑک / روٹ' : 'सड़क / रूट');
+  String get relationsLabel => isEnglish ? 'Relations' : (isUrdu ? 'رشتے' : 'रिश्ते');
+  String get villagesLabel => isEnglish ? 'Villages' : (isUrdu ? 'گاؤں / علاقہ' : 'गाँव / क्षेत्र');
+  String get newFolderBtn => isEnglish ? 'New Route' : (isUrdu ? 'نیا روٹ' : 'नया रूट');
+  String get editFolderBtn => isEnglish ? 'Edit Route' : (isUrdu ? 'روٹ ترمیم' : 'रूट बदलें');
+  String get folderNameLabel => isEnglish ? 'Route / Folder Name *' : (isUrdu ? 'روٹ / فولڈر نام *' : 'रूट / फ़ोल्डर नाम *');
+  String get folderNameHint => isEnglish ? 'e.g. Unnao to Hardoi Road' : (isUrdu ? 'مثال: اناؤ تا ہردوئی روڈ' : 'उदा. उन्नाव से हरदोई रोड');
+  String get folderNoteHint => isEnglish ? 'Stop note (optional)' : (isUrdu ? 'نوٹ (اختیاری)' : 'नोट (ऐच्छिक)');
+  String get folderKindRoad => isEnglish ? 'Road / Route' : (isUrdu ? 'سڑک / روٹ' : 'सड़क / रूट');
+  String get folderKindCustom => isEnglish ? 'Custom Folder' : (isUrdu ? 'حسبِ ضرورت' : 'कस्टम फ़ोल्डर');
+  String get addRelativesBtn => isEnglish ? 'Add Relatives' : (isUrdu ? 'رشتہ دار شامل کریں' : 'रिश्तेदार जोड़ें');
+  String get moveUpTooltip => isEnglish ? 'Move up' : (isUrdu ? 'اوپر' : 'ऊपर करें');
+  String get moveDownTooltip => isEnglish ? 'Move down' : (isUrdu ? 'نیچے' : 'नीचे करें');
+  String get addGroupToFolderBtn => isEnglish ? 'To Route' : (isUrdu ? 'روٹ میں' : 'रूट में जोड़ें');
+  String get assignRelationBtn => isEnglish ? 'Set Relation' : (isUrdu ? 'رشتہ منتخب' : 'रिश्ता चुनें');
+  String get unassignedRelation => isEnglish ? 'Other / Unassigned' : (isUrdu ? 'دیگر' : 'अन्य / बिना रिश्ता');
+  String get resetTicksBtn => isEnglish ? 'Reset Ticks' : (isUrdu ? 'ٹک صاف' : 'टिक रीसेट');
+  String get exportPdfShareBtn => isEnglish ? 'Route PDF' : (isUrdu ? 'PDF / پرنٹ' : 'PDF / प्रिंट');
+  String get copyListBtn => isEnglish ? 'Share List' : (isUrdu ? 'فہرست شیئر' : 'लिस्ट शेयर');
+  String get emptyFolderHint => isEnglish ? 'Tap Add Relatives to set stop order' : (isUrdu ? 'رشتہ دار شامل کر کے ترتیب طے کریں' : 'रिश्तेदार चुनकर स्टॉप क्रम तय करें');
+  String get noFoldersYet => isEnglish ? 'No road routes yet' : (isUrdu ? 'ابھی کوئی روٹ نہیں' : 'अभी कोई रूट फ़ोल्डर नहीं');
 }
 
 class _AppLocalizationsDelegate

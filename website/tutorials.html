@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="hi" data-lang="hi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorials — व्यवहार (Vyavahaar) | procsctools</title>
+  <meta name="description" content="Step-by-step Hindi and English tutorials for Vyavahaar app: Shagun ledger, wedding budget, road route planner, live sync, thermal printing, and encrypted backup.">
+  <link rel="icon" type="image/png" href="./assets/vyavahaar-icon-512.png">
+  <link rel="canonical" href="https://procsctools.in/tutorials.html">
+  <link rel="stylesheet" href="./css/style.css">
+  <script>
+    (function(){
+      var t = localStorage.getItem('vya_site_theme');
+      if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+      document.documentElement.setAttribute('data-theme', t || 'light');
+      document.documentElement.setAttribute('data-lang', localStorage.getItem('vya_site_lang') || 'hi');
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon"><img src="./assets/vyavahaar-symbol.svg" alt="Vyavahaar logo"></span>
+        <span class="brand-meta">
+          <span class="brand-title">Vyavahaar</span>
+          <span class="brand-sub">by procsctools</span>
+        </span>
+      </a>
+      <nav id="navLinks" class="nav-links">
+        <a href="./index.html">Home</a>
+        <a class="active" href="./tutorials.html">Tutorials</a>
+        <a href="./articles.html">Articles</a>
+        <a href="./index.html#download">Download</a>
+        <a href="./privacy.html">Legal</a>
+      </nav>
+      <div class="nav-controls">
+        <button id="langToggle" class="pill-btn" type="button">EN</button>
+        <button id="themeToggle" class="pill-btn" type="button">Dark</button>
+        <button id="menuToggle" class="icon-btn hamburger" type="button" aria-label="Menu">=</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="./index.html">Home</a> / <span>Tutorials</span></div>
+        <h1><span class="lang-hi">व्यवहार ऐप ट्यूटोरियल (Step-by-Step Guides)</span><span class="lang-en">Vyavahaar Tutorials</span></h1>
+        <p><span class="lang-hi">ऐप के हर प्रमुख फीचर को आसानी से इस्तेमाल करने के लिए व्यावहारिक गाइड।</span><span class="lang-en">Practical step-by-step guides to master every offline workflow in Vyavahaar.</span></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="toolbar">
+          <input id="hubSearch" class="search-input" type="search" placeholder="Search tutorials (Shagun, Budget, Sync, Thermal)...">
+          <div class="filter-chips">
+            <button class="chip-btn active" type="button" data-filter="all"><span class="lang-hi">सभी</span><span class="lang-en">All</span></button>
+            <button class="chip-btn" type="button" data-filter="basics"><span class="lang-hi">शुरुआत व शगुन</span><span class="lang-en">Basics &amp; Shagun</span></button>
+            <button class="chip-btn" type="button" data-filter="events"><span class="lang-hi">बजट व रूट</span><span class="lang-en">Budget &amp; Routes</span></button>
+            <button class="chip-btn" type="button" data-filter="sync"><span class="lang-hi">सिंक व प्रिंट</span><span class="lang-en">Sync &amp; Print</span></button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" data-category="basics">
+            <span class="card-kicker">Tutorial 01 · 4 min</span>
+            <h3><span class="lang-hi">परिवार सेटअप, शगुन एंट्री व नौटा खोज</span><span class="lang-en">Family Setup, Shagun Entry &amp; Nauta Lookup</span></h3>
+            <p><span class="lang-hi">पहली बार ऐप खोलकर परिवार प्रोफ़ाइल बनाना, मिला/दिया दर्ज करना, प्रूफ फोटो जोड़ना और नौटा इतिहास देखना सीखें।</span><span class="lang-en">Learn onboarding, recording Received vs Given entries, rapid counter mode, proof photos, and Nauta lookup.</span></p>
+            <a class="btn btn-primary btn-sm" href="./tutorials/getting-started-shagun-entry.html"><span class="lang-hi">ट्यूटोरियल खोलें</span><span class="lang-en">Open Tutorial</span></a>
+          </div>
+
+          <div class="card" data-category="events">
+            <span class="card-kicker">Tutorial 02 · 5 min</span>
+            <h3><span class="lang-hi">शादी बजट, वेंडर उधार व रोड रूट फ़ोल्डर</span><span class="lang-en">Wedding Budget, Vendors &amp; Road Route Folders</span></h3>
+            <p><span class="lang-hi">हमारे परिवार और रिश्तेदार आयोजन में अंतर, वेंडर किस्तें, Transport एंट्री व सड़क अनुसार कार्ड वितरण रूट बनाएं।</span><span class="lang-en">Configure Own Family vs Relative events, vendor installments, borrowed funds, and road-wise invitation routes.</span></p>
+            <a class="btn btn-primary btn-sm" href="./tutorials/wedding-budget-route-planner.html"><span class="lang-hi">ट्यूटोरियल खोलें</span><span class="lang-en">Open Tutorial</span></a>
+          </div>
+
+          <div class="card" data-category="sync">
+            <span class="card-kicker">Tutorial 03 · 6 min</span>
+            <h3><span class="lang-hi">Live QR Sync, थर्मल प्रिंटर व बैकअप</span><span class="lang-en">Live QR Sync, Thermal Printing &amp; Backups</span></h3>
+            <p><span class="lang-hi">बिना इंटरनेट Wi-Fi/हॉटस्पॉट से 2 फोन व PC ब्राउज़र जोड़ें, 58mm रसीद प्रिंट करें और AES-256 बैकअप संभालें।</span><span class="lang-en">Pair phones and PC browser desks over LAN, print Bluetooth 58mm receipts, and restore encrypted backups or Archive items.</span></p>
+            <a class="btn btn-primary btn-sm" href="./tutorials/live-sync-thermal-printing-backup.html"><span class="lang-hi">ट्यूटोरियल खोलें</span><span class="lang-en">Open Tutorial</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 procsctools · Jitendra Kumar · <a href="https://procsctools.in">procsctools.in</a></span>
+        <span><a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="./contact.html">Contact</a></span>
+      </div>
+    </div>
+  </footer>
+  <script src="./js/main.js"></script>
+</body>
+</html>

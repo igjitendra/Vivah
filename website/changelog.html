@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="hi" data-lang="hi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changelog — व्यवहार (Vyavahaar) | procsctools</title>
+  <meta name="description" content="Release changelog and verified SHA-256 checksums for Vyavahaar Android releases by procsctools.">
+  <link rel="icon" type="image/png" href="./assets/vyavahaar-icon-512.png">
+  <link rel="canonical" href="https://procsctools.in/changelog.html">
+  <link rel="stylesheet" href="./css/style.css">
+  <script>
+    (function(){
+      var t = localStorage.getItem('vya_site_theme');
+      if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+      document.documentElement.setAttribute('data-theme', t || 'light');
+      document.documentElement.setAttribute('data-lang', localStorage.getItem('vya_site_lang') || 'hi');
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon"><img src="./assets/vyavahaar-symbol.svg" alt="Vyavahaar logo"></span>
+        <span class="brand-meta">
+          <span class="brand-title">Vyavahaar</span>
+          <span class="brand-sub">by procsctools</span>
+        </span>
+      </a>
+      <nav id="navLinks" class="nav-links">
+        <a href="./index.html">Home</a>
+        <a href="./tutorials.html">Tutorials</a>
+        <a href="./articles.html">Articles</a>
+        <a class="active" href="./changelog.html">Changelog</a>
+        <a href="./privacy.html">Legal</a>
+      </nav>
+      <div class="nav-controls">
+        <button id="langToggle" class="pill-btn" type="button">EN</button>
+        <button id="themeToggle" class="pill-btn" type="button">Dark</button>
+        <button id="menuToggle" class="icon-btn hamburger" type="button" aria-label="Menu">=</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container narrow">
+        <div class="breadcrumb"><a href="./index.html">Home</a> / <span>Changelog</span></div>
+        <h1><span class="lang-hi">रिलीज़ इतिहास (Changelog)</span><span class="lang-en">Release Changelog</span></h1>
+        <p>Recent updates for <code>com.procsctools.vyavahaar</code></p>
+      </div>
+    </section>
+
+    <div class="container narrow">
+      <article class="prose-card">
+        <h2>v1.0.15 (Build 16) · Current APK</h2>
+        <ul>
+          <li><b>Launcher Shortcuts &amp; 3 Home Widgets:</b> Direct long-press shortcuts (+ Received, + Given, Scan QR, Nauta Lookup) and live Quick Actions, Bahi Summary, and Upcoming Event widgets with isolated direct opening.</li>
+          <li><b>12-Hour Live Countdown Notification:</b> Auto-activates Focus-style green ticking countdown notification bar 12 hours before an event starts.</li>
+          <li><b>People Roads &amp; Route Folders:</b> Road-wise relative stops, drag reorder, visited checklist, and Route PDF/Text share.</li>
+          <li><b>Budget Hub Enhancements:</b> In-place expense edit, Committed Deal vs Paid vs Remaining cards, unified search, and `+ Transport` quick chip.</li>
+        </ul>
+
+        <h2>v1.0.14 · Multi-Device Sync, Counter &amp; Archive</h2>
+        <ul>
+          <li><b>Offline LAN Sync &amp; PC Browser Desk:</b> WebSocket delta sync across phones + browser counter interface over local Wi-Fi/Hotspot.</li>
+          <li><b>Archive Recovery:</b> Soft-archive and 1-tap restore across entries, events, relatives, families, reminders, and budget items via <b>More -&gt; Archive</b>.</li>
+          <li><b>58mm/80mm Thermal Receipt Printing:</b> ESC/POS Bluetooth printing directly after saving a Shagun entry or from Shagun Counter.</li>
+          <li><b>App Lock, Nauta Lookup &amp; Village Register PDF:</b> Salted SHA-256 PIN + native Android Biometric unlock, past Shagun lookup, and village-wise PDF registers.</li>
+        </ul>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 procsctools · Jitendra Kumar · <a href="https://procsctools.in">procsctools.in</a></span>
+        <span><a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="./contact.html">Contact</a></span>
+      </div>
+    </div>
+  </footer>
+  <script src="./js/main.js"></script>
+</body>
+</html>

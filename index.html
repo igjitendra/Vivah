@@ -1,449 +1,417 @@
 <!doctype html>
-<html lang="hi" data-lang="hi" data-theme="light">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>व्यवहार (Vyavahaar) — Offline Family Shagun &amp; Event Ledger | procsctools</title>
-  <meta name="description" content="Vyavahaar by procsctools (Jitendra Kumar) — 100% offline, free family shagun bahi khata, wedding budget, relative route planner, live QR sync, thermal receipt slip printer &amp; encrypted backup for Android.">
-  <meta name="theme-color" content="#1F3352">
-  <link rel="icon" type="image/png" href="./assets/vyavahaar-icon-512.png">
+  <title>Vyavahaar · Offline Family Shagun &amp; Wedding Ledger</title>
+  <meta name="description" content="Vyavahaar by procsctools (Jitendra Kumar): An offline-first Android Bahi-Khata, wedding budget planner, live Wi-Fi counter sync, and thermal slip printer. Zero subscription.">
+  <meta name="theme-color" content="#09090B">
   <link rel="canonical" href="https://procsctools.in/">
-  <link rel="stylesheet" href="./css/style.css">
+  <meta property="og:title" content="Vyavahaar · Offline Family Shagun &amp; Wedding Ledger">
+  <meta property="og:description" content="Every shagun counted. Keep family records on your device forever. Zero subscription.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://procsctools.in/">
+  <meta property="og:image" content="https://procsctools.in/assets/vyavahaar-icon-512.png">
+  <link rel="icon" type="image/svg+xml" href="assets/vyavahaar-symbol.svg">
+  <link rel="alternate icon" type="image/png" href="assets/vyavahaar-icon-512.png">
   <script>
-    (function(){
-      var t = localStorage.getItem('vya_site_theme');
-      if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
-      document.documentElement.setAttribute('data-theme', t || 'light');
-      document.documentElement.setAttribute('data-lang', localStorage.getItem('vya_site_lang') || 'hi');
+    (function () {
+      var root = document.documentElement;
+      var saved = null;
+      try { saved = localStorage.getItem('vyavahaar-lang'); } catch (e) {}
+      if (!saved) saved = (navigator.language || '').slice(0, 2).toLowerCase() === 'hi' ? 'hi' : 'en';
+      root.dataset.lang = saved === 'hi' ? 'hi' : 'en';
+      root.lang = root.dataset.lang;
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <header class="topbar">
-    <div class="container nav-inner">
-      <a class="brand" href="./index.html">
-        <span class="brand-icon"><img src="./assets/vyavahaar-symbol.svg" alt="Vyavahaar logo"></span>
-        <span class="brand-meta">
-          <span class="brand-title"><span class="lang-hi">व्यवहार · Vyavahaar</span><span class="lang-en">Vyavahaar</span></span>
-          <span class="brand-sub">by procsctools</span>
-        </span>
+<body class="page-home">
+  <header class="bar">
+    <div class="bar__in">
+      <a class="brand" href="index.html">
+        <img src="assets/vyavahaar-symbol.svg" width="26" height="26" alt="Vyavahaar">
+        <span><span class="en">Vyavahaar</span><span class="hi">व्यवहार</span></span>
       </a>
-
-      <nav id="navLinks" class="nav-links" aria-label="Main navigation">
-        <a href="#features"><span class="lang-hi">फीचर्स</span><span class="lang-en">Features</span></a>
-        <a href="#screens"><span class="lang-hi">स्क्रीनशॉट्स</span><span class="lang-en">Screenshots</span></a>
-        <a href="./tutorials.html"><span class="lang-hi">ट्यूटोरियल</span><span class="lang-en">Tutorials</span></a>
-        <a href="./articles.html"><span class="lang-hi">लेख (Articles)</span><span class="lang-en">Articles</span></a>
-        <a href="#download"><span class="lang-hi">डाउनलोड</span><span class="lang-en">Download</span></a>
-        <a href="./privacy.html"><span class="lang-hi">लीगल</span><span class="lang-en">Legal</span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#download"><span class="en">Download</span><span class="hi">डाउनलोड</span></a>
+        <a href="tutorials.html"><span class="en">Tutorials</span><span class="hi">ट्यूटोरियल</span></a>
+        <a href="articles.html"><span class="en">Articles</span><span class="hi">लेख</span></a>
+        <a class="nav__love" href="#support">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3 4.3 12.8a4.6 4.6 0 0 1 6.5-6.5l1.2 1.2 1.2-1.2a4.6 4.6 0 0 1 6.5 6.5Z"></path></svg>
+          <span class="en">Support</span><span class="hi">संपर्क</span>
+        </a>
       </nav>
-
-      <div class="nav-controls">
-        <button id="langToggle" class="pill-btn" type="button">EN</button>
-        <button id="themeToggle" class="pill-btn" type="button">Dark</button>
-        <a class="btn btn-primary btn-sm" href="#download"><span class="lang-hi">APK डाउनलोड</span><span class="lang-en">Download</span></a>
-        <button id="menuToggle" class="icon-btn hamburger" type="button" aria-label="Toggle menu">=</button>
+      <div class="bar__end">
+        <button class="lang" id="lang" type="button" aria-label="Switch language">
+          <span data-l="en">EN</span><span data-l="hi">HI</span>
+        </button>
+        <a class="stars" href="https://github.com/igjitendra/Vivah" target="_blank" rel="noopener" aria-label="Vyavahaar on GitHub">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.2-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.75.81 1.2 1.84 1.2 3.1 0 4.43-2.7 5.4-5.28 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"></path></svg>
+          <svg class="stars__star" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.95 5.98 6.6.96-4.78 4.65 1.13 6.57L12 17.46l-5.9 3.1 1.13-6.57L2.45 9.34l6.6-.96L12 2.4Z"></path></svg>
+          <span data-count="stars">0</span>
+        </a>
       </div>
     </div>
   </header>
 
   <main>
+    <div class="glow" aria-hidden="true">
+      <div class="veil"></div>
+      <svg class="spot" viewBox="0 0 3787 2842" fill="none">
+        <g filter="url(#spotblur)">
+          <ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="rgba(224,116,66,.52)" fill-opacity="0.24"></ellipse>
+        </g>
+        <defs>
+          <filter id="spotblur" x="0.86" y="0.84" width="3785.16" height="2840.26" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="bg"></feFlood>
+            <feBlend mode="normal" in="SourceGraphic" in2="bg" result="shape"></feBlend>
+            <feGaussianBlur stdDeviation="151" result="blur"></feGaussianBlur>
+          </filter>
+        </defs>
+      </svg>
+    </div>
+
     <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="eyebrow">
-            <span class="lang-hi">ऑफलाइन · बिना सब्सक्रिप्शन · procsctools.in</span>
-            <span class="lang-en">Offline-First · Zero Subscription · procsctools.in</span>
+      <div class="hero__copy">
+        <a class="ver rise" href="https://github.com/igjitendra/Vivah/releases/latest" target="_blank" rel="noopener">
+          <b>v1.0.15</b>
+          <span><span class="en">Android · Offline APK</span><span class="hi">एंड्रॉइड · ऑफ़लाइन APK</span></span>
+        </a>
+        <h1 class="rise">
+          <span class="en">Every shagun counted.</span><span class="hi">हर शगुन का सटीक हिसाब।</span>
+          <em><span class="en">Keep family records forever.</span><span class="hi">परिवार का बही-खाता हमेशा साथ।</span></em>
+        </h1>
+        <p class="lede rise">
+          <span class="en">An offline-first family ledger for Indian weddings, rituals, and reciprocal gifts. No login, zero subscription, and your records stay stored privately on your phone.</span>
+          <span class="hi">शादी-विवाह, मुंडन और पारिवारिक व्यवहार का ऑफ़लाइन-फर्स्ट डिजिटल बही-खाता। बिना अकाउंट, बिना सब्सक्रिप्शन, आपका पूरा डेटा केवल आपके फ़ोन में सुरक्षित रहता है।</span>
+        </p>
+        <div class="cta rise">
+          <a class="btn btn--go" href="#download"><span class="en">Download APK</span><span class="hi">APK डाउनलोड करें</span></a>
+          <a class="btn" href="tutorials.html"><span class="en">Read tutorials</span><span class="hi">ट्यूटोरियल पढ़ें</span></a>
+        </div>
+        <div class="stats rise">
+          <a href="#download">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+            <b>38.7 MB</b> <span class="en">signed APK</span><span class="hi">वेरिफ़ाइड APK</span>
+          </a>
+          <span class="stat-item">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <b>AES-256</b> <span class="en">local vault</span><span class="hi">एन्क्रिप्टेड बैकअप</span>
           </span>
-          <h1>
-            <span class="lang-hi">रिश्तों का हिसाब,<br>हमेशा याद।</span>
-            <span class="lang-en">Every Family Shagun &amp; Event Ledger, Always Safe.</span>
-          </h1>
-          <p class="hero-lead">
-            <span class="lang-hi">शादी, मुंडन, तिलक और पारिवारिक समारोहों में <b>मिला व दिया शगुन</b>, उपहार, शादी बजट, रोड-रूट न्योता सूची, थर्मल रसीद प्रिंटिंग और ऑफलाइन मल्टी-डिवाइस सिंक — सब एक सुरक्षित ऑफलाइन ऐप में।</span>
-            <span class="lang-en">Manage <b>Received (Mila) &amp; Given (Diya)</b> shagun, gifts, wedding budgets, vendor dues, relative route folders, thermal slip printing, and LAN multi-device sync — 100% offline on your Android device.</span>
+          <span class="stat-item">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+            <b>22</b> <span class="en">Indian languages</span><span class="hi">भारतीय भाषाएँ</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hero__art rise">
+        <div class="heat" id="heat" aria-hidden="true"></div>
+        <img loading="lazy" decoding="async" class="ph ph--side" src="assets/phones/budget.webp" width="640" height="1346" alt="Vyavahaar wedding budget tracker screen">
+        <img class="ph ph--main" src="assets/phones/home.webp" width="640" height="1346" fetchpriority="high" alt="Vyavahaar home dashboard with received and given totals">
+        <img loading="lazy" decoding="async" class="ph ph--side" src="assets/phones/shagun.webp" width="640" height="1346" alt="Vyavahaar live shagun counter and note denominations">
+      </div>
+    </section>
+
+    <section class="sec" id="features">
+      <h2 class="h2"><span class="en">What it does</span><span class="hi">ऐप क्या करता है</span></h2>
+      <ol class="feats">
+        <li>
+          <b><span class="en">One-tap shagun entry</span><span class="hi">एक टैप में शगुन प्रविष्टि</span></b>
+          <p><span class="en">Record cash envelopes, gifts, and jewelry with photos. Separate Received vs Given totals update cleanly on your home dashboard.</span><span class="hi">मिला और दिया दोनों का नकद, उपहार और फोटो सहित हिसाब तुरंत दर्ज करें। होम स्क्रीन पर पूरा सारांश तुरंत दिखता है।</span></p>
+        </li>
+        <li>
+          <b><span class="en">Stage counter &amp; Nauta lookup</span><span class="hi">लाइव काउंटर और नौता खोज</span></b>
+          <p><span class="en">Count currency notes on the stage (`₹500 / ₹200 / ₹100 / ₹51`) and check any family's historical giving balance before replying.</span><span class="hi">मंडप में नोट गिनने का तेज़ काउंटर और किसी भी रिश्तेदार का पिछला व्यवहार तुरंत देखने की सुविधा।</span></p>
+        </li>
+        <li>
+          <b><span class="en">Wedding budget &amp; vendors</span><span class="hi">शादी बजट और खर्च ट्रैकर</span></b>
+          <p><span class="en">Track fixed deals, paid installments, and remaining dues across caterers, tent lighting, photography, and ceremony categories.</span><span class="hi">कैटरिंग, टेंट, फोटोग्राफी और गहनों के सौदे, अग्रिम भुगतान व बकाया राशि का पूरा हिसाब एक जगह रखें।</span></p>
+        </li>
+        <li>
+          <b><span class="en">Route &amp; village folders</span><span class="hi">गाँव और मार्ग फ़ोल्डर</span></b>
+          <p><span class="en">Group relatives by village or invitation route, import selective phone contacts, and monitor pending invitation cards per area.</span><span class="hi">रिश्तेदारों को गाँव व मार्ग के अनुसार व्यवस्थित करें, संपर्क चुनकर जोड़ें और निमंत्रण कार्ड वितरण ट्रैक करें।</span></p>
+        </li>
+        <li>
+          <b><span class="en">Local QR desk &amp; 58mm print</span><span class="hi">लोकल QR सिंक और रसीद प्रिंट</span></b>
+          <p><span class="en">Let multiple helper phones or a laptop enter shagun over local Wi-Fi without internet, and print instant 58mm/80mm slips or Hindi PDFs.</span><span class="hi">बिना इंटरनेट लोकल वाई-फाई से दूसरे फ़ोन या लैपटॉप जोड़ें, और 58mm/80mm थर्मल प्रिंटर या हिंदी PDF निकालें।</span></p>
+        </li>
+        <li>
+          <b><span class="en">Biometric lock &amp; 22 languages</span><span class="hi">ऐप लॉक और 22 भाषाएँ</span></b>
+          <p><span class="en">Protect sensitive family books with fingerprint + 4-digit PIN, recover deleted records from archive, and run in Hindi, English, or 20 regional scripts.</span><span class="hi">फ़िंगरप्रिंट व 4-अंकीय पिन से खाता सुरक्षित रखें, गलती से हटे रिकॉर्ड वापस पाएं और 22 भारतीय भाषाओं में चलाएं।</span></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="sec sec--wide">
+      <div class="shelf-head">
+        <h2 class="h2"><span class="en">A look inside</span><span class="hi">ऐप के अंदर की झलक</span></h2>
+        <p class="shelf-hint"><span class="en">Scroll sideways, tap any screen to zoom</span><span class="hi">स्लाइड करें और बड़ा देखने के लिए टैप करें</span></p>
+      </div>
+      <div class="shelf-wrap">
+        <button class="nudge nudge--prev" type="button" data-shelf="-1" aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button>
+        <div class="shelf" id="shelf" tabindex="0" aria-label="App screens">
+          <figure class="shot">
+            <button class="zoom" type="button" data-group="screens" aria-label="Zoom: Quick entry screen"><img src="assets/phones/entry.webp" width="640" height="1346" alt="New Shagun Entry screen" loading="lazy"></button>
+            <figcaption><span class="en">Quick Shagun Entry</span><span class="hi">त्वरित शगुन प्रविष्टि</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <button class="zoom" type="button" data-group="screens" aria-label="Zoom: Event overview screen"><img src="assets/phones/event.webp" width="640" height="1346" alt="Wedding Event Overview screen" loading="lazy"></button>
+            <figcaption><span class="en">Event &amp; Functions</span><span class="hi">आयोजन और रस्में</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <button class="zoom" type="button" data-group="screens" aria-label="Zoom: Wedding budget tracker"><img src="assets/phones/budget.webp" width="640" height="1346" alt="Budget Hub screen" loading="lazy"></button>
+            <figcaption><span class="en">Budget Hub</span><span class="hi">बजट और वेंडर हिसाब</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <button class="zoom" type="button" data-group="screens" aria-label="Zoom: Live shagun counter"><img src="assets/phones/shagun.webp" width="640" height="1346" alt="Shagun Live Counter screen" loading="lazy"></button>
+            <figcaption><span class="en">Shagun Counter</span><span class="hi">लाइव नोट काउंटर</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <button class="zoom" type="button" data-group="screens" aria-label="Zoom: Route folders and people"><img src="assets/phones/people.webp" width="640" height="1346" alt="People and Route Folders screen" loading="lazy"></button>
+            <figcaption><span class="en">Route Folders</span><span class="hi">गाँव और मार्ग फ़ोल्डर</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <button class="zoom" type="button" data-group="screens" aria-label="Zoom: Live QR desk sync"><img src="assets/phones/sync.webp" width="640" height="1346" alt="Live QR Desk Local Sync screen" loading="lazy"></button>
+            <figcaption><span class="en">Live QR Desk Sync</span><span class="hi">लोकल वाई-फाई सिंक</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <button class="zoom" type="button" data-group="screens" aria-label="Zoom: Thermal receipt printing"><img src="assets/phones/print.webp" width="640" height="1346" alt="58mm Thermal Receipt and PDF screen" loading="lazy"></button>
+            <figcaption><span class="en">58mm Slips &amp; PDF</span><span class="hi">थर्मल रसीद व PDF</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <button class="zoom" type="button" data-group="screens" aria-label="Zoom: Privacy lock and encrypted backup"><img src="assets/phones/lock.webp" width="640" height="1346" alt="Biometric Lock and AES-256 Vault screen" loading="lazy"></button>
+            <figcaption><span class="en">AES-256 Vault &amp; Lock</span><span class="hi">ऐप लॉक व बैकअप</span></figcaption>
+          </figure>
+        </div>
+        <button class="nudge nudge--next" type="button" data-shelf="1" aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="quiet">
+        <h2 class="h2"><span class="en">No account. Zero subscription. Offline-first.</span><span class="hi">बिना अकाउंट। कोई सब्सक्रिप्शन नहीं। ऑफ़लाइन-फर्स्ट।</span></h2>
+        <p>
+          <span class="en">Your entire SQLite family book stays inside your Android phone. Back up directly to any folder as an AES-256 encrypted file whenever you like. Vyavahaar will never lock your records behind a monthly subscription; future updates may optionally include clearly marked Google AdMob placements to keep every feature 100% free.</span>
+          <span class="hi">आपकी पूरी SQLite पारिवारिक बही केवल आपके फ़ोन में रहती है। कभी भी पासवर्ड-एन्क्रिप्टेड `.vyavahaar` फ़ाइल के रूप में बैकअप लें। इस ऐप में कोई भी पेड सब्सक्रिप्शन नहीं है और न ही भविष्य में होगा; केवल ऐप को निःशुल्क बनाए रखने हेतु आगे चलकर सीमित Google AdMob विज्ञापन दिखाए जा सकते हैं।</span>
+        </p>
+        <div class="quiet__meta">
+          <a href="privacy.html"><span class="en">Privacy policy</span><span class="hi">गोपनीयता नीति</span> →</a>
+          <a href="terms.html"><span class="en">Terms of use</span><span class="hi">उपयोग की शर्तें</span> →</a>
+          <a href="app-ads.txt">app-ads.txt →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="guides">
+      <div class="sec-top">
+        <h2 class="h2"><span class="en">Tutorials &amp; Articles</span><span class="hi">ट्यूटोरियल और उपयोगी लेख</span></h2>
+        <a href="tutorials.html"><span class="en">Browse all guides</span><span class="hi">सभी गाइड देखें</span> →</a>
+      </div>
+      <ul class="posts">
+        <li>
+          <a href="tutorials/getting-started-shagun-entry.html">
+            <time datetime="2026-11-28">Tutorial 01</time>
+            <span class="pill-tag"><span class="en">Basics</span><span class="hi">शुरुआत</span></span>
+            <span>
+              <b><span class="en">Quick Start: Family Profile, Contacts &amp; First Shagun Entry</span><span class="hi">त्वरित शुरुआत: परिवार प्रोफ़ाइल, संपर्क और पहली शगुन प्रविष्टि</span></b>
+              <small><span class="en">Set up your digital Bahi-Khata, import selected relatives, and track Received vs Given totals cleanly.</span><span class="hi">अपनी डिजिटल बही तैयार करें और कुछ ही सेकंड में शगुन व उपहार दर्ज करना सीखें।</span></small>
+            </span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a href="tutorials/wedding-budget-route-planner.html">
+            <time datetime="2026-11-29">Tutorial 02</time>
+            <span class="pill-tag"><span class="en">Weddings</span><span class="hi">शादी योजना</span></span>
+            <span>
+              <b><span class="en">Planning Weddings with Budget Hub, Functions &amp; Route Folders</span><span class="hi">बजट हब, रस्में और मार्ग फ़ोल्डर के साथ विवाह योजना</span></b>
+              <small><span class="en">Track fixed vendor deals, payment installments, village cards, and multi-function checklists.</span><span class="hi">हल्दी-तिलक-बारात से लेकर कैटरिंग भुगतान और गाँव के निमंत्रण तक सब संभालें।</span></small>
+            </span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a href="tutorials/live-sync-thermal-printing-backup.html">
+            <time datetime="2026-11-30">Tutorial 03</time>
+            <span class="pill-tag"><span class="en">Counter</span><span class="hi">लाइव सिंक</span></span>
+            <span>
+              <b><span class="en">Live QR Desk Sync, 58mm Thermal Slips &amp; Encrypted Backups</span><span class="hi">लाइव QR सिंक, थर्मल प्रिंटर रसीद और AES-256 बैकअप</span></b>
+              <small><span class="en">Run multiple entry counters over offline Wi-Fi, print instant receipts, and protect vault backups.</span><span class="hi">बिना इंटरनेट मल्टी-फ़ोन काउंटर चलाएं, रसीद छापें और सुरक्षित बैकअप बनाएं।</span></small>
+            </span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a href="articles/digital-bahi-khata-vs-paper-register.html">
+            <time datetime="2026-11-26">Article 01</time>
+            <span class="pill-tag"><span class="en">Perspective</span><span class="hi">विश्लेषण</span></span>
+            <span>
+              <b><span class="en">Why a Digital Family Bahi-Khata Outlasts Paper Registers</span><span class="hi">कागज़ की लाल बही से डिजिटल पारिवारिक खाता क्यों बेहतर है</span></b>
+              <small><span class="en">Eliminate torn pages, slow Nauta searches, and calculation mistakes across generations.</span><span class="hi">फटे पन्नों और हिसाब की भूलों को छोड़कर पीढ़ियों तक सुरक्षित रहने वाला रिकॉर्ड रखें।</span></small>
+            </span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a href="articles/offline-privacy-aes256-security.html">
+            <time datetime="2026-11-27">Article 02</time>
+            <span class="pill-tag"><span class="en">Security</span><span class="hi">सुरक्षा</span></span>
+            <span>
+              <b><span class="en">How Offline SQLite &amp; AES-256-GCM Backups Protect Family Privacy</span><span class="hi">ऑफ़लाइन SQLite और AES-256-GCM परिवार की निजता कैसे बचाते हैं</span></b>
+              <small><span class="en">Why zero-cloud storage and PBKDF2 600,000-iteration encryption matter for financial records.</span><span class="hi">जानिए बिना क्लाउड अपलोड के आपका पारिवारिक डेटा कैसे पूरी तरह निजी रहता है।</span></small>
+            </span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a href="articles/shagun-counter-qr-modern-weddings.html">
+            <time datetime="2026-11-29">Article 03</time>
+            <span class="pill-tag"><span class="en">Field Note</span><span class="hi">फील्ड गाइड</span></span>
+            <span>
+              <b><span class="en">Zero Queue Delays: Running Two Shagun Counters Over Offline Wi-Fi</span><span class="hi">भीड़ में भी शून्य कतार: ऑफ़लाइन वाई-फाई से दो शगुन काउंटर चलाना</span></b>
+              <small><span class="en">A field checklist for wedding hosts combining live phone desks, laptops, and instant thermal receipts.</span><span class="hi">शादी के मंच पर बिना इंटरनेट के फ़ोन व लैपटॉप को जोड़कर तेज़ प्रविष्टि करने की विधि।</span></small>
+            </span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sec" id="download">
+      <h2 class="h2"><span class="en">Download</span><span class="hi">डाउनलोड करें</span></h2>
+      <div class="dl">
+        <div class="dl__col">
+          <h3>
+            <svg class="brand-ic brand-ic--android" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"></path></svg>
+            Android
+          </h3>
+          <a href="https://github.com/igjitendra/Vivah/releases/download/v1.0.15/Vyavahaar-v1.0.15.apk">
+            <span class="dl__ic"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg></span>
+            <span><span class="en">Direct APK</span><span class="hi">सीधा APK</span> <small>v1.0.15 · 38.7 MB</small></span>
+          </a>
+          <a href="https://github.com/igjitendra/Vivah/releases/latest" target="_blank" rel="noopener">
+            <span class="dl__ic"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.2-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.75.81 1.2 1.84 1.2 3.1 0 4.43-2.7 5.4-5.28 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></span>
+            <span><span class="en">GitHub Releases</span><span class="hi">GitHub रिलीज़</span> <small>apk + notes</small></span>
+          </a>
+          <button type="button" class="dl__row" data-copy="9b9e0244d97f626f5a169153fb8557b8c27e7980f60b93768cf9a1a96d5686fb">
+            <span class="dl__ic"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m5 2a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"/></svg></span>
+            <span><span class="copy-label"><span class="en">Copy SHA-256</span><span class="hi">SHA-256 कॉपी</span></span> <small>9b9e0244…d5686fb</small></span>
+          </button>
+        </div>
+
+        <div class="dl__col">
+          <h3>
+            <svg class="brand-ic brand-ic--verify" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="en">Guides &amp; Build</span><span class="hi">गाइड और संस्करण</span>
+          </h3>
+          <a href="tutorials.html"><span class="en">Step-by-step Tutorials</span><span class="hi">सभी ट्यूटोरियल</span> <small>3 guides</small></a>
+          <a href="articles.html"><span class="en">Detailed Articles</span><span class="hi">विस्तृत लेख</span> <small>3 essays</small></a>
+          <a href="changelog.html"><span class="en">Release Changelog</span><span class="hi">चेंजलॉग</span> <small>v1.0.15</small></a>
+        </div>
+
+        <div class="dl__col">
+          <h3>
+            <svg class="brand-ic brand-ic--legal" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="en">Legal &amp; Developer</span><span class="hi">कानूनी व डेवलपर</span>
+          </h3>
+          <a href="privacy.html"><span class="en">Privacy Policy</span><span class="hi">गोपनीयता नीति</span> <small>no account</small></a>
+          <a href="terms.html"><span class="en">Terms of Use</span><span class="hi">उपयोग शर्तें</span> <small>free app</small></a>
+          <a href="disclaimer.html"><span class="en">Disclaimer &amp; AdMob</span><span class="hi">डिस्क्लेमर व विज्ञापन</span> <small>admob notice</small></a>
+          <a href="app-ads.txt">app-ads.txt <small>procsctools.in</small></a>
+        </div>
+      </div>
+      <p class="dl__all">
+        <a href="https://github.com/igjitendra/Vivah/releases/latest" target="_blank" rel="noopener"><span class="en">All APK builds, verification info &amp; source repository</span><span class="hi">सभी रिलीज़ फ़ाइलें व सोर्स कोड देखें</span> ↗</a>
+      </p>
+    </section>
+
+    <section class="sec" id="support">
+      <div class="back-it">
+        <div class="back-it__copy">
+          <span class="back-it__tag">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 21.3 3.9 13.4a5 5 0 0 1 7-7.1l1.1 1.1 1.1-1.1a5 5 0 0 1 7 7.1Z"></path></svg>
+            <span class="en">procsctools · Forever Free</span><span class="hi">procsctools · हमेशा निःशुल्क</span>
+          </span>
+          <h2>
+            <span class="en">Built by one developer.<br>Free with zero subscription.</span>
+            <span class="hi">एक डेवलपर द्वारा निर्मित।<br>बिना किसी सब्सक्रिप्शन के मुफ़्त।</span>
+          </h2>
+          <p>
+            <span class="en">Created independently by Jitendra Kumar at procsctools so Indian families can manage shagun, weddings, and Nauta records digitally without fees or cloud lock-in. Optional non-intrusive Google AdMob placements may support future updates while keeping every tool completely free.</span>
+            <span class="hi">जितेंद्र कुमार (procsctools) द्वारा भारतीय परिवारों के लिए निःशुल्क निर्मित ताकि शादी-ब्याह व शगुन का हिसाब बिना किसी मासिक शुल्क या क्लाउड निर्भरता के रखा जा सके। ऐप को निःशुल्क रखने हेतु भविष्य में सीमित Google AdMob विज्ञापन दिखाए जा सकते हैं।</span>
           </p>
-
-          <div class="badge-row">
-            <span class="trust-pill green"><span class="lang-hi">कोई सब्सक्रिप्शन नहीं (हमेशा फ्री)</span><span class="lang-en">No Subscription · Free Forever</span></span>
-            <span class="trust-pill"><span class="lang-hi">100% ऑफलाइन SQLite</span><span class="lang-en">100% Offline SQLite</span></span>
-            <span class="trust-pill"><span class="lang-hi">AES-256 एन्क्रिप्टेड बैकअप</span><span class="lang-en">AES-256 Encrypted Backup</span></span>
-            <span class="trust-pill"><span class="lang-hi">22+ भारतीय भाषाएं</span><span class="lang-en">22+ Indian Languages</span></span>
-          </div>
-
-          <div class="cta-row">
-            <a id="primaryDownloadBtn" class="btn btn-primary dynamic-apk-dl" href="https://github.com/igjitendra/Vivah/releases/latest">
-              <span class="lang-hi">Android APK डाउनलोड करें (<span class="latest-version-badge">v1.0.15</span>)</span>
-              <span class="lang-en">Download Android APK (<span class="latest-version-badge">v1.0.15</span>)</span>
-            </a>
-            <a class="btn btn-outline" href="./tutorials.html">
-              <span class="lang-hi">स्टेप-बाय-स्टेप ट्यूटोरियल</span>
-              <span class="lang-en">Step-by-Step Tutorials</span>
+          <div class="back-it__actions">
+            <a class="btn btn--go" href="contact.html"><span class="en">Contact Developer</span><span class="hi">डेवलपर से संपर्क करें</span></a>
+            <a class="back-it__sig" href="https://procsctools.in" target="_blank" rel="noopener">
+              <span class="sig-avatar">JK</span>
+              <span><b>Jitendra Kumar</b> · procsctools</span>
             </a>
           </div>
-
-          <div class="hero-meta">
-            <span class="lang-hi">Android 7.0+ (arm64-v8a) · साइज ~38.7 MB · डेवलपर: <b>Jitendra Kumar (procsctools)</b></span>
-            <span class="lang-en">Android 7.0+ (arm64-v8a) · Size ~38.7 MB · Built by <b>Jitendra Kumar (procsctools)</b></span>
-          </div>
         </div>
 
-        <div>
-          <div class="phone-frame" aria-label="Vyavahaar app dashboard preview">
-            <div class="phone-notch"></div>
-            <div class="phone-banner">
-              <h4><span class="lang-hi">व्यवहार · हमारा परिवार</span><span class="lang-en">Vyavahaar · My Family</span></h4>
-              <p><span class="lang-hi">ऑफलाइन शगुन बही व समारोह प्रबंधक</span><span class="lang-en">Offline Shagun Ledger &amp; Ceremony Planner</span></p>
-            </div>
-            <div class="mini-split">
-              <div class="mini-card mila">
-                <span><span class="lang-hi">मिला (Received)</span><span class="lang-en">Received (Mila)</span></span>
-                <strong>&#8377;51,100</strong>
-              </div>
-              <div class="mini-card diya">
-                <span><span class="lang-hi">दिया (Given)</span><span class="lang-en">Given (Diya)</span></span>
-                <strong>&#8377;21,500</strong>
-              </div>
-            </div>
-            <div class="mini-list">
-              <div class="mini-row">
-                <span><span class="lang-hi">आगामी समारोह · 12h Live Timer</span><span class="lang-en">Upcoming Event · 12h Live Timer</span></span>
-                <b>04:45:10</b>
-              </div>
-              <div class="mini-row">
-                <span><span class="lang-hi">शगुन काउंटर व 58mm पर्ची</span><span class="lang-en">Shagun Desk &amp; 58mm Slip</span></span>
-                <b>Ready</b>
-              </div>
-              <div class="mini-row">
-                <span><span class="lang-hi">रोड रूट फ़ोल्डर व QR सिंक</span><span class="lang-en">Road Route Folders &amp; QR Sync</span></span>
-                <b>Offline LAN</b>
-              </div>
-            </div>
-          </div>
+        <div class="back-it__ways">
+          <a href="https://github.com/igjitendra/Vivah" target="_blank" rel="noopener">
+            <span class="way-ic way-ic--star"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.95 5.98 6.6.96-4.78 4.65 1.13 6.57L12 17.46l-5.9 3.1 1.13-6.57L2.45 9.34l6.6-.96L12 2.4Z"></path></svg></span>
+            <span><b><span class="en">Star it on GitHub</span><span class="hi">GitHub पर स्टार दें</span></b><small><span class="en">Helps other families discover Vyavahaar offline.</span><span class="hi">इससे अन्य परिवारों को भी ऐप ढूंढने में मदद मिलती है।</span></small></span>
+            <em data-count="stars">0</em>
+          </a>
+          <a href="tel:+916387617678">
+            <span class="way-ic way-ic--accent"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <span><b>+91 6387617678</b><small><span class="en">Direct phone support with Jitendra Kumar.</span><span class="hi">सुझाव या सहायता के लिए सीधे कॉल करें।</span></small></span>
+          </a>
+          <a href="mailto:jitendraeditiz@gmail.com">
+            <span class="way-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+            <span><b>jitendraeditiz@gmail.com</b><small><span class="en">Bug reports, feature ideas, or data help.</span><span class="hi">बग रिपोर्ट, सुझाव या फ़ीडबैक ईमेल करें।</span></small></span>
+          </a>
+          <button type="button" class="way--share" data-share="https://procsctools.in/">
+            <span class="way-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg></span>
+            <span>
+              <b><span class="en">Tell a friend</span><span class="hi">परिवार व मित्रों से साझा करें</span></b>
+              <small class="share-idle"><span class="en">Copy link to share Vyavahaar with your family.</span><span class="hi">लिंक कॉपी कर परिवार के ग्रुप में भेजें।</span></small>
+              <small class="share-done"><span class="en">Link copied. Paste it anywhere.</span><span class="hi">लिंक कॉपी हो गया है। कहीं भी पेस्ट करें।</span></small>
+            </span>
+          </button>
         </div>
-      </div>
-    </section>
-
-    <section id="screens" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2><span class="lang-hi">ऐप के अंदर एक नज़र</span><span class="lang-en">Inside Vyavahaar</span></h2>
-          <p><span class="lang-hi">साफ, तेज़ और बिना फालतू गाइड टेक्स्ट वाला डिज़ाइन — किसी भी स्क्रीन कार्ड पर क्लिक कर विवरण देखें।</span><span class="lang-en">Clean, focused interface without clutter. Tap any preview card to inspect workflow details.</span></p>
-        </div>
-
-        <div class="screens-strip">
-          <div class="screen-tile"
-               data-screen-title="होम व परिवार बही"
-               data-screen-title-en="Home &amp; Family Ledger"
-               data-screen-desc="ऊपर परिवार प्रोफ़ाइल, अलग-अलग मिला और दिया कार्ड, नकद बनाम उपहार विभाजन और त्वरित कार्य बटन।"
-               data-screen-desc-en="Shows your family profile, strictly separated Received (Mila) and Given (Diya) totals, Cash vs Gift breakdown, and quick action shortcuts.">
-            <div class="screen-mock">
-              <span class="screen-tag">01 · Home</span>
-              <div>
-                <div style="margin-bottom:6px;"><span class="bar-chip">+ Mila</span><span class="bar-chip red">+ Diya</span></div>
-                <p class="screen-desc"><span class="lang-hi">मिला व दिया का बिल्कुल अलग साफ हिसाब।</span><span class="lang-en">Strictly separated Received and Given totals.</span></p>
-              </div>
-            </div>
-            <div class="screen-title"><span class="lang-hi">होम डैशबोर्ड</span><span class="lang-en">Home Dashboard</span></div>
-            <p class="screen-desc"><span class="lang-hi">परिवार कार्ड व तुरंत शगुन बटन</span><span class="lang-en">Family card &amp; 1-tap entry</span></p>
-          </div>
-
-          <div class="screen-tile"
-               data-screen-title="शगुन काउंटर व नौटा खोज"
-               data-screen-title-en="Shagun Counter &amp; Nauta Lookup"
-               data-screen-desc="शादी-समारोह में 1-टैप चिप्स (51 से 5100), हिंदी/English वॉइस इनपुट और 58mm/80mm Bluetooth थर्मल पर्ची प्रिंटिंग। नौटा खोज से तुरंत देखें किसने पहले कितना दिया था।"
-               data-screen-desc-en="Rapid wedding counter with 1-tap amount chips, Hindi/English voice input, and instant Bluetooth thermal receipt slips, plus 1-second Nauta past exchange lookup.">
-            <div class="screen-mock">
-              <span class="screen-tag">02 · Counter</span>
-              <div>
-                <div style="margin-bottom:6px;"><span class="bar-chip">&#8377;501</span><span class="bar-chip amber">Voice + Print</span></div>
-                <p class="screen-desc"><span class="lang-hi">वॉइस इनपुट व तुरंत थर्मल रसीद प्रिंट।</span><span class="lang-en">Voice input &amp; instant thermal slip.</span></p>
-              </div>
-            </div>
-            <div class="screen-title"><span class="lang-hi">काउंटर व नौटा खोज</span><span class="lang-en">Counter &amp; Nauta</span></div>
-            <p class="screen-desc"><span class="lang-hi">रैपिड डेस्क मोड + इतिहास</span><span class="lang-en">Rapid desk + return lookup</span></p>
-          </div>
-
-          <div class="screen-tile"
-               data-screen-title="परिवार बजट व वेंडर उधार"
-               data-screen-title-en="Wedding Budget &amp; Vendor Ledger"
-               data-screen-desc="हमारे परिवार के कार्यक्रमों में कैटेगरी बजट, सौदे (Committed Deal), किस्त भुगतान, और उधार लिए गए फंड की देय तिथि रिमाइंडर।"
-               data-screen-desc-en="Plan own-family ceremonies with category budgets, committed vendor deals, installment payments, and borrowed fund repayment reminders.">
-            <div class="screen-mock">
-              <span class="screen-tag">03 · Budget</span>
-              <div>
-                <div style="margin-bottom:6px;"><span class="bar-chip amber">Deal</span><span class="bar-chip red">Remaining</span></div>
-                <p class="screen-desc"><span class="lang-hi">तय सौदा, भुगतान और बाकी शेष ट्रैकिंग।</span><span class="lang-en">Committed deals, paid installments &amp; balance.</span></p>
-              </div>
-            </div>
-            <div class="screen-title"><span class="lang-hi">समारोह बजट हब</span><span class="lang-en">Ceremony Budget Hub</span></div>
-            <p class="screen-desc"><span class="lang-hi">वेंडर, कैटेगरी व उधार</span><span class="lang-en">Vendors, transport &amp; loans</span></p>
-          </div>
-
-          <div class="screen-tile"
-               data-screen-title="रोड रूट फ़ोल्डर व बल्क शेयर"
-               data-screen-title-en="Roads, Route Folders &amp; Bulk Share"
-               data-screen-desc="कार्ड बांटने के लिए सड़क/गाँव अनुसार रूट फ़ोल्डर बनाएं, स्टॉप का क्रम तय करें, विज़िट टिक लगाएं और रूट PDF या WhatsApp लिस्ट शेयर करें।"
-               data-screen-desc-en="Organize relatives into road-wise card distribution routes, reorder stops, track visits, and share Route PDFs, vCards, or CSV sheets.">
-            <div class="screen-mock">
-              <span class="screen-tag">04 · Routes</span>
-              <div>
-                <div style="margin-bottom:6px;"><span class="bar-chip">Stops 1..N</span><span class="bar-chip amber">PDF</span></div>
-                <p class="screen-desc"><span class="lang-hi">गाँव व सड़क के हिसाब से रूट प्लानर।</span><span class="lang-en">Village &amp; road-wise stop ordering.</span></p>
-              </div>
-            </div>
-            <div class="screen-title"><span class="lang-hi">लोग व रूट प्लानर</span><span class="lang-en">People &amp; Routes</span></div>
-            <p class="screen-desc"><span class="lang-hi">रूट फ़ोल्डर, vCard व CSV</span><span class="lang-en">Route stops, vCard &amp; CSV</span></p>
-          </div>
-
-          <div class="screen-tile"
-               data-screen-title="ऑफलाइन लाइव सिंक व ब्राउज़र डेस्क"
-               data-screen-title-en="Offline Multi-Device Sync &amp; PC Desk"
-               data-screen-desc="बिना इंटरनेट Wi-Fi या हॉटस्पॉट पर QR स्कैन करके 2+ फोन और कंप्यूटर ब्राउज़र को लाइव जोड़ें।"
-               data-screen-desc-en="Pair multiple Android phones and PC web browsers over local Wi-Fi or Hotspot via QR code for real-time offline counter sync.">
-            <div class="screen-mock">
-              <span class="screen-tag">05 · Sync</span>
-              <div>
-                <div style="margin-bottom:6px;"><span class="bar-chip">Wi-Fi LAN</span><span class="bar-chip amber">PC Desk</span></div>
-                <p class="screen-desc"><span class="lang-hi">बिना इंटरनेट फोन व लैपटॉप लाइव सिंक।</span><span class="lang-en">Live multi-phone &amp; browser counter.</span></p>
-              </div>
-            </div>
-            <div class="screen-title"><span class="lang-hi">लाइव QR सिंक</span><span class="lang-en">Live QR Sync</span></div>
-            <p class="screen-desc"><span class="lang-hi">Wi-Fi / हॉटस्पॉट पेयरिंग</span><span class="lang-en">Zero-internet LAN sync</span></p>
-          </div>
-
-          <div class="screen-tile"
-               data-screen-title="होम विजेट्स, शॉर्टकट व आर्काइव"
-               data-screen-title-en="Home Widgets, Shortcuts &amp; Archive"
-               data-screen-desc="ऐप आइकन लॉन्ग-प्रेस पर सीधे + मिला, + दिया, QR स्कैन व नौटा शॉर्टकट; 3 लाइव होम विजेट्स; 12 घंटे पहले लाइव नोटिफिकेशन; और डिलीट डेटा के लिए आर्काइव रिकवरी।"
-               data-screen-desc-en="Long-press shortcuts (+ Received, + Given, Scan QR, Nauta), 3 home widgets, 12-hour pre-event live timer notification, and 1-tap Archive recovery.">
-            <div class="screen-mock">
-              <span class="screen-tag">06 · Native</span>
-              <div>
-                <div style="margin-bottom:6px;"><span class="bar-chip">3 Widgets</span><span class="bar-chip amber">12h Alert</span></div>
-                <p class="screen-desc"><span class="lang-hi">लॉन्ग-प्रेस शॉर्टकट व आर्काइव रिकवरी।</span><span class="lang-en">Widgets, shortcuts &amp; 1-tap recovery.</span></p>
-              </div>
-            </div>
-            <div class="screen-title"><span class="lang-hi">विजेट्स व आर्काइव</span><span class="lang-en">Widgets &amp; Archive</span></div>
-            <p class="screen-desc"><span class="lang-hi">12h अलर्ट व डेटा रिकवरी</span><span class="lang-en">12h alert &amp; soft-archive</span></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="features" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <h2><span class="lang-hi">व्यवहार ऐप की संपूर्ण विशेषताएं</span><span class="lang-en">Everything Included Inside Vyavahaar</span></h2>
-          <p><span class="lang-hi">बिना किसी पेड सब्सक्रिप्शन या लॉक फीचर के हर पारिवारिक जरूरत के लिए तैयार।</span><span class="lang-en">Every capability built cleanly into a single offline app with zero locked tiers or subscriptions.</span></p>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <span class="card-kicker">01 · Shagun &amp; Gifts</span>
-            <h3><span class="lang-hi">मिला और दिया बही — अलग और सटीक</span><span class="lang-en">Strictly Separated Mila &amp; Diya Ledger</span></h3>
-            <ul>
-              <li><span class="lang-hi"><b>नकद व उपहार अलग:</b> नकद राशि और वस्तु/जेवर (सोना/चांदी ग्राम वजन सहित) कभी आपस में मिलाए नहीं जाते।</span><span class="lang-en"><b>Cash &amp; Gift Isolation:</b> Cash transactions and gift estimates (including Gold/Silver weights) stay cleanly separated without netting.</span></li>
-              <li><span class="lang-hi"><b>रैपिड मुंशी मोड:</b> एक के बाद एक मेहमान की एंट्री फटाफट जोड़ें और <b>नौटा खोज</b> से पिछला लेन-देन देखें।</span><span class="lang-en"><b>Rapid Entry &amp; Nauta Lookup:</b> Continuous counter-speed entry and instant past history lookup per relative.</span></li>
-              <li><span class="lang-hi"><b>बिल व प्रमाण फोटो:</b> रसीद/लिफाफे की फोटो सीधे एंट्री के साथ ऑफलाइन सुरक्षित रखें।</span><span class="lang-en"><b>Proof Attachments:</b> Save gift bills or envelope photos locally with each transaction.</span></li>
-            </ul>
-          </div>
-
-          <div class="card">
-            <span class="card-kicker">02 · Events &amp; Budget</span>
-            <h3><span class="lang-hi">परिवार बनाम रिश्तेदार कार्यक्रम</span><span class="lang-en">Own Family vs Relative Events</span></h3>
-            <ul>
-              <li><span class="lang-hi"><b>हमारे परिवार के आयोजन:</b> रस्में, मेहमान RSVP, कार्य चेकलिस्ट, वेंडर सौदे/किस्तें और उधार वापसी ट्रैकर।</span><span class="lang-en"><b>Our Family Ceremonies:</b> Functions, guest RSVP, checklist tasks, category budgets, vendor deals/installments &amp; loan tracking.</span></li>
-              <li><span class="lang-hi"><b>रिश्तेदार कार्यक्रम:</b> निमंत्रण, तारीख-स्थान व केवल हमारा शगुन/उपहार प्लान — बिना फालतू बजट फील्ड के।</span><span class="lang-en"><b>Relative Ceremonies:</b> Focused solely on invitation details and planned Shagun/Gifts without unnecessary organizer clutter.</span></li>
-              <li><span class="lang-hi"><b>12-घंटे Live Notification:</b> समारोह से 12 घंटे पहले नोटिफिकेशन बार में बड़ा लाइव टाइमर अपने-आप ऑन होता है।</span><span class="lang-en"><b>12-Hour Live Timer Alert:</b> Automatically activates a live countdown notification card 12 hours before an event starts.</span></li>
-            </ul>
-          </div>
-
-          <div class="card">
-            <span class="card-kicker">03 · Directory &amp; Routes</span>
-            <h3><span class="lang-hi">रोड रूट फ़ोल्डर, संपर्क और QR</span><span class="lang-en">Route Folders, Contacts &amp; Offline QR</span></h3>
-            <ul>
-              <li><span class="lang-hi"><b>रोड व गाँव रूट प्लानर:</b> निमंत्रण बांटने के लिए सड़क अनुसार स्टॉप क्रम, कॉल बटन व रूट PDF प्रिंट।</span><span class="lang-en"><b>Roads &amp; Route Folders:</b> Group relatives by highway/village route, reorder stops, tick visits, and export Route PDFs.</span></li>
-              <li><span class="lang-hi"><b>बल्क शेयरिंग:</b> मार्क किए गए रिश्तेदारों की लिस्ट Text, vCard (`.vcf`), या CSV में शेयर करें।</span><span class="lang-en"><b>Bulk Relative Sharing:</b> Select multiple relatives and export Text summaries, `.vcf` contacts, or `.csv` files.</span></li>
-              <li><span class="lang-hi"><b>ऑफलाइन QR स्कैनर:</b> कैमरा या गैलरी से परिवार व इवेंट QR कोड स्कैन कर तुरंत जोड़ें।</span><span class="lang-en"><b>Offline QR Exchange:</b> Scan shared family or event QR codes via camera or gallery image without internet.</span></li>
-            </ul>
-          </div>
-
-          <div class="card">
-            <span class="card-kicker">04 · Print, Sync &amp; Recovery</span>
-            <h3><span class="lang-hi">थर्मल प्रिंट, LAN Sync व सुरक्षा</span><span class="lang-en">Thermal Printing, LAN Sync &amp; Security</span></h3>
-            <ul>
-              <li><span class="lang-hi"><b>Bluetooth थर्मल प्रिंटर:</b> 58mm/80mm प्रिंटर से शगुन पर्ची व बही रसीद तुरंत प्रिंट करें।</span><span class="lang-en"><b>58mm/80mm Thermal Receipts:</b> Print clean shagun slips offline over Bluetooth ESC/POS printers.</span></li>
-              <li><span class="lang-hi"><b>Wi-Fi/Hotspot Live Sync:</b> एक ही समारोह में कई फोन व PC ब्राउज़र एक साथ शगुन दर्ज कर सकते हैं।</span><span class="lang-en"><b>Multi-Device LAN Sync:</b> Pair phones and laptop web browser counters on local Wi-Fi or Hotspot with WebSocket delta sync.</span></li>
-              <li><span class="lang-hi"><b>App Lock व Archive:</b> 4-अंक PIN + Biometric लॉक, AES-256-GCM ZIP बैकअप, और डिलीट डेटा के लिए 1-टैप Archive रिकवरी।</span><span class="lang-en"><b>Security &amp; Archive:</b> PIN + Biometric App Lock, password-encrypted AES-256 ZIP backups, and More -&gt; Archive 1-tap restore.</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2><span class="lang-hi">ट्यूटोरियल और उपयोगी लेख</span><span class="lang-en">Tutorials &amp; Guides</span></h2>
-          <p><span class="lang-hi">शुरुआत से एडवांस फीचर्स तक आसान हिंदी और English गाइड।</span><span class="lang-en">Practical step-by-step tutorials and articles to get the best out of Vyavahaar.</span></p>
-        </div>
-
-        <div class="grid-3">
-          <div class="card">
-            <span class="card-kicker">Tutorial 01</span>
-            <h3><span class="lang-hi">पहला शगुन और परिवार सेटअप</span><span class="lang-en">Family Setup &amp; First Entry</span></h3>
-            <p><span class="lang-hi">परिवार प्रोफ़ाइल बनाना, मिला बनाम दिया एंट्री, और नौटा खोज इस्तेमाल करना सीखें।</span><span class="lang-en">Set up your family profile, log Received vs Given entries, and search past exchanges with Nauta Lookup.</span></p>
-            <a class="btn btn-outline btn-sm" href="./tutorials/getting-started-shagun-entry.html"><span class="lang-hi">पढ़ें</span><span class="lang-en">Read Guide</span></a>
-          </div>
-
-          <div class="card">
-            <span class="card-kicker">Tutorial 02</span>
-            <h3><span class="lang-hi">शादी बजट व रोड रूट फ़ोल्डर</span><span class="lang-en">Wedding Budget &amp; Route Folders</span></h3>
-            <p><span class="lang-hi">वेंडर सौदे, उधार किस्तें, रिश्तेदार आयोजन और निमंत्रण बांटने के रोड रूट बनाएं।</span><span class="lang-en">Manage category budgets, vendor installments, borrowed funds, and road-wise invitation routes.</span></p>
-            <a class="btn btn-outline btn-sm" href="./tutorials/wedding-budget-route-planner.html"><span class="lang-hi">पढ़ें</span><span class="lang-en">Read Guide</span></a>
-          </div>
-
-          <div class="card">
-            <span class="card-kicker">Article</span>
-            <h3><span class="lang-hi">ऑफलाइन डेटा व AES-256 सुरक्षा</span><span class="lang-en">How Offline SQLite &amp; AES-256 Keep Data Safe</span></h3>
-            <p><span class="lang-hi">बिना क्लाउड के आपका डेटा कैसे सुरक्षित रहता है और पासवर्ड बैकअप कैसे काम करता है।</span><span class="lang-en">Inside our zero-server architecture, PBKDF2 key derivation, Biometric lock, and Archive recovery.</span></p>
-            <a class="btn btn-outline btn-sm" href="./articles/offline-privacy-aes256-security.html"><span class="lang-hi">लेख पढ़ें</span><span class="lang-en">Read Article</span></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="download" class="section section-alt">
-      <div class="container narrow">
-        <div class="download-box">
-          <span class="card-kicker"><span class="lang-hi">आधिकारिक डाउनलोड · procsctools.in</span><span class="lang-en">Official Release · procsctools.in</span></span>
-          <h2 style="margin:0 0 8px;"><span class="lang-hi">Vyavahaar Android APK डाउनलोड करें</span><span class="lang-en">Download Vyavahaar for Android</span></h2>
-          <p style="margin:0 0 18px; color:var(--ink-soft);">
-            <span class="lang-hi">संस्करण <b>v1.0.15 (Build 16)</b> · ARM64 (`arm64-v8a`) · Android 7.0+ · बिना किसी सब्सक्रिप्शन के पूर्णतः मुफ्त।</span>
-            <span class="lang-en">Version <b>v1.0.15 (Build 16)</b> · ARM64 (`arm64-v8a`) · Android 7.0+ · 100% Free with zero subscriptions.</span>
-          </p>
-
-          <div class="cta-row">
-            <a class="btn btn-primary dynamic-apk-dl" href="https://github.com/igjitendra/Vivah/releases/latest">
-              <span class="lang-hi">GitHub Releases से APK डाउनलोड करें</span>
-              <span class="lang-en">Download APK via GitHub Releases</span>
-            </a>
-            <a class="btn btn-outline" href="./changelog.html">
-              <span class="lang-hi">बदलाव इतिहास (Changelog)</span>
-              <span class="lang-en">View Changelog</span>
-            </a>
-          </div>
-
-          <div class="hash-row">
-            <strong>SHA-256:</strong>
-            <code id="apkHashCode">9b9e0244d97f626f5a169153fb8557b8c27e7980f60b93768cf9a1a96d5686fb</code>
-            <button id="copyHashBtn" class="pill-btn" type="button"><span class="lang-hi">कॉपी</span><span class="lang-en">Copy</span></button>
-          </div>
-
-          <div class="callout green" style="margin-top:18px;">
-            <strong><span class="lang-hi">कोई सब्सक्रिप्शन नहीं — विज्ञापन पारदर्शिता:</span><span class="lang-en">Zero Subscription Promise &amp; Ad Disclosure:</span></strong>
-            <span class="lang-hi"> Vyavahaar में कोई पेड प्लान या लॉक फीचर नहीं होगा। वर्तमान में ऐप विज्ञापन-मुक्त है; भविष्य में ऐप को मुफ्त बनाए रखने के लिए कभी Google AdMob जोड़ा जा सकता है (विवरण <a href="./privacy.html">Privacy Policy</a> में देखें)।</span>
-            <span class="lang-en"> Vyavahaar will never require a paid subscription or lock features behind a paywall. Currently ad-free; optional Google AdMob ads may be introduced later to support free maintenance (see <a href="./privacy.html">Privacy Policy</a>).</span>
-          </div>
-
-          <details style="margin-top:16px;">
-            <summary><span class="lang-hi">Android फोन में APK कैसे इंस्टॉल करें?</span><span class="lang-en">How to install the APK on Android?</span></summary>
-            <ol>
-              <li><span class="lang-hi">ऊपर दिए डाउनलोड बटन से `.apk` फ़ाइल डाउनलोड करें।</span><span class="lang-en">Download the `.apk` file using the button above.</span></li>
-              <li><span class="lang-hi">फ़ाइल खोलें और अनुमति मांगने पर <b>Allow from this source</b> चालू करें।</span><span class="lang-en">Tap the downloaded file and allow installs from your browser or file manager if prompted.</span></li>
-              <li><span class="lang-hi"><b>Install</b> दबाएं — आपका सारा डेटा ऑफलाइन फोन में ही सुरक्षित रहेगा।</span><span class="lang-en">Tap <b>Install</b>. Existing local data updates cleanly without cloud sign-in.</span></li>
-            </ol>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="section">
-      <div class="container narrow">
-        <div class="section-head">
-          <h2><span class="lang-hi">अक्सर पूछे जाने वाले सवाल (FAQ)</span><span class="lang-en">Frequently Asked Questions</span></h2>
-        </div>
-
-        <details>
-          <summary><span class="lang-hi">क्या Vyavahaar में कोई मासिक सब्सक्रिप्शन या शुल्क है?</span><span class="lang-en">Is there any subscription or paid plan in Vyavahaar?</span></summary>
-          <p><span class="lang-hi">नहीं। Vyavahaar पूरी तरह फ्री है और इसमें कोई सब्सक्रिप्शन नहीं होगा। भविष्य में डेवलपमेंट खर्च के लिए कभी Google AdMob विज्ञापन दिखाए जा सकते हैं, लेकिन सभी फीचर्स सबके लिए मुफ्त रहेंगे।</span><span class="lang-en">No. Vyavahaar has zero subscriptions and zero locked features. Optional Google AdMob ads may be added in the future to sustain free updates, while every feature stays free.</span></p>
-        </details>
-
-        <details>
-          <summary><span class="lang-hi">क्या मेरा बही डेटा इंटरनेट या किसी सर्वर पर जाता है?</span><span class="lang-en">Does my family ledger data upload to any server?</span></summary>
-          <p><span class="lang-hi">बिल्कुल नहीं। आपका पूरा डेटा आपके फोन की लोकल SQLite डेटाबेस (`vyavahaar.db`) में रहता है। नेटवर्क परमिशन केवल लोकल Wi-Fi/Hotspot पर आपके ही दूसरे डिवाइस से ऑफलाइन सिंक के लिए उपयोग होती है।</span><span class="lang-en">Never. All records stay in local SQLite (`vyavahaar.db`) on your device. Local network permissions are used solely when you pair your own devices on Wi-Fi/Hotspot for offline LAN sync.</span></p>
-        </details>
-
-        <details>
-          <summary><span class="lang-hi">फोन बदलने या डिलीट होने पर डेटा वापस कैसे मिलेगा?</span><span class="lang-en">How do I recover deleted data or move to a new phone?</span></summary>
-          <p><span class="lang-hi">गलती से डिलीट एंट्री या रिश्तेदार को ऐप के अंदर <b>More -&gt; आर्काइव</b> से 1-टैप में वापस लाया जा सकता है। नया फोन लेने पर <b>Settings -&gt; Backup</b> से पासवर्ड-सुरक्षित AES-256 ZIP बैकअप एक्सपोर्ट करके दूसरे फोन में रिस्टोर करें।</span><span class="lang-en">Use <b>More -&gt; Archive</b> inside the app to restore deleted records in one tap. To switch phones, export an encrypted AES-256 ZIP backup from Settings and restore it on the new phone.</span></p>
-        </details>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>व्यवहार (Vyavahaar) · procsctools</h4>
-          <p style="margin:0 0 8px;">
-            <span class="lang-hi">डेवलपर: <b>Jitendra Kumar</b><br>वेबसाइट: <a href="https://procsctools.in">procsctools.in</a></span>
-            <span class="lang-en">Developer: <b>Jitendra Kumar</b><br>Website: <a href="https://procsctools.in">procsctools.in</a></span>
-          </p>
-          <p style="margin:0;">
-            Phone: <a href="tel:+916387617678">+91 6387617678</a><br>
-            Email: <a href="mailto:jitendraeditiz@gmail.com">jitendraeditiz@gmail.com</a>
-          </p>
-        </div>
-
-        <div class="footer-col">
-          <h4><span class="lang-hi">गाइड व जानकारी</span><span class="lang-en">Resources</span></h4>
-          <ul>
-            <li><a href="./tutorials.html"><span class="lang-hi">सभी ट्यूटोरियल</span><span class="lang-en">All Tutorials</span></a></li>
-            <li><a href="./articles.html"><span class="lang-hi">लेख व ब्लॉग</span><span class="lang-en">Articles</span></a></li>
-            <li><a href="./changelog.html"><span class="lang-hi">वर्ज़न इतिहास</span><span class="lang-en">Changelog</span></a></li>
-            <li><a href="https://github.com/igjitendra/Vivah">GitHub Source</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4><span class="lang-hi">लीगल व नीतियां</span><span class="lang-en">Legal &amp; Policies</span></h4>
-          <ul>
-            <li><a href="./privacy.html"><span class="lang-hi">गोपनीयता नीति (Privacy Policy)</span><span class="lang-en">Privacy Policy</span></a></li>
-            <li><a href="./terms.html"><span class="lang-hi">नियम व शर्तें (Terms)</span><span class="lang-en">Terms &amp; Conditions</span></a></li>
-            <li><a href="./disclaimer.html"><span class="lang-hi">अस्वीकरण (Disclaimer)</span><span class="lang-en">Disclaimer</span></a></li>
-            <li><a href="./app-ads.txt">app-ads.txt</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4><span class="lang-hi">सहायता</span><span class="lang-en">Support</span></h4>
-          <ul>
-            <li><a href="./contact.html"><span class="lang-hi">संपर्क पेज</span><span class="lang-en">Contact Support</span></a></li>
-            <li><a href="https://github.com/igjitendra/Vivah/issues">Report Issue</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>&copy; 2026 procsctools · Jitendra Kumar (`com.procsctools.vyavahaar`). MIT License.</span>
-        <span>https://procsctools.in</span>
-      </div>
+  <footer class="foot">
+    <div class="foot__in">
+      <a class="brand" href="index.html">
+        <img src="assets/vyavahaar-symbol.svg" width="20" height="20" alt="Vyavahaar">
+        <span><span class="en">Vyavahaar</span><span class="hi">व्यवहार</span></span>
+      </a>
+      <nav class="foot__nav" aria-label="Footer">
+        <a href="tutorials.html"><span class="en">Tutorials</span><span class="hi">ट्यूटोरियल</span></a>
+        <a href="articles.html"><span class="en">Articles</span><span class="hi">लेख</span></a>
+        <a href="privacy.html"><span class="en">Privacy</span><span class="hi">गोपनीयता</span></a>
+        <a href="terms.html"><span class="en">Terms</span><span class="hi">शर्तें</span></a>
+        <a href="disclaimer.html"><span class="en">Disclaimer</span><span class="hi">डिस्क्लेमर</span></a>
+        <a href="contact.html"><span class="en">Contact</span><span class="hi">संपर्क</span></a>
+        <a href="changelog.html"><span class="en">Changelog</span><span class="hi">चेंजलॉग</span></a>
+        <a href="app-ads.txt">app-ads.txt</a>
+      </nav>
+      <p class="foot__c">
+        <a href="https://procsctools.in" target="_blank" rel="noopener">procsctools.in</a>
+        · <span class="en">Developed by</span><span class="hi">निर्माता</span> <a href="contact.html">Jitendra Kumar</a>
+      </p>
     </div>
   </footer>
 
-  <div id="screenModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 id="modalTitle" style="margin:0;">Preview</h3>
-        <button id="modalClose" class="pill-btn" type="button">Close</button>
-      </div>
-      <p id="modalBody" style="margin:0; color:var(--ink-soft);"></p>
-    </div>
-  </div>
+  <dialog class="lb" id="lb" aria-label="Screen preview">
+    <button class="lb__x" type="button" data-lb="close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    <button class="lb__nav lb__nav--prev" type="button" data-lb="-1" aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button>
+    <div class="lb__stage"></div>
+    <button class="lb__nav lb__nav--next" type="button" data-lb="1" aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>
+    <p class="lb__cap"></p>
+  </dialog>
 
-  <script src="./js/main.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

@@ -209,10 +209,8 @@ manifest_files = [
 ]
 
 permissions_and_queries = """
-    <!-- Contact Book & Intent Permissions for Vyavahaar Offline Contacts Import -->
+    <!-- Read-Only Contact Book & Intent Queries for Vyavahaar Offline Contacts Import -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
-    <uses-permission android:name="android.permission.CALL_PHONE" />
 
     <!-- Android 11+ Package Visibility Queries for Dial, SMS, Mail & WhatsApp -->
     <queries>

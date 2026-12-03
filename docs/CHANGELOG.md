@@ -5,6 +5,19 @@
 
 ---
 
+## [1.4.33] — 2026-12-03
+
+### Added
+- **In-App Legal & Support Center (`LegalHubScreen`, `LegalDocumentScreen`, `HelpSupportScreen`):**
+  - Added full offline EN/HI/UR readers for **Privacy Policy** (`/legal/privacy`), **Terms & Conditions** (`/legal/terms`), **Disclaimer** (`/legal/disclaimer`), **Permissions & Data Safety Audit** (`/legal/permissions`), **Open-Source Licenses**, and **Help & Support** (`/support`) with FAQ accordion, non-PII diagnostic email/clipboard support, and a guarded **Erase All Local Data** reset tool.
+  - Wired Legal & Support shortcuts across **MoreScreen**, **SettingsScreen**, **DataBackupSettingsPage**, and **AboutVyavahaarPage**, and aligned `kVyavahaarAppVersion` to `v1.0.15+16`.
+
+### Fixed & Removed (Play Store Readiness & Dead Code Cleanup)
+- **AndroidManifest & Build Hardening:** Removed Play-Store restricted/unused `MANAGE_EXTERNAL_STORAGE`, `WRITE_CONTACTS`, and `CALL_PHONE` permissions (updated `scripts/configure-android-sdk.py` and `website/privacy.html` to match), added `android:allowBackup="false"` and `https` package query, enabled R8 `isMinifyEnabled = true` / `isShrinkResources = true` for release `.aab`/`.apk`, and aligned `ios/Runner/Info.plist`.
+- **Dead Template Resource & Unused Code Cleanup:** Removed unused Streak/Focus widget layouts, drawables, preview PNGs, alternate launcher variants, legacy `assets/images`, and unreferenced starter Dart files (`app_exception.dart`, `platform_info.dart`, `result.dart`, `households_table.dart`, `responsive_layout.dart`, and unused Drift enum converters), and scoped `pubspec.yaml` brand assets strictly to used files.
+
+---
+
 ## [1.4.32] — 2026-12-03
 
 ### Improved

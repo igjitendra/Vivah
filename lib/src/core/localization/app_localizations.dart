@@ -1478,11 +1478,28 @@ class AppLocalizations {
 
   // Direct Quick Tools on Home Dashboard
   String get quickAllToolsTitle => isEnglish ? 'Quick Tools' : (isUrdu ? 'فوری ٹولز' : 'सभी क्विक टूल्स');
-  String get quickExportTitle => isEnglish ? 'Export & Print' : (isUrdu ? 'PDF / CSV एक्सपोर्ट' : 'PDF / CSV برآمد');
-  String get quickFullBahiPdf => isEnglish ? 'Full Bahi PDF' : (isUrdu ? 'पूरी बही PDF' : 'مکمل بہی PDF');
-  String get quickCsvExport => isEnglish ? 'CSV / Excel' : (isUrdu ? 'CSV / एक्सेल' : 'CSV / ایکسل');
-  String get quickBackupTitle => isEnglish ? 'Backup & Restore' : (isUrdu ? 'बैकअप व रीस्टोर' : 'بیک اپ اور بحالی');
-  String get quickEncryptedBackup => isEnglish ? 'Encrypted Backup' : (isUrdu ? 'पासवर्ड बैकअप (.zip)' : 'پاس ورڈ بیک اپ');
+  String get quickExportTitle => isEnglish ? 'Export & Print' : (isUrdu ? 'PDF / CSV برآمد' : 'PDF / CSV एक्सपोर्ट');
+  String get quickFullBahiPdf => isEnglish ? 'Full Bahi PDF' : (isUrdu ? 'مکمل بہی PDF' : 'पूरी बही PDF');
+  String get quickCsvExport => isEnglish ? 'CSV / Excel' : (isUrdu ? 'CSV / ایکسل' : 'CSV / एक्सेल');
+  String get quickBackupTitle => isEnglish ? 'Backup & Restore' : (isUrdu ? 'بیک اپ اور بحالی' : 'बैकअप व रीस्टोर');
+  String get quickEncryptedBackup => isEnglish ? 'Encrypted Backup' : (isUrdu ? 'پاس ورڈ بیک اپ' : 'पासवर्ड बैकअप (.zip)');
+
+  // Help, Support & Legal (Play Store Ready)
+  String get helpSupportTitle => isEnglish ? 'Help & Support' : (isUrdu ? 'مدد اور رابطہ' : 'सहायता व संपर्क');
+  String get helpSupportSubtitle => isEnglish ? 'FAQ, contact & bug report' : (isUrdu ? 'سوالات، رابطہ اور بگ رپورٹ' : 'सवाल-जवाब, संपर्क व सुझाव');
+  String get legalPoliciesTitle => isEnglish ? 'Legal & Privacy' : (isUrdu ? 'قانونی اور رازداری' : 'कानूनी व गोपनीयता');
+  String get legalPoliciesSubtitle => isEnglish ? 'Privacy, terms, permissions' : (isUrdu ? 'رازداری، شرائط، اجازتیں' : 'नीतियाँ, शर्तें व अनुमतियाँ');
+  String get privacyPolicyTitle => isEnglish ? 'Privacy Policy' : (isUrdu ? 'رازداری کی پالیسی' : 'गोपनीयता नीति');
+  String get termsConditionsTitle => isEnglish ? 'Terms & Conditions' : (isUrdu ? 'شرائط و ضوابط' : 'नियम व शर्तें');
+  String get disclaimerTitle => isEnglish ? 'Disclaimer' : (isUrdu ? 'دستبرداری' : 'अस्वीकरण (Disclaimer)');
+  String get permissionsSafetyTitle => isEnglish ? 'Permissions & Data Safety' : (isUrdu ? 'اجازتیں اور ڈیٹا تحفظ' : 'अनुमतियाँ व डेटा सुरक्षा');
+  String get openSourceLicensesTitle => isEnglish ? 'Open-Source Licenses' : (isUrdu ? 'اوپن سورس لائسنس' : 'ओपन-सोर्स लाइसेंस');
+  String get faqTitle => isEnglish ? 'Frequently Asked Questions' : (isUrdu ? 'عام سوالات' : 'अक्सर पूछे जाने वाले सवाल');
+  String get eraseAllDataTitle => isEnglish ? 'Erase All Local Data' : (isUrdu ? 'تمام مقامی ڈیٹا حذف کریں' : 'सभी स्थानीय डेटा मिटाएँ');
+  String get eraseAllDataSubtitle => isEnglish ? 'Reset database & photos on this device' : (isUrdu ? 'اس ڈیوائس کا ڈیٹا صاف کریں' : 'इस डिवाइस से बही, लोग व फ़ोटो साफ़ करें');
+  String get emailSupportLabel => isEnglish ? 'Email Developer' : (isUrdu ? 'ای میل بھیجیں' : 'ईमेल भेजें');
+  String get callSupportLabel => isEnglish ? 'Call Support' : (isUrdu ? 'فون کال' : 'फ़ोन सहायता');
+  String get onlineHelpLabel => isEnglish ? 'Web Guide & Policy' : (isUrdu ? 'ویب گائیڈ اور پالیسی' : 'वेब गाइड व नीति');
 }
 
 class _AppLocalizationsDelegate

@@ -25,10 +25,6 @@ dependencies:
   path_provider: ^2.1.0
   path: ^1.9.0
 
-  # Models & Immutability
-  freezed_annotation: ^2.4.1
-  json_annotation: ^4.8.1
-
   # Cryptography & Security (100% Offline AES-256-GCM + PBKDF2)
   cryptography: ^2.7.0
   flutter_secure_storage: ^9.0.0
@@ -82,9 +78,8 @@ flutter:
 
   assets:
     - assets/fonts/
-    - assets/icons/
-    - assets/images/
-    - assets/brand/
+    - assets/brand/vyavahaar-icon-512.png
+    - assets/brand/vyavahaar-symbol-48.png
 
   fonts:
     - family: Poppins

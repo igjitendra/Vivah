@@ -32,6 +32,8 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../core/localization/presentation/language_selector_screen.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../features/settings/presentation/theme_gallery_screen.dart';
+import '../../features/legal/presentation/legal_content.dart';
+import '../../features/legal/presentation/legal_and_support_screens.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/shortcuts/shortcuts_sheet.dart';
 import '../../shared/navigation/express_nav_rail.dart';
@@ -396,6 +398,24 @@ final GoRouter appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/sync',
       builder: (context, state) => const LiveSyncScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/support',
+      builder: (context, state) => const HelpSupportScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/legal',
+      builder: (context, state) => const LegalHubScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/legal/:doc',
+      builder: (context, state) {
+        final kind = LegalDocKind.fromSlug(state.pathParameters['doc']);
+        return LegalDocumentScreen(kind: kind);
+      },
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,

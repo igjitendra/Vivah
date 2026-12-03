@@ -22,6 +22,7 @@ import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
 import '../../budget/presentation/budget_providers.dart';
 import '../../reminders/data/live_notification_notifier.dart';
+import '../../legal/presentation/legal_and_support_screens.dart';
 import '../services/backup_service.dart';
 import 'settings_subpages.dart';
 import 'widgets/app_style_picker.dart';
@@ -246,6 +247,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  ExpressReveal(
+                    index: 5,
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: ExpressBentoTile(
+                              icon: Icons.support_agent_rounded,
+                              tint: semantic.primary,
+                              title: l10n.helpSupportTitle,
+                              subtitle: l10n.helpSupportSubtitle,
+                              onTap: () =>
+                                  _pushSubPage(const HelpSupportScreen()),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: ExpressBentoTile(
+                              icon: Icons.policy_outlined,
+                              tint: semantic.info,
+                              title: l10n.legalPoliciesTitle,
+                              subtitle: l10n.legalPoliciesSubtitle,
+                              onTap: () =>
+                                  _pushSubPage(const LegalHubScreen()),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ] else ...[
                   ExpressReveal(
                     index: 3,
@@ -298,6 +331,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: SettingsAdaptiveGroup(
                       isExpress: isExpress,
                       children: [
+                        SettingsAdaptiveRow(
+                          isExpress: isExpress,
+                          icon: Icons.support_agent_rounded,
+                          tint: semantic.primary,
+                          title: l10n.helpSupportTitle,
+                          subtitle: l10n.helpSupportSubtitle,
+                          onTap: () => _pushSubPage(const HelpSupportScreen()),
+                        ),
+                        SettingsAdaptiveRow(
+                          isExpress: isExpress,
+                          icon: Icons.policy_outlined,
+                          tint: semantic.info,
+                          title: l10n.legalPoliciesTitle,
+                          subtitle: l10n.legalPoliciesSubtitle,
+                          onTap: () => _pushSubPage(const LegalHubScreen()),
+                        ),
                         SettingsAdaptiveRow(
                           isExpress: isExpress,
                           icon: Icons.info_outline_rounded,

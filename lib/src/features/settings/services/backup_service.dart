@@ -25,7 +25,7 @@ class BackupMetadata {
 
   const BackupMetadata({
     this.backupVersion = 5,
-    this.appVersion = '1.0.14',
+    this.appVersion = '1.0.15',
     required this.createdAt,
     required this.isEncrypted,
     required this.peopleCount,
@@ -906,5 +906,48 @@ class BackupService {
   List<int> _generateRandomBytes(int length) {
     final rnd = Random.secure();
     return List<int>.generate(length, (_) => rnd.nextInt(256));
+  }
+
+  /// Permanently erases all local database records and attachment files on this device.
+  Future<void> eraseAllLocalData({Directory? overrideBaseDir}) async {
+    final tableRows = await _db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%'",
+        )
+        .get();
+    final tableNames = tableRows
+        .map((r) => r.read<String>('name'))
+        .where((name) => name.isNotEmpty)
+        .toList();
+
+    await _db.customStatement('PRAGMA foreign_keys = OFF;');
+    try {
+      await _db.transaction(() async {
+        for (final table in tableNames) {
+          final escaped = table.replaceAll('"', '""');
+          await _db.customStatement('DELETE FROM "$escaped";');
+        }
+      });
+    } finally {
+      await _db.customStatement('PRAGMA foreign_keys = ON;');
+    }
+
+    const imageDirs = [
+      'attachments',
+      'people_photos',
+      'event_attachments',
+      'family_profile',
+      'budget_receipts',
+    ];
+    try {
+      final baseDir = overrideBaseDir ?? await getApplicationDocumentsDirectory();
+      for (final subdir in imageDirs) {
+        final dir = Directory(p.join(baseDir.path, subdir));
+        if (dir.existsSync()) {
+          await dir.delete(recursive: true);
+        }
+      }
+    } catch (_) {}
   }
 }

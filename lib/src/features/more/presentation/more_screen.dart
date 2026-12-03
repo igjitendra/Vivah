@@ -16,6 +16,7 @@ import '../../../shared/widgets/profile_share_actions.dart';
 import '../../budget/domain/budget_models.dart';
 import '../../budget/presentation/budget_providers.dart';
 import '../../archive/presentation/archive_providers.dart';
+import '../../legal/presentation/legal_and_support_screens.dart';
 import '../../sync/presentation/live_sync_screen.dart';
 import '../../sync/services/local_sync_notifier.dart';
 
@@ -448,6 +449,67 @@ class MoreScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: uiPrefs.compactMode ? 10 : 12),
+
+                // 5. Help, Support & Legal Policies
+                ExpressReveal(
+                  index: 5,
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _MoreToolCard(
+                            icon: Icons.support_agent_rounded,
+                            title: l10n.helpSupportTitle,
+                            subtitle: l10n.helpSupportSubtitle,
+                            accentColor: semantic.primary,
+                            containerColor: semantic.primary.withValues(alpha: 0.12),
+                            semantic: semantic,
+                            isExpress: isExpress,
+                            onTap: () {
+                              final router = GoRouter.maybeOf(context);
+                              if (router != null) {
+                                router.push('/support');
+                              } else {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const HelpSupportScreen(),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _MoreToolCard(
+                            icon: Icons.policy_outlined,
+                            title: l10n.legalPoliciesTitle,
+                            subtitle: l10n.legalPoliciesSubtitle,
+                            accentColor: semantic.info,
+                            containerColor: semantic.infoContainer,
+                            semantic: semantic,
+                            isExpress: isExpress,
+                            onTap: () {
+                              final router = GoRouter.maybeOf(context);
+                              if (router != null) {
+                                router.push('/legal');
+                              } else {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const LegalHubScreen(),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

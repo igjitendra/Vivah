@@ -22,10 +22,12 @@ import '../../printing/presentation/printer_settings_page.dart';
 import '../../reminders/data/live_notification_notifier.dart';
 import '../../security/data/app_lock_notifier.dart';
 import '../../security/presentation/app_lock_settings_sheet.dart';
+import '../../legal/presentation/legal_content.dart';
+import '../../legal/presentation/legal_and_support_screens.dart';
 import '../services/backup_service.dart';
 import 'widgets/app_style_picker.dart';
 
-const String kVyavahaarAppVersion = 'v1.0.14+15';
+const String kVyavahaarAppVersion = 'v1.0.15+16';
 
 /// Renders either a segmented [ExpressGroup] or a divider-separated [ClassicCard].
 class SettingsAdaptiveGroup extends StatelessWidget {
@@ -578,6 +580,36 @@ class _DataBackupSettingsPageState
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        SettingsAdaptiveGroup(
+          isExpress: isExpress,
+          children: [
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.security_rounded,
+              tint: semantic.info,
+              title: l10n.permissionsSafetyTitle,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      const LegalDocumentScreen(kind: LegalDocKind.permissions),
+                ),
+              ),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.support_agent_rounded,
+              tint: semantic.diya,
+              title: l10n.eraseAllDataTitle,
+              subtitle: l10n.eraseAllDataSubtitle,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const HelpSupportScreen(),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -903,6 +935,79 @@ class AboutVyavahaarPage extends ConsumerWidget {
                 badgeValue: l10n.offlineGuaranteed,
                 tint: semantic.info,
               ),
+            ),
+          ],
+        ),
+        ExpressSectionLabel(l10n.legalPoliciesTitle),
+        SettingsAdaptiveGroup(
+          isExpress: isExpress,
+          children: [
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.support_agent_rounded,
+              tint: semantic.primary,
+              title: l10n.helpSupportTitle,
+              subtitle: l10n.helpSupportSubtitle,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const HelpSupportScreen(),
+                ),
+              ),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.privacy_tip_outlined,
+              tint: semantic.mila,
+              title: l10n.privacyPolicyTitle,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      const LegalDocumentScreen(kind: LegalDocKind.privacy),
+                ),
+              ),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.gavel_rounded,
+              tint: semantic.primary,
+              title: l10n.termsConditionsTitle,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      const LegalDocumentScreen(kind: LegalDocKind.terms),
+                ),
+              ),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.verified_user_outlined,
+              tint: semantic.warning,
+              title: l10n.disclaimerTitle,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      const LegalDocumentScreen(kind: LegalDocKind.disclaimer),
+                ),
+              ),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.security_rounded,
+              tint: semantic.info,
+              title: l10n.permissionsSafetyTitle,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      const LegalDocumentScreen(kind: LegalDocKind.permissions),
+                ),
+              ),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.description_outlined,
+              tint: semantic.secondary,
+              title: l10n.openSourceLicensesTitle,
+              onTap: () => showVyavahaarLicensesPage(context, l10n),
             ),
           ],
         ),

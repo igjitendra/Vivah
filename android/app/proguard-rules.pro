@@ -2,5 +2,10 @@
 -keep class com.procsctools.vyavahaar.** { *; }
 -keep public class * extends android.appwidget.AppWidgetProvider
 -keep class * extends com.google.gson.TypeAdapter
+-keep class com.google.mlkit.** { *; }
+-keep class org.sqlite.** { *; }
+-keep class io.flutter.plugins.** { *; }
 -keepattributes Signature
 -keepattributes *Annotation*
+-dontwarn javax.annotation.**
+-dontwarn com.google.errorprone.annotations.**

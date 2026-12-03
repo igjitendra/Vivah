@@ -5,6 +5,18 @@
 
 ---
 
+## [1.4.32] — 2026-12-03
+
+### Improved
+- **Home Page Direct Quick Tools (`DashboardScreen` & `dashboard_quick_tools.dart`):**
+  - Updated **Quick Actions (`त्वरित कार्य`)** tiles so every tool executes directly instead of opening generic overview/settings screens:
+    - **`Add Person` (`newPerson`):** Opens `AddPersonScreen` directly instead of switching to the People tab.
+    - **`PDF / CSV`:** Opens an inline Quick Export tool modal (`Full Bahi PDF`, `Village-wise Bahi PDF`, `CSV / Excel`) directly on the Home screen.
+    - **`Backup`:** Opens an inline Quick Backup & Restore modal (`Backup & Share .zip`, `Encrypted Backup`, `Restore`) directly on the Home screen.
+    - **`View All` header:** Opens the **Quick Tools** launcher (`Shagun Counter`, `Nauta Lookup`, `Add Entry`, `Add Event`, `Add Person`, `Budget`, `Export`, `Backup`, `Live Sync`, `QR Scan`) instead of the Desktop Keyboard Shortcuts dialog.
+
+---
+
 ## [1.4.31] — 2026-12-01
 
 ### Added

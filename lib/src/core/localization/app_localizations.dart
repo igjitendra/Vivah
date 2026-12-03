@@ -1475,6 +1475,14 @@ class AppLocalizations {
   String get copyListBtn => isEnglish ? 'Share List' : (isUrdu ? 'فہرست شیئر' : 'लिस्ट शेयर');
   String get emptyFolderHint => isEnglish ? 'Tap Add Relatives to set stop order' : (isUrdu ? 'رشتہ دار شامل کر کے ترتیب طے کریں' : 'रिश्तेदार चुनकर स्टॉप क्रम तय करें');
   String get noFoldersYet => isEnglish ? 'No road routes yet' : (isUrdu ? 'ابھی کوئی روٹ نہیں' : 'अभी कोई रूट फ़ोल्डर नहीं');
+
+  // Direct Quick Tools on Home Dashboard
+  String get quickAllToolsTitle => isEnglish ? 'Quick Tools' : (isUrdu ? 'فوری ٹولز' : 'सभी क्विक टूल्स');
+  String get quickExportTitle => isEnglish ? 'Export & Print' : (isUrdu ? 'PDF / CSV एक्सपोर्ट' : 'PDF / CSV برآمد');
+  String get quickFullBahiPdf => isEnglish ? 'Full Bahi PDF' : (isUrdu ? 'पूरी बही PDF' : 'مکمل بہی PDF');
+  String get quickCsvExport => isEnglish ? 'CSV / Excel' : (isUrdu ? 'CSV / एक्सेल' : 'CSV / ایکسل');
+  String get quickBackupTitle => isEnglish ? 'Backup & Restore' : (isUrdu ? 'बैकअप व रीस्टोर' : 'بیک اپ اور بحالی');
+  String get quickEncryptedBackup => isEnglish ? 'Encrypted Backup' : (isUrdu ? 'पासवर्ड बैकअप (.zip)' : 'پاس ورڈ بیک اپ');
 }
 
 class _AppLocalizationsDelegate

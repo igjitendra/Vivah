@@ -7,7 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/native_platform_service.dart';
-import '../../../core/shortcuts/shortcuts_sheet.dart';
+import 'widgets/dashboard_quick_tools.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
@@ -232,13 +232,21 @@ class DashboardScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.sm),
                     ],
 
-                    // C. Quick Actions Card (त्वरित कार्य)
+                    // C. Quick Actions Card (त्वरित कार्य — Direct Working Tools)
                     _ThemedSectionCard(
                       semantic: semantic,
                       icon: Icons.bolt_rounded,
                       title: l10n.quickActions,
                       actionLabel: l10n.viewAll,
-                      onActionTap: () => ShortcutsSheet.show(context),
+                      onActionTap: () => showAllQuickToolsSheet(
+                        context: context,
+                        ref: ref,
+                        onNewEntry: onNewEntry,
+                        onNewEvent: onNewEvent,
+                        onNewPerson: onNewPerson,
+                        onOpenReports: onOpenReports,
+                        onScanQr: onScanEventQr,
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.sm,
@@ -273,37 +281,44 @@ class DashboardScreen extends ConsumerWidget {
                             const SizedBox(width: 6),
                             Expanded(
                               child: _QuickActionTile(
-                                icon: Icons.groups_rounded,
-                                label: l10n.tabPeople,
+                                icon: Icons.person_add_alt_1_rounded,
+                                label: l10n.newPerson,
                                 iconColor: semantic.info,
                                 tileBg: semantic.infoContainer,
                                 borderColor: semantic.info.withValues(alpha: 0.28),
                                 textColor: semantic.textPrimary,
-                                onTap: onViewAllPeople ?? onNewPerson,
+                                onTap: onNewPerson,
                               ),
                             ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: _QuickActionTile(
                                 icon: Icons.picture_as_pdf_rounded,
-                                label: l10n.reports,
+                                label: 'PDF / CSV',
                                 iconColor: semantic.warning,
                                 tileBg: semantic.warningContainer,
                                 borderColor: semantic.warning.withValues(alpha: 0.28),
                                 textColor: semantic.textPrimary,
-                                onTap: onOpenReports ?? onOpenSettings,
+                                onTap: () => showQuickExportToolSheet(
+                                  context: context,
+                                  ref: ref,
+                                  onOpenReportsCharts: onOpenReports,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: _QuickActionTile(
-                                icon: Icons.lock_rounded,
+                                icon: Icons.folder_zip_outlined,
                                 label: l10n.backupShort,
                                 iconColor: semantic.secondary,
                                 tileBg: semantic.cardSubtleBg,
                                 borderColor: semantic.cardBorder,
                                 textColor: semantic.textPrimary,
-                                onTap: onOpenSettings,
+                                onTap: () => showQuickBackupToolSheet(
+                                  context: context,
+                                  ref: ref,
+                                ),
                               ),
                             ),
                           ],
@@ -808,37 +823,47 @@ class _HeroFamilyHeader extends StatelessWidget {
                                             color: semantic.textPrimary,
                                           ),
                                         ),
-                                        const Spacer(),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: semantic.cardBg,
-                                            borderRadius: BorderRadius.circular(20),
-                                            border: Border.all(color: semantic.heroCardBorder),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                familyProfile.isEmpty
-                                                    ? l10n.setupShort
-                                                    : l10n.viewShort,
-                                                style: TextStyle(
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: semantic.textPrimary,
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Align(
+                                            alignment: Alignment.centerRight,
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 4,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: semantic.cardBg,
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  border: Border.all(
+                                                    color: semantic.heroCardBorder,
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Text(
+                                                      familyProfile.isEmpty
+                                                          ? l10n.setupShort
+                                                          : l10n.viewShort,
+                                                      style: TextStyle(
+                                                        fontSize: 10.5,
+                                                        fontWeight: FontWeight.w700,
+                                                        color: semantic.textPrimary,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 2),
+                                                    Icon(
+                                                      Icons.arrow_forward_rounded,
+                                                      size: 11,
+                                                      color: semantic.textPrimary,
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
-                                              const SizedBox(width: 2),
-                                              Icon(
-                                                Icons.arrow_forward_rounded,
-                                                size: 11,
-                                                color: semantic.textPrimary,
-                                              ),
-                                            ],
+                                            ),
                                           ),
                                         ),
                                       ],

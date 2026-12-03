@@ -5,6 +5,17 @@
 
 ---
 
+## [1.4.34] — 2026-12-03
+
+### Improved
+- **Modern Theme-Adaptive Home, Scanner, Manage & Center-Scan Navigation (`DashboardScreen`, `EventQrScannerScreen`, `MoreScreen`, `FloatingPillTabBar`):**
+  - **Home Page (`dashboard_screen.dart` & `dashboard_modern_sections.dart`):** Upgraded to a sleek Hero Card (`Today`, date, `Mila` figure + 3 glass KPI pills), clean **4x2 Quick Actions grid** (`Scan QR`, `New Entry`, `Add Event`, `New Person`, `Counter`, `Nauta`, `PDF / CSV`, `Backup` + `View All`), compact Next Ceremony card, **Bahi Summary** cash/Mila/Diya comparison card, status health banner, Wedding Budget spotlight banner, and clean Recent Entries list — 100% theme-adaptive across all 25 Light/Dark palettes.
+  - **Scanner Screen (`EventQrScannerScreen`):** Added sleek dark 4-action dock (`Gallery`, `Type code` manual QR paste modal, reactive `Torch`, and `1× / 2× Zoom`).
+  - **More / Manage Screen (`MoreScreen`):** Upgraded into clean grouped list cards with pastel icon badges and centered bottom version stamp (`v1.0.15+16`).
+  - **Center-Scan Bottom Navigation (`FloatingPillTabBar` & `app_router.dart`):** Mobile bottom bar now features symmetric left/right tabs (`Home`, `Bahi` • `People`, `More`) anchored around a raised circular Scan QR button (long-press opens New Entry).
+
+---
+
 ## [1.4.33] — 2026-12-03
 
 ### Added

@@ -114,6 +114,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // 4. View All opens Quick Tools launcher sheet (not desktop ShortcutsSheet)
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
+    await tester.pumpAndSettle();
     final viewAllBtn = find.text('View All');
     await tester.ensureVisible(viewAllBtn);
     await tester.tap(viewAllBtn);

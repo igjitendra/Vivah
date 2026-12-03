@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../app/app_providers.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -13,17 +14,16 @@ import '../../../shared/widgets/express_settings_kit.dart';
 import '../../../shared/widgets/express_shapes.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
+import '../../archive/presentation/archive_providers.dart';
 import '../../budget/domain/budget_models.dart';
 import '../../budget/presentation/budget_providers.dart';
-import '../../archive/presentation/archive_providers.dart';
 import '../../legal/presentation/legal_and_support_screens.dart';
+import '../../settings/presentation/settings_subpages.dart';
 import '../../sync/presentation/live_sync_screen.dart';
 import '../../sync/services/local_sync_notifier.dart';
 
-/// Clean Hub screen for the 5th bottom navigation tab ("More" / "अधिक").
-/// Focused strictly on non-settings household tools: Family Profile,
-/// Budget & Returnable Funds Planner, Reports & Exports, Reminders, and Archive,
-/// with a direct header shortcut to Settings.
+/// Clean Manage / More Hub screen modeled with sleek grouped card sections,
+/// pastel icon badges, top Family Hero banner, and bottom version stamp.
 class MoreScreen extends ConsumerWidget {
   final VoidCallback onOpenSettings;
   final VoidCallback onOpenReports;
@@ -41,6 +41,17 @@ class MoreScreen extends ConsumerWidget {
     this.onOpenBudgetPlanner,
     this.onOpenArchive,
   });
+
+  void _pushOrNavigate(BuildContext context, String route, Widget fallback) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.push(route);
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => fallback),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,17 +79,15 @@ class MoreScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: isExpress
-              ? null
-              : Text(
-                  l10n.moreTitle,
-                  style: TextStyle(
-                    color: semantic.textPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 22,
-                    letterSpacing: -0.3,
-                  ),
-                ),
+          title: Text(
+            l10n.moreTitle,
+            style: TextStyle(
+              color: semantic.textPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
+              letterSpacing: -0.3,
+            ),
+          ),
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -106,25 +115,15 @@ class MoreScreen extends ConsumerWidget {
             child: ListView(
               physics: const BouncingScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
-                18,
-                isExpress ? 2 : 10,
-                18,
-                AppSpacing.floatingTabBottomPadding + 24,
+                16,
+                6,
+                16,
+                AppSpacing.floatingTabBottomPadding + 28,
               ),
               children: [
-                if (isExpress) ...[
-                  ExpressReveal(
-                    index: 0,
-                    child: ExpressHeadline(
-                      title: l10n.moreTitle,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                ],
-
-                // 1. Family Profile Identity Banner
+                // 1. Top Gradient Identity Banner (Profile Hero)
                 ExpressReveal(
-                  index: 1,
+                  index: 0,
                   child: _FamilyBannerCard(
                     semantic: semantic,
                     l10n: l10n,
@@ -140,11 +139,11 @@ class MoreScreen extends ConsumerWidget {
                   ),
                 ),
 
-                ExpressSectionLabel(l10n.moreToolsSection),
+                SizedBox(height: uiPrefs.compactMode ? 10 : 12),
 
-                // 2. Primary Utility: Budget & Returnable Funds Planner
+                // 2. Highlighted Budget & Returnable Funds Planner Card
                 ExpressReveal(
-                  index: 2,
+                  index: 1,
                   child: _FeaturedBudgetCard(
                     semantic: semantic,
                     l10n: l10n,
@@ -155,361 +154,148 @@ class MoreScreen extends ConsumerWidget {
                   ),
                 ),
 
+                SizedBox(height: uiPrefs.compactMode ? 12 : 14),
+
+                // 3. Clean Grouped Card 1: Ceremonies, Tools, Reports & Reminders
+                ExpressReveal(
+                  index: 2,
+                  child: _ManageGroupedCard(
+                    semantic: semantic,
+                    isExpress: isExpress,
+                    rows: [
+                      _ManageRowData(
+                        icon: Icons.celebration_rounded,
+                        tint: semantic.primary,
+                        title: l10n.tabEvents,
+                        onTap: () {
+                          final router = GoRouter.maybeOf(context);
+                          router?.go('/events');
+                        },
+                      ),
+                      _ManageRowData(
+                        icon: Icons.insights_rounded,
+                        tint: semantic.warning,
+                        title: l10n.reportsAndExports,
+                        trailingText: 'PDF / CSV',
+                        onTap: onOpenReports,
+                      ),
+                      _ManageRowData(
+                        icon: Icons.notifications_active_outlined,
+                        tint: semantic.diya,
+                        title: l10n.reminders,
+                        trailingText:
+                            pendingCount > 0 ? '$pendingCount ${l10n.pending}' : null,
+                        trailingHighlight: pendingCount > 0,
+                        onTap: onOpenReminders,
+                      ),
+                      _ManageRowData(
+                        icon: Icons.bolt_rounded,
+                        tint: semantic.mila,
+                        title: l10n.shagunCounterTitle,
+                        onTap: () {
+                          final router = GoRouter.maybeOf(context);
+                          router?.push('/counter');
+                        },
+                      ),
+                      _ManageRowData(
+                        icon: Icons.manage_search_rounded,
+                        tint: semantic.info,
+                        title: l10n.nautaLookupShort,
+                        onTap: () {
+                          final router = GoRouter.maybeOf(context);
+                          router?.push('/nauta');
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
                 SizedBox(height: uiPrefs.compactMode ? 10 : 12),
 
-                // 3. Analytics & Reminders Equal-Height Bento Row
+                // 4. Clean Grouped Card 2: Sync & Archive
                 ExpressReveal(
                   index: 3,
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _MoreToolCard(
-                            icon: Icons.insights_rounded,
-                            title: l10n.reportsAndExports,
-                            subtitle: l10n.isEnglish
-                                ? 'Charts • PDF • CSV'
-                                : 'चार्ट • PDF • CSV',
-                            accentColor: semantic.warning,
-                            containerColor: semantic.warningContainer,
-                            semantic: semantic,
-                            isExpress: isExpress,
-                            onTap: onOpenReports,
-                          ),
+                  child: _ManageGroupedCard(
+                    semantic: semantic,
+                    isExpress: isExpress,
+                    rows: [
+                      _ManageRowData(
+                        icon: syncState.isActive
+                            ? Icons.sync_rounded
+                            : Icons.devices_rounded,
+                        tint: syncState.isActive ? semantic.mila : semantic.primary,
+                        title: l10n.liveSyncTitle,
+                        trailingText: syncState.isActive
+                            ? '${syncState.peers.isNotEmpty ? syncState.peers.length : 1} ${l10n.tr('Active', 'सक्रिय', 'فعال')}'
+                            : null,
+                        trailingHighlight: syncState.isActive,
+                        onTap: () => _pushOrNavigate(
+                          context,
+                          '/sync',
+                          const LiveSyncScreen(),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _MoreToolCard(
-                            icon: Icons.notifications_active_rounded,
-                            title: l10n.reminders,
-                            subtitle: pendingCount > 0
-                                ? '$pendingCount ${l10n.pending}'
-                                : l10n.noPendingReminders,
-                            badgeText: pendingCount > 0 ? '$pendingCount' : null,
-                            accentColor: semantic.diya,
-                            containerColor: semantic.diyaContainer,
-                            semantic: semantic,
-                            isExpress: isExpress,
-                            onTap: onOpenReminders,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                      _ManageRowData(
+                        icon: Icons.inventory_2_outlined,
+                        tint: semantic.info,
+                        title: l10n.tr('Archive', 'आर्काइव', 'آرکائیو'),
+                        trailingText:
+                            archivedCount > 0 ? '$archivedCount' : null,
+                        onTap: onOpenArchive ?? () => context.push('/archive'),
+                      ),
+                    ],
                   ),
                 ),
 
                 SizedBox(height: uiPrefs.compactMode ? 10 : 12),
 
-                // 3B. Rapid Shagun Counter & Return Shagun Lookup Bento Row
-                ExpressReveal(
-                  index: 3,
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _MoreToolCard(
-                            icon: Icons.bolt_rounded,
-                            title: l10n.shagunCounterTitle,
-                            subtitle: l10n.shagunCounterShort,
-                            accentColor: semantic.mila,
-                            containerColor: semantic.milaContainer,
-                            semantic: semantic,
-                            isExpress: isExpress,
-                            onTap: () => context.push('/counter'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _MoreToolCard(
-                            icon: Icons.manage_search_rounded,
-                            title: l10n.nautaLookupShort,
-                            subtitle: l10n.nautaLookupTitle,
-                            accentColor: semantic.primary,
-                            containerColor: semantic.primary.withValues(alpha: 0.12),
-                            semantic: semantic,
-                            isExpress: isExpress,
-                            onTap: () => context.push('/nauta'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: uiPrefs.compactMode ? 10 : 12),
-
-                // 3C. Multi-Device Live Sync (Phones & Computer Browser)
+                // 5. Clean Grouped Card 3: Support, Legal & App Settings
                 ExpressReveal(
                   index: 4,
-                  child: ExpressSquish(
-                    scale: 0.97,
-                    onTap: () {
-                      final router = GoRouter.maybeOf(context);
-                      if (router != null) {
-                        router.push('/sync');
-                      } else {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const LiveSyncScreen(),
-                          ),
-                        );
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 15,
-                        vertical: 14,
-                      ),
-                      decoration: BoxDecoration(
-                        color: syncState.isActive
-                            ? semantic.milaContainer
-                            : semantic.cardBg,
-                        borderRadius: BorderRadius.circular(isExpress ? 22 : 18),
-                        border: Border.all(
-                          color: syncState.isActive
-                              ? semantic.mila.withValues(alpha: 0.45)
-                              : semantic.cardBorder,
+                  child: _ManageGroupedCard(
+                    semantic: semantic,
+                    isExpress: isExpress,
+                    rows: [
+                      _ManageRowData(
+                        icon: Icons.support_agent_rounded,
+                        tint: semantic.primary,
+                        title: l10n.helpSupportTitle,
+                        onTap: () => _pushOrNavigate(
+                          context,
+                          '/support',
+                          const HelpSupportScreen(),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: semantic.shadow,
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
                       ),
-                      child: Row(
-                        children: [
-                          ExpressBlob(
-                            size: 42,
-                            color: syncState.isActive
-                                ? semantic.mila.withValues(alpha: 0.16)
-                                : semantic.primary.withValues(alpha: 0.12),
-                            shape: ExpressShape.cookie,
-                            child: Icon(
-                              syncState.isActive
-                                  ? Icons.sync_rounded
-                                  : Icons.devices_rounded,
-                              size: 20,
-                              color: syncState.isActive
-                                  ? semantic.mila
-                                  : semantic.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.liveSyncTitle,
-                                  style: ExpressType.titleMedium(
-                                    color: semantic.textPrimary,
-                                    weight: FontWeight.w800,
-                                  ).copyWith(fontSize: 15),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  syncState.isActive
-                                      ? (syncState.peers.isNotEmpty
-                                          ? l10n.syncConnectedBadge(
-                                              syncState.peers.length,
-                                            )
-                                          : l10n.syncHostWaiting)
-                                      : l10n.liveSyncSubtitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: syncState.isActive
-                                        ? semantic.mila
-                                        : semantic.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (syncState.isActive) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: semantic.mila.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '${syncState.peers.isNotEmpty ? syncState.peers.length : 1}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: semantic.mila,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                            color: semantic.textSecondary,
-                          ),
-                        ],
+                      _ManageRowData(
+                        icon: Icons.policy_outlined,
+                        tint: semantic.info,
+                        title: l10n.legalPoliciesTitle,
+                        onTap: () => _pushOrNavigate(
+                          context,
+                          '/legal',
+                          const LegalHubScreen(),
+                        ),
                       ),
-                    ),
+                      _ManageRowData(
+                        icon: Icons.tune_rounded,
+                        tint: semantic.secondary,
+                        title: l10n.settingsTitle,
+                        onTap: onOpenSettings,
+                      ),
+                    ],
                   ),
                 ),
 
-                SizedBox(height: uiPrefs.compactMode ? 10 : 12),
+                const SizedBox(height: 22),
 
-                // 4. Archive & Recovery Card
-                ExpressReveal(
-                  index: 4,
-                  child: ExpressSquish(
-                    scale: 0.97,
-                    onTap: onOpenArchive ?? () => context.push('/archive'),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: semantic.cardBg,
-                        borderRadius: BorderRadius.circular(isExpress ? 22 : 18),
-                        border: Border.all(color: semantic.cardBorder),
-                        boxShadow: [
-                          BoxShadow(
-                            color: semantic.shadow,
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          ExpressBlob(
-                            size: 42,
-                            color: semantic.infoContainer,
-                            shape: ExpressShape.cookie,
-                            child: Icon(
-                              Icons.inventory_2_outlined,
-                              size: 20,
-                              color: semantic.info,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.tr('Archive', 'आर्काइव', 'آرکائیو'),
-                                  style: ExpressType.titleMedium(
-                                    color: semantic.textPrimary,
-                                    weight: FontWeight.w800,
-                                  ).copyWith(fontSize: 15),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  archivedCount > 0
-                                      ? '$archivedCount ${l10n.items}'
-                                      : l10n.tr('Empty', 'खाली', 'خالی'),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: semantic.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (archivedCount > 0) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: semantic.infoContainer,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '$archivedCount',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: semantic.info,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            size: 18,
-                            color: semantic.textSecondary,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: uiPrefs.compactMode ? 10 : 12),
-
-                // 5. Help, Support & Legal Policies
-                ExpressReveal(
-                  index: 5,
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _MoreToolCard(
-                            icon: Icons.support_agent_rounded,
-                            title: l10n.helpSupportTitle,
-                            subtitle: l10n.helpSupportSubtitle,
-                            accentColor: semantic.primary,
-                            containerColor: semantic.primary.withValues(alpha: 0.12),
-                            semantic: semantic,
-                            isExpress: isExpress,
-                            onTap: () {
-                              final router = GoRouter.maybeOf(context);
-                              if (router != null) {
-                                router.push('/support');
-                              } else {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const HelpSupportScreen(),
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _MoreToolCard(
-                            icon: Icons.policy_outlined,
-                            title: l10n.legalPoliciesTitle,
-                            subtitle: l10n.legalPoliciesSubtitle,
-                            accentColor: semantic.info,
-                            containerColor: semantic.infoContainer,
-                            semantic: semantic,
-                            isExpress: isExpress,
-                            onTap: () {
-                              final router = GoRouter.maybeOf(context);
-                              if (router != null) {
-                                router.push('/legal');
-                              } else {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const LegalHubScreen(),
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                        ),
-                      ],
+                // Centered Version Stamp matching Manage clean footer
+                Center(
+                  child: Text(
+                    '${l10n.appName} • $kVyavahaarAppVersion',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: semantic.textSecondary.withValues(alpha: 0.7),
                     ),
                   ),
                 ),
@@ -517,6 +303,126 @@ class MoreScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ManageRowData {
+  final IconData icon;
+  final Color tint;
+  final String title;
+  final String? trailingText;
+  final bool trailingHighlight;
+  final VoidCallback onTap;
+
+  const _ManageRowData({
+    required this.icon,
+    required this.tint,
+    required this.title,
+    this.trailingText,
+    this.trailingHighlight = false,
+    required this.onTap,
+  });
+}
+
+/// Clean rounded grouped card with pastel square icon badges and crisp hairlines.
+class _ManageGroupedCard extends StatelessWidget {
+  final AppSemanticColors semantic;
+  final bool isExpress;
+  final List<_ManageRowData> rows;
+
+  const _ManageGroupedCard({
+    required this.semantic,
+    required this.isExpress,
+    required this.rows,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = isExpress ? 20.0 : 16.0;
+    return Material(
+      color: semantic.cardBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: BorderSide(color: semantic.cardBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (int i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 0.7,
+                indent: 60,
+                endIndent: 14,
+                color: semantic.cardBorder.withValues(alpha: 0.8),
+              ),
+            InkWell(
+              onTap: rows[i].onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: rows[i].tint.withValues(alpha: 0.13),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(rows[i].icon, size: 18, color: rows[i].tint),
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Text(
+                        rows[i].title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: semantic.textPrimary,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (rows[i].trailingText != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: rows[i].trailingHighlight
+                            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 2)
+                            : EdgeInsets.zero,
+                        decoration: rows[i].trailingHighlight
+                            ? BoxDecoration(
+                                color: rows[i].tint.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(10),
+                              )
+                            : null,
+                        child: Text(
+                          rows[i].trailingText!,
+                          style: TextStyle(
+                            color: rows[i].trailingHighlight
+                                ? rows[i].tint
+                                : semantic.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 19,
+                      color: semantic.textSecondary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -614,14 +520,14 @@ class _FamilyBannerCard extends StatelessWidget {
       scale: 0.98,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [semantic.heroStart, semantic.heroEnd],
           ),
-          borderRadius: BorderRadius.circular(isExpress ? 22 : 18),
+          borderRadius: BorderRadius.circular(isExpress ? 20 : 16),
           boxShadow: [
             BoxShadow(
               color: semantic.shadow,
@@ -633,41 +539,32 @@ class _FamilyBannerCard extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: semantic.heroHighlight.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(14),
+                color: semantic.onHero.withValues(alpha: 0.16),
+                shape: BoxShape.circle,
                 border: Border.all(
-                  color: semantic.heroHighlight.withValues(alpha: 0.42),
+                  color: semantic.onHero.withValues(alpha: 0.34),
                 ),
               ),
               child: Icon(
-                Icons.home_rounded,
-                color: semantic.heroHighlight,
-                size: 24,
+                Icons.person_outline_rounded,
+                color: semantic.onHero,
+                size: 22,
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 13),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.myFamily,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: semantic.onHeroMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
                     title,
                     style: TextStyle(
-                      fontSize: 16.5,
+                      fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: semantic.heroHighlight,
+                      color: semantic.onHero,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -689,7 +586,7 @@ class _FamilyBannerCard extends StatelessWidget {
             if (onTapQrShare != null) ...[
               const SizedBox(width: 6),
               Material(
-                color: semantic.heroHighlight.withValues(alpha: 0.16),
+                color: semantic.onHero.withValues(alpha: 0.16),
                 shape: const CircleBorder(),
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -701,18 +598,18 @@ class _FamilyBannerCard extends StatelessWidget {
                       child: Icon(
                         Icons.qr_code_2_rounded,
                         size: 18,
-                        color: semantic.heroHighlight,
+                        color: semantic.onHero,
                       ),
                     ),
                   ),
                 ),
               ),
             ],
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 14,
-              color: semantic.heroHighlight,
+              Icons.edit_outlined,
+              size: 17,
+              color: semantic.onHero,
             ),
           ],
         ),
@@ -749,20 +646,13 @@ class _FeaturedBudgetCard extends StatelessWidget {
       scale: 0.98,
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(compact ? 14 : 16),
+        padding: EdgeInsets.all(compact ? 14 : 15),
         decoration: BoxDecoration(
           color: semantic.cardBg,
-          borderRadius: BorderRadius.circular(isExpress ? 22 : 18),
+          borderRadius: BorderRadius.circular(isExpress ? 20 : 16),
           border: Border.all(
-            color: semantic.primary.withValues(alpha: 0.28),
+            color: semantic.primary.withValues(alpha: 0.25),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: semantic.shadow,
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -770,16 +660,16 @@ class _FeaturedBudgetCard extends StatelessWidget {
             Row(
               children: [
                 ExpressBlob(
-                  size: 46,
+                  size: 42,
                   color: semantic.primary.withValues(alpha: isDark ? 0.22 : 0.13),
                   shape: ExpressShape.cookie,
                   child: Icon(
                     Icons.account_balance_wallet_rounded,
-                    size: 22,
+                    size: 20,
                     color: semantic.primary,
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -789,7 +679,7 @@ class _FeaturedBudgetCard extends StatelessWidget {
                         style: ExpressType.titleMedium(
                           color: semantic.textPrimary,
                           weight: FontWeight.w800,
-                        ).copyWith(fontSize: 16),
+                        ).copyWith(fontSize: 15.5),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -912,124 +802,8 @@ class _BudgetStatDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 1,
-      height: 24,
-      margin: const EdgeInsets.symmetric(horizontal: 6),
-      color: semantic.cardBorder,
-    );
-  }
-}
-
-class _MoreToolCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final String? badgeText;
-  final Color accentColor;
-  final Color containerColor;
-  final AppSemanticColors semantic;
-  final bool isExpress;
-  final VoidCallback onTap;
-
-  const _MoreToolCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.badgeText,
-    required this.accentColor,
-    required this.containerColor,
-    required this.semantic,
-    required this.isExpress,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ExpressSquish(
-      scale: 0.96,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: semantic.cardBg,
-          borderRadius: BorderRadius.circular(isExpress ? 22 : 18),
-          border: Border.all(color: semantic.cardBorder),
-          boxShadow: [
-            BoxShadow(
-              color: semantic.shadow,
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ExpressBlob(
-                  size: 42,
-                  color: containerColor,
-                  shape: ExpressShape.cookie,
-                  child: Icon(icon, size: 20, color: accentColor),
-                ),
-                if (badgeText != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: semantic.badgeAlertBg,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      badgeText!,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: semantic.onBadgeAlert,
-                      ),
-                    ),
-                  )
-                else
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: semantic.textSecondary,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: ExpressType.titleMedium(
-                    color: semantic.textPrimary,
-                    weight: FontWeight.w800,
-                  ).copyWith(fontSize: 14.5, height: 1.2),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: semantic.textSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+      height: 28,
+      color: semantic.cardBorder.withValues(alpha: 0.75),
     );
   }
 }

@@ -5,6 +5,15 @@
 
 ---
 
+## [1.4.35] — 2026-12-05
+
+### Fixed
+- **Android Home Screen Widgets & Launcher Shortcuts Direct Routing (`app_router.dart`, `MainActivity.kt`, `app.dart`):**
+  - Fixed `GoException: no routes for location: vyavahaar://quick/mila` (and widget URIs `vyavahaar://widget/<id>?route=...`) when tapping Android Launcher Shortcuts (`+ Received`, `+ Given`, `Scan QR`, `Nauta Lookup`) or any of the 3 Home Screen Widgets (`Quick Actions`, `Bahi Summary`, `Upcoming Event`).
+  - Added `resolveVyavahaarDeepLinkUri(Uri)` + global `GoRouter.redirect` and safe `errorBuilder` fallback so both cold-start deep links and warm `onNewIntent` transitions resolve straight to the target screen cleanly, and deduplicated redundant route pushes in `VyavahaarApp`.
+
+---
+
 ## [1.4.34] — 2026-12-03
 
 ### Improved

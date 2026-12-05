@@ -39,15 +39,14 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
     AppShortcuts.install();
     AppShortcuts.addListener(_handleShortcut);
     NativePlatformService.registerNotificationRouteListener((route, isQuickIsolated) {
+      final currentUri =
+          appRouter.routerDelegate.currentConfiguration.uri.toString();
+      if (currentUri == route) return;
       if (isQuickIsolated && route != '/') {
         appRouter.go(route);
         return;
       }
-      final currentUri =
-          appRouter.routerDelegate.currentConfiguration.uri.toString();
-      if (currentUri != route) {
-        appRouter.push(route);
-      }
+      appRouter.push(route);
     });
     Future.microtask(() {
       if (!mounted) return;

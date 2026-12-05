@@ -41,15 +41,22 @@ class MainActivity : FlutterActivity() {
         val fromExtra = intent.getStringExtra(VyavahaarNotificationHelper.EXTRA_ROUTE)
         val uri = intent.data
         val fromUriQuery = uri?.getQueryParameter("route")
-        val fromQuickPath = if (uri?.scheme == "vyavahaar" && uri.host == "quick") {
-            when (uri.path) {
+        val scheme = uri?.scheme?.lowercase()
+        val host = uri?.host?.lowercase()
+        val cleanPath = uri?.path?.trimEnd('/') ?: ""
+        val fromQuickPath = if (scheme == "vyavahaar" && host == "quick") {
+            when (cleanPath) {
                 "/mila" -> "/entry/new?direction=received"
                 "/diya" -> "/entry/new?direction=given"
                 "/scan" -> "/scan-event"
                 "/nauta" -> "/nauta"
                 "/counter" -> "/counter"
                 "/reminders" -> "/reminders"
-                else -> null
+                "/events" -> "/events"
+                "/event/new" -> "/event/new"
+                "/people" -> "/people"
+                "/bahi" -> "/bahi"
+                else -> "/"
             }
         } else {
             null

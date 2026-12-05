@@ -76,10 +76,75 @@ const List<TabItemData> appTabs = [
   ),
 ];
 
+/// Maps custom Android App Shortcut (`vyavahaar://quick/...`) and Home Widget
+/// (`vyavahaar://widget/<id>?route=...`) deep-link URIs directly to GoRouter routes.
+/// Returns `null` when [uri] is already an in-app GoRouter route.
+String? resolveVyavahaarDeepLinkUri(Uri uri) {
+  final scheme = uri.scheme.toLowerCase();
+  if (scheme.isEmpty) return null;
+  if (scheme != 'vyavahaar') return null;
+
+  final host = uri.host.toLowerCase();
+  final cleanPath = uri.path.trim().replaceAll(RegExp(r'/+$'), '');
+
+  if (host == 'quick') {
+    switch (cleanPath) {
+      case '/mila':
+        return '/entry/new?direction=received';
+      case '/diya':
+        return '/entry/new?direction=given';
+      case '/scan':
+        return '/scan-event';
+      case '/nauta':
+        return '/nauta';
+      case '/counter':
+        return '/counter';
+      case '/reminders':
+        return '/reminders';
+      case '/events':
+        return '/events';
+      case '/event/new':
+        return '/event/new';
+      case '/people':
+        return '/people';
+      case '/bahi':
+        return '/bahi';
+      default:
+        return '/';
+    }
+  }
+
+  final routeParam = uri.queryParameters['route']?.trim();
+  if (routeParam != null && routeParam.isNotEmpty) {
+    return routeParam.startsWith('/') ? routeParam : '/$routeParam';
+  }
+
+  if (cleanPath.isNotEmpty && cleanPath.startsWith('/')) {
+    final query = uri.hasQuery ? '?${uri.query}' : '';
+    return '$cleanPath$query';
+  }
+
+  return '/';
+}
+
 /// Declarative GoRouter configuration
 final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/splash',
+  redirect: (context, state) {
+    final mapped = resolveVyavahaarDeepLinkUri(state.uri);
+    if (mapped != null) return mapped;
+    return null;
+  },
+  errorBuilder: (context, state) {
+    final target = resolveVyavahaarDeepLinkUri(state.uri) ?? '/';
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) {
+        context.go(target);
+      }
+    });
+    return const SizedBox.shrink();
+  },
   routes: [
     // ShellRoute hosting the FloatingPillTabBar on mobile
     ShellRoute(

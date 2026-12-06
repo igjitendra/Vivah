@@ -28,7 +28,6 @@ class EventQrScannerScreen extends ConsumerStatefulWidget {
 class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
   late final MobileScannerController _controller;
   bool _isProcessingScan = false;
-  bool _isZoomed = false;
   DateTime? _lastInvalidToastAt;
 
   @override
@@ -44,32 +43,6 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  Future<void> _toggleZoom() async {
-    final nextZoom = !_isZoomed;
-    setState(() => _isZoomed = nextZoom);
-    try {
-      await _controller.setZoomScale(nextZoom ? 0.55 : 0.0);
-    } catch (_) {}
-  }
-
-  Future<void> _openTypeCodeSheet() async {
-    if (_isProcessingScan || !mounted) return;
-    final submitted = await showModalBottomSheet<String>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: AppSemanticColors.of(context).cardBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => const _TypeQrCodeSheet(),
-    );
-
-    if (submitted != null && submitted.isNotEmpty && mounted) {
-      await _processRawQrString(submitted);
-    }
   }
 
   Future<void> _handleBarcodeCapture(BarcodeCapture capture) async {
@@ -311,7 +284,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
             ),
           ),
 
-          // Minimal Top Header Bar (Clean `< Scan` style)
+          // Top Floating Header Bar
           Positioned(
             top: 0,
             left: 0,
@@ -319,41 +292,68 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                 child: Row(
                   children: [
-                    IconButton(
+                    _ScannerCircleButton(
+                      icon: Icons.arrow_back_rounded,
                       tooltip: l10n.close,
-                      onPressed: () => AppNavUtils.safePop(context),
-                      icon: const Icon(
-                        Icons.chevron_left_rounded,
-                        color: Colors.white,
-                        size: 30,
-                      ),
+                      color: semantic.onHero,
+                      bgColor: semantic.heroStart.withValues(alpha: 0.72),
+                      borderColor: semantic.onHero.withValues(alpha: 0.22),
+                      onTap: () => AppNavUtils.safePop(context),
                     ),
-                    const SizedBox(width: 2),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: Text(
-                        l10n.tr('Scan', 'स्कैन करें', 'اسکین'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: semantic.heroStart.withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: semantic.onHero.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        child: Text(
+                          l10n.scanVyavahaarQr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: semantic.onHero,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                    _ScannerCircleButton(
-                      icon: Icons.cameraswitch_outlined,
-                      tooltip: l10n.tr('Switch Camera', 'कैमरा बदलें', 'کیمرہ بدلیں'),
-                      color: Colors.white,
-                      bgColor: Colors.white.withValues(alpha: 0.14),
-                      borderColor: Colors.white.withValues(alpha: 0.2),
-                      onTap: () => _controller.switchCamera(),
+                    const SizedBox(width: AppSpacing.sm),
+                    ValueListenableBuilder<MobileScannerState>(
+                      valueListenable: _controller,
+                      builder: (context, state, _) {
+                        final torchOn = state.torchState == TorchState.on;
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (state.torchState != TorchState.unavailable)
+                              _ScannerCircleButton(
+                                icon: torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                                tooltip: 'Flash',
+                                color: torchOn ? semantic.heroHighlight : semantic.onHero,
+                                bgColor: semantic.heroStart.withValues(alpha: 0.72),
+                                borderColor: semantic.onHero.withValues(alpha: 0.22),
+                                onTap: () => _controller.toggleTorch(),
+                              ),
+                            const SizedBox(width: 8),
+                            _ScannerCircleButton(
+                              icon: Icons.cameraswitch_outlined,
+                              tooltip: 'Switch Camera',
+                              color: semantic.onHero,
+                              bgColor: semantic.heroStart.withValues(alpha: 0.72),
+                              borderColor: semantic.onHero.withValues(alpha: 0.22),
+                              onTap: () => _controller.switchCamera(),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -361,241 +361,67 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
             ),
           ),
 
-          // Sleek 4-Control Dark Bottom Dock (Gallery / Type code / Torch / Zoom)
+          // Bottom Instruction & Gallery Import Bar
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
-            child: Container(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                18,
-                16,
-                MediaQuery.of(context).padding.bottom + 20,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.88),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.lg,
                 ),
-                border: Border(
-                  top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                ),
-              ),
-              child: ValueListenableBuilder<MobileScannerState>(
-                valueListenable: _controller,
-                builder: (context, state, _) {
-                  final torchOn = state.torchState == TorchState.on;
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _ScannerDockAction(
-                        icon: Icons.photo_library_outlined,
-                        label: l10n.tr('Gallery', 'गैलरी', 'گیلری'),
-                        isActive: _isProcessingScan,
-                        activeColor: theme.colorScheme.primary,
-                        onTap: _pickAndAnalyzeGalleryImage,
-                      ),
-                      _ScannerDockAction(
-                        icon: Icons.keyboard_outlined,
-                        label: l10n.tr('Type code', 'कोड लिखें', 'کوڈ لکھیں'),
-                        isActive: false,
-                        activeColor: theme.colorScheme.primary,
-                        onTap: _openTypeCodeSheet,
-                      ),
-                      _ScannerDockAction(
-                        icon: torchOn
-                            ? Icons.flashlight_on_rounded
-                            : Icons.flashlight_off_outlined,
-                        label: l10n.tr('Torch', 'टॉर्च', 'ٹارچ'),
-                        isActive: torchOn,
-                        activeColor: theme.colorScheme.primary,
-                        onTap: () => _controller.toggleTorch(),
-                      ),
-                      _ScannerDockAction(
-                        icon: Icons.zoom_in_rounded,
-                        textBadge: _isZoomed ? '2×' : '1×',
-                        label: l10n.tr('Zoom', 'ज़ूम', 'زوم'),
-                        isActive: _isZoomed,
-                        activeColor: theme.colorScheme.primary,
-                        onTap: _toggleZoom,
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: semantic.cardBg.withValues(alpha: 0.96),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: semantic.cardBorder),
+                    boxShadow: [
+                      BoxShadow(
+                        color: semantic.shadow,
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
                       ),
                     ],
-                  );
-                },
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.qrScanInstruction,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: semantic.textPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ExpressButton(
+                          label: l10n.scanFromGallery,
+                          icon: Icons.photo_library_outlined,
+                          tone: ExpressTone.tonal,
+                          expand: true,
+                          isLoading: _isProcessingScan,
+                          onPressed: _pickAndAnalyzeGalleryImage,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
         ],
       ),
     ),
-    );
-  }
-}
-
-class _TypeQrCodeSheet extends StatefulWidget {
-  const _TypeQrCodeSheet();
-
-  @override
-  State<_TypeQrCodeSheet> createState() => _TypeQrCodeSheetState();
-}
-
-class _TypeQrCodeSheetState extends State<_TypeQrCodeSheet> {
-  final TextEditingController _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final semantic = AppSemanticColors.of(context);
-    return SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          14,
-          20,
-          MediaQuery.of(context).viewInsets.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: semantic.cardBorder,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              l10n.tr('Type or Paste QR Code', 'QR कोड दर्ज या पेस्ट करें', 'QR کوڈ ٹائپ یا پیسٹ کریں'),
-              style: TextStyle(
-                color: semantic.textPrimary,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.tr(
-                'Paste a Vyavahaar Event, Relative, or Family QR text link below.',
-                'नीचे व्यवहार कार्यक्रम, रिश्तेदार या परिवार का QR कोड टेक्स्ट पेस्ट करें।',
-                'نیچے ویوہار تقریب یا خاندانی QR ٹیکسٹ پیسٹ کریں۔',
-              ),
-              style: TextStyle(color: semantic.textSecondary, fontSize: 12.5),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _controller,
-              maxLines: 3,
-              minLines: 2,
-              decoration: InputDecoration(
-                hintText: 'vyavahaar://...',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: () =>
-                  Navigator.of(context).pop(_controller.text.trim()),
-              style: FilledButton.styleFrom(
-                backgroundColor: semantic.primary,
-                foregroundColor: semantic.onVibrant,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              icon: const Icon(Icons.qr_code_rounded, size: 19),
-              label: Text(l10n.tr('Decode QR', 'QR पढ़ें', 'QR پڑھیں')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ScannerDockAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String? textBadge;
-  final bool isActive;
-  final Color activeColor;
-  final VoidCallback onTap;
-
-  const _ScannerDockAction({
-    required this.icon,
-    required this.label,
-    this.textBadge,
-    required this.isActive,
-    required this.activeColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: isActive
-                  ? activeColor.withValues(alpha: 0.28)
-                  : Colors.white.withValues(alpha: 0.14),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isActive
-                    ? activeColor
-                    : Colors.white.withValues(alpha: 0.14),
-              ),
-            ),
-            child: Center(
-              child: textBadge != null
-                  ? Text(
-                      textBadge!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    )
-                  : Icon(
-                      icon,
-                      color: isActive ? activeColor : Colors.white,
-                      size: 22,
-                    ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

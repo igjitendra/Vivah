@@ -210,21 +210,11 @@ final GoRouter appRouter = GoRouter(
             children: [
               child,
               FloatingPillTabBar(
-                currentIndex: _mobileTabIndex(state.uri.path),
-                items: [
-                  dynamicTabs[0], // Home
-                  dynamicTabs[1], // Bahi
-                  dynamicTabs[3], // People
-                  dynamicTabs[4], // More / Manage
-                ],
+                currentIndex: index,
+                items: dynamicTabs,
                 onTabSelected: (idx) {
-                  const mobileRoutes = ['/', '/bahi', '/people', '/more'];
-                  context.go(mobileRoutes[idx]);
+                  context.go(dynamicTabs[idx].routePath);
                 },
-                onCenterAction: () => context.push('/scan-event'),
-                onCenterLongPress: () => context.push('/entry/new'),
-                centerIcon: Icons.qr_code_scanner_rounded,
-                centerTooltip: l10n.scanEventQr,
               ),
             ],
           ),
@@ -513,13 +503,5 @@ int _calculateSelectedIndex(String path) {
   if (path.startsWith('/events')) return 2;
   if (path.startsWith('/people')) return 3;
   if (path.startsWith('/more')) return 4;
-  return 0;
-}
-
-int _mobileTabIndex(String path) {
-  if (path.startsWith('/bahi')) return 1;
-  if (path.startsWith('/people')) return 2;
-  if (path.startsWith('/more')) return 3;
-  if (path.startsWith('/events')) return -1;
   return 0;
 }

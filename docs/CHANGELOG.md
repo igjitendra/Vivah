@@ -5,23 +5,20 @@
 
 ---
 
+## [1.4.36] — 2026-12-06
+
+### Restored
+- **Classic Home Dashboard, 5-Tab Bottom Navigation Bar, More Hub & Scanner (`DashboardScreen`, `FloatingPillTabBar`, `MoreScreen`, `EventQrScannerScreen`):**
+  - Reverted commit `81e4ffc` UI/UX and Center-Scan navigation changes back to the classic `fbc00cd` layout (5-tab `Home`, `Bahi`, `Events`, `People`, `More` bottom navigation bar and classic Home Dashboard with `23fbbd1` Quick Action Tools), while retaining all `[1.4.33]` Legal/Support/Play Store compliance hardening and `[1.4.35]` Android Home Screen Widgets & Launcher Shortcuts direct deep-link fixes.
+
+---
+
 ## [1.4.35] — 2026-12-05
 
 ### Fixed
 - **Android Home Screen Widgets & Launcher Shortcuts Direct Routing (`app_router.dart`, `MainActivity.kt`, `app.dart`):**
   - Fixed `GoException: no routes for location: vyavahaar://quick/mila` (and widget URIs `vyavahaar://widget/<id>?route=...`) when tapping Android Launcher Shortcuts (`+ Received`, `+ Given`, `Scan QR`, `Nauta Lookup`) or any of the 3 Home Screen Widgets (`Quick Actions`, `Bahi Summary`, `Upcoming Event`).
   - Added `resolveVyavahaarDeepLinkUri(Uri)` + global `GoRouter.redirect` and safe `errorBuilder` fallback so both cold-start deep links and warm `onNewIntent` transitions resolve straight to the target screen cleanly, and deduplicated redundant route pushes in `VyavahaarApp`.
-
----
-
-## [1.4.34] — 2026-12-03
-
-### Improved
-- **Modern Theme-Adaptive Home, Scanner, Manage & Center-Scan Navigation (`DashboardScreen`, `EventQrScannerScreen`, `MoreScreen`, `FloatingPillTabBar`):**
-  - **Home Page (`dashboard_screen.dart` & `dashboard_modern_sections.dart`):** Upgraded to a sleek Hero Card (`Today`, date, `Mila` figure + 3 glass KPI pills), clean **4x2 Quick Actions grid** (`Scan QR`, `New Entry`, `Add Event`, `New Person`, `Counter`, `Nauta`, `PDF / CSV`, `Backup` + `View All`), compact Next Ceremony card, **Bahi Summary** cash/Mila/Diya comparison card, status health banner, Wedding Budget spotlight banner, and clean Recent Entries list — 100% theme-adaptive across all 25 Light/Dark palettes.
-  - **Scanner Screen (`EventQrScannerScreen`):** Added sleek dark 4-action dock (`Gallery`, `Type code` manual QR paste modal, reactive `Torch`, and `1× / 2× Zoom`).
-  - **More / Manage Screen (`MoreScreen`):** Upgraded into clean grouped list cards with pastel icon badges and centered bottom version stamp (`v1.0.15+16`).
-  - **Center-Scan Bottom Navigation (`FloatingPillTabBar` & `app_router.dart`):** Mobile bottom bar now features symmetric left/right tabs (`Home`, `Bahi` • `People`, `More`) anchored around a raised circular Scan QR button (long-press opens New Entry).
 
 ---
 

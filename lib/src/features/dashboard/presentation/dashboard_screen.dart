@@ -16,6 +16,7 @@ import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/express_squish.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../reminders/data/live_notification_notifier.dart';
 import '../../settings/services/backup_service.dart';
 
@@ -106,9 +107,25 @@ class DashboardScreen extends ConsumerWidget {
             liveEnabled: notifyPrefs.liveCountdownEnabled,
             reminderTimes: notifyPrefs.reminderTimes,
             l10n: l10n,
-            child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
+            child: VyavahaarRefreshWrapper(
+              edgeOffset: MediaQuery.paddingOf(context).top,
+              onRefresh: () => runVyavahaarRefresh(() async {
+                ref.invalidate(dashboardSummaryProvider);
+                ref.invalidate(entriesListProvider(null));
+                ref.invalidate(activeEventsListProvider);
+                ref.invalidate(familyProfileProvider);
+                ref.invalidate(liveDateProvider);
+                ref.invalidate(pendingRemindersCountProvider);
+                await Future.wait([
+                  ref.read(dashboardSummaryProvider.future),
+                  ref.read(entriesListProvider(null).future),
+                ]);
+              }),
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                slivers: [
               // 1. Rich Theme-Adaptive Hero Banner + Overlapping Family Profile Card
               SliverToBoxAdapter(
                 child: _HeroFamilyHeader(
@@ -383,6 +400,7 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
             ],
+            ),
             ),
           );
         },
@@ -1383,8 +1401,11 @@ class _UpcomingEventsCard extends StatelessWidget {
       compactHeader: true,
       child: Padding(
         padding: const EdgeInsets.all(10),
-        child: topEvents.isEmpty
-            ? InkWell(
+        child: VyavahaarReloadSwitcher(
+          child: eventsAsync.isLoading && !eventsAsync.hasValue
+              ? const VyavahaarSkeletonRows(key: ValueKey('events_loading'), count: 2)
+              : topEvents.isEmpty
+                  ? InkWell(
                 onTap: onNewEvent,
                 borderRadius: BorderRadius.circular(10),
                 child: Padding(
@@ -1442,6 +1463,7 @@ class _UpcomingEventsCard extends StatelessWidget {
                   ],
                 ],
               ),
+        ),
       ),
     );
   }
@@ -1737,72 +1759,77 @@ class _RecentTransactionsCard extends StatelessWidget {
       title: l10n.recentTransactions,
       actionLabel: l10n.viewAll,
       onActionTap: onViewAll,
-      child: entriesAsync.when(
-        loading: () => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: CircularProgressIndicator(strokeWidth: 2, color: semantic.primary),
+      child: VyavahaarReloadSwitcher(
+        child: entriesAsync.when(
+          loading: () => const Padding(
+            key: ValueKey('recent_entries_loading'),
+            padding: EdgeInsets.all(14),
+            child: VyavahaarSkeletonRows(count: 3),
           ),
-        ),
-        error: (err, _) => Padding(
-          padding: const EdgeInsets.all(14),
-          child: Text(
-            '${l10n.errorGeneric}: $err',
-            style: TextStyle(fontSize: 12, color: semantic.diya),
+          error: (err, _) => Padding(
+            key: const ValueKey('recent_entries_error'),
+            padding: const EdgeInsets.all(14),
+            child: Text(
+              '${l10n.errorGeneric}: $err',
+              style: TextStyle(fontSize: 12, color: semantic.diya),
+            ),
           ),
-        ),
-        data: (entries) {
-          final recentEntries = entries
-              .where((e) => e.status == TransactionStatus.recorded && e.archivedAt == null)
-              .take(4)
-              .toList();
+          data: (entries) {
+            final recentEntries = entries
+                .where((e) => e.status == TransactionStatus.recorded && e.archivedAt == null)
+                .take(4)
+                .toList();
 
-          if (recentEntries.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.receipt_long_outlined,
-                    size: 30,
-                    color: semantic.textSecondary.withValues(alpha: 0.45),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.noEntriesYet,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: semantic.textSecondary,
+            if (recentEntries.isEmpty) {
+              return Padding(
+                key: const ValueKey('recent_entries_empty'),
+                padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.receipt_long_outlined,
+                      size: 30,
+                      color: semantic.textSecondary.withValues(alpha: 0.45),
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.noEntriesYet,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: semantic.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return Column(
+              key: ValueKey('recent_entries_${recentEntries.length}'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (int i = 0; i < recentEntries.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 0.8,
+                      indent: 14,
+                      endIndent: 14,
+                      color: semantic.cardBorder.withValues(alpha: 0.7),
+                    ),
+                  _RecentTransactionRow(
+                    entry: recentEntries[i],
+                    localeCode: localeCode,
+                    semantic: semantic,
+                    l10n: l10n,
+                    onTap: () => onOpenEntryDetails?.call(recentEntries[i].id),
                   ),
                 ],
-              ),
-            );
-          }
-
-          return Column(
-            children: [
-              for (int i = 0; i < recentEntries.length; i++) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    thickness: 0.8,
-                    indent: 14,
-                    endIndent: 14,
-                    color: semantic.cardBorder.withValues(alpha: 0.7),
-                  ),
-                _RecentTransactionRow(
-                  entry: recentEntries[i],
-                  localeCode: localeCode,
-                  semantic: semantic,
-                  l10n: l10n,
-                  onTap: () => onOpenEntryDetails?.call(recentEntries[i].id),
-                ),
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ import '../../../shared/widgets/express_settings_kit.dart';
 import '../../../shared/widgets/express_shapes.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../budget/domain/budget_models.dart';
 import '../../budget/presentation/budget_providers.dart';
 import '../../archive/presentation/archive_providers.dart';
@@ -100,12 +101,24 @@ class MoreScreen extends ConsumerWidget {
             ),
           ],
         ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: ListView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
+        body: VyavahaarRefreshWrapper(
+          onRefresh: () => runVyavahaarRefresh(() async {
+            ref.invalidate(familyProfileProvider);
+            ref.invalidate(pendingRemindersCountProvider);
+            ref.invalidate(budgetDashboardProvider);
+            ref.invalidate(archivedEventsListProvider);
+            ref.invalidate(archivedPeopleListProvider);
+            ref.invalidate(entriesListProvider(null));
+            await ref.read(familyProfileProvider.future);
+          }),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: EdgeInsets.fromLTRB(
                 18,
                 isExpress ? 2 : 10,
                 18,
@@ -514,6 +527,7 @@ class MoreScreen extends ConsumerWidget {
                   ),
                 ),
               ],
+            ),
             ),
           ),
         ),

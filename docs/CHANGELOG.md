@@ -5,6 +5,15 @@
 
 ---
 
+## [1.4.37] — 2026-12-10
+
+### Added & Improved
+- **Theme-Adaptive Pull-to-Refresh & Shimmer/Reloading Animations (`vyavahaar_loading.dart` + All Major Screens):**
+  - Added reusable `VyavahaarShimmer`, `VyavahaarSkeletonList`, `VyavahaarSkeletonRows`, `VyavahaarLoadingIndicator` (organic `ExpressShape.flower` rotating emblem), `VyavahaarReloadSwitcher`, and `VyavahaarRefreshWrapper` (with haptic feedback, top shimmer strip, `AlwaysScrollableScrollPhysics`, and smooth post-refresh settle transition).
+  - Wired pull-to-refresh and smooth loading/reloading animations across **Dashboard**, **Bahi Khata (Ledger)**, **Events**, **People & Families**, **More Hub**, **Reminders**, **Reports**, **Budget Hub**, **Archive Hub**, **Family Profile**, **Person Detail**, **Entry Detail**, and **Event Detail**.
+
+---
+
 ## [1.4.36] — 2026-12-06
 
 ### Restored

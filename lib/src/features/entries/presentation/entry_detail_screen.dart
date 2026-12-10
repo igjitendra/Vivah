@@ -14,6 +14,7 @@ import '../../../domain/enums/transaction_enums.dart';
 import '../../../app/app_providers.dart';
 import '../../../shared/widgets/direction_badge.dart';
 import '../../../shared/widgets/full_screen_image_viewer.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../printing/presentation/thermal_print_sheet.dart';
 import 'widgets/proof_image_section.dart';
 
@@ -271,7 +272,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
         future: entriesRepo.getEntryById(widget.entryId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator(color: primaryAccent));
+            return const VyavahaarLoadingIndicator();
           }
           final entry = snapshot.data;
           if (entry == null) {
@@ -281,9 +282,18 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
           final isReceived = entry.direction == TransactionDirection.received;
           final accentColor = isReceived ? AppColors.forestGreen : AppColors.terracotta;
 
-          return ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
+          return VyavahaarRefreshWrapper(
+            onRefresh: () => runVyavahaarRefresh(() async {
+              ref.invalidate(entriesListProvider(null));
+              await entriesRepo.getEntryById(widget.entryId);
+              if (mounted) setState(() {});
+            }),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
               // Amount & Direction Card
               Card(
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -700,6 +710,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
               ],
               const SizedBox(height: 40),
             ],
+          ),
           );
         },
       ),

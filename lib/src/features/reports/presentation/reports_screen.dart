@@ -10,6 +10,7 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../data/vyavahaar_stats.dart';
 import '../services/csv_service.dart';
 import '../services/pdf_service.dart';
@@ -268,15 +269,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ],
       ),
       body: _isGeneratingExport
-          ? Center(child: CircularProgressIndicator(color: semantic.primary))
-          : entriesAsync.when(
-              loading: () => Center(child: CircularProgressIndicator(color: semantic.primary)),
-              error: (err, _) => Center(
-                child: Text(
-                  '${l10n.errorGeneric}: $err',
-                  style: TextStyle(color: semantic.diya),
+          ? const VyavahaarLoadingIndicator()
+          : VyavahaarReloadSwitcher(
+              child: entriesAsync.when(
+                loading: () => const VyavahaarSkeletonList(
+                  key: ValueKey('reports_loading'),
+                  showSummaryStrip: true,
                 ),
-              ),
+                error: (err, _) => Center(
+                  key: const ValueKey('reports_error'),
+                  child: Text(
+                    '${l10n.errorGeneric}: $err',
+                    style: TextStyle(color: semantic.diya),
+                  ),
+                ),
               data: (entries) {
                 final stats = VyavahaarStats.compute(
                   allEntries: entries,
@@ -291,12 +297,22 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     ? events.where((e) => e.id == _selectedEventId).firstOrNull
                     : null;
 
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: wide ? 1040 : 720),
-                    child: ListView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(
+                return VyavahaarRefreshWrapper(
+                  key: const ValueKey('reports_loaded'),
+                  onRefresh: () => runVyavahaarRefresh(() async {
+                    ref.invalidate(entriesListProvider(null));
+                    ref.invalidate(activeEventsListProvider);
+                    ref.invalidate(familyProfileProvider);
+                    await ref.read(entriesListProvider(null).future);
+                  }),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: wide ? 1040 : 720),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(
                         AppSpacing.md,
                         AppSpacing.md,
                         AppSpacing.md,
@@ -368,8 +384,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       ],
                     ),
                   ),
+                ),
                 );
               },
+            ),
             ),
     );
   }

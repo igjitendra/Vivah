@@ -9,6 +9,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../domain/entities/family_profile.dart';
 import '../../../app/app_providers.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../domain/family_relation_helper.dart';
 import 'widgets/add_edit_member_dialog.dart';
 
@@ -159,11 +160,15 @@ class FamilyProfileScreen extends ConsumerWidget {
           );
         },
       ),
-      body: profileAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.terracotta),
-        ),
-        error: (err, _) => Center(child: Text('Error: $err')),
+      body: VyavahaarReloadSwitcher(
+        child: profileAsync.when(
+          loading: () => const VyavahaarLoadingIndicator(
+            key: ValueKey('family_profile_loading'),
+          ),
+          error: (err, _) => Center(
+            key: const ValueKey('family_profile_error'),
+            child: Text('Error: $err'),
+          ),
         data: (famProfile) {
           if (famProfile.isEmpty) {
             return _EmptyFamilyProfileView(
@@ -175,9 +180,18 @@ class FamilyProfileScreen extends ConsumerWidget {
             );
           }
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 4, 18, 90),
-            children: [
+          return VyavahaarRefreshWrapper(
+            key: const ValueKey('family_profile_loaded'),
+            onRefresh: () => runVyavahaarRefresh(() async {
+              ref.invalidate(familyProfileProvider);
+              await ref.read(familyProfileProvider.future);
+            }),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 90),
+              children: [
               // 1. Hero Family Card
               _FamilyHeroCard(
                 profile: famProfile,
@@ -322,8 +336,10 @@ class FamilyProfileScreen extends ConsumerWidget {
                   ),
                 ),
             ],
+          ),
           );
         },
+      ),
       ),
     );
   }

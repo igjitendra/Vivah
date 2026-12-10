@@ -12,6 +12,7 @@ import '../../../app/app_providers.dart';
 import '../../../shared/widgets/direction_badge.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../reports/services/pdf_service.dart';
 import '../services/contacts_service.dart';
 
@@ -607,7 +608,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
         future: personFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator(color: primaryAccent));
+            return const VyavahaarLoadingIndicator();
           }
           final person = snapshot.data;
           if (person == null) {
@@ -615,7 +616,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
           }
 
           return entriesStream.when(
-            loading: () => Center(child: CircularProgressIndicator(color: primaryAccent)),
+            loading: () => const VyavahaarSkeletonList(itemCount: 4),
             error: (err, _) => Center(child: Text('${l10n.errorGeneric}: $err')),
             data: (allEntries) {
               final personEntries = allEntries
@@ -637,9 +638,20 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                 }
               }
 
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 40),
-                children: [
+              return VyavahaarRefreshWrapper(
+                onRefresh: () => runVyavahaarRefresh(() async {
+                  ref.invalidate(entriesListProvider(null));
+                  if (mounted) {
+                    setState(() => _refreshKey++);
+                  }
+                  await ref.read(entriesListProvider(null).future);
+                }),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 40),
+                  children: [
                   // Profile Header Card
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
@@ -1076,6 +1088,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                       );
                     }),
                 ],
+              ),
               );
             },
           );

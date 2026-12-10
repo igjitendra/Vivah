@@ -20,6 +20,7 @@ import '../../../app/app_providers.dart';
 import '../../../shared/widgets/direction_badge.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/express_button.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../people/services/contacts_service.dart';
 import '../../reports/services/pdf_service.dart';
 import '../../reports/services/csv_service.dart';
@@ -128,7 +129,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Tick
     return eventAsync.when(
       loading: () => Scaffold(
         backgroundColor: scaffoldBg,
-        body: Center(child: CircularProgressIndicator(color: primaryAccent)),
+        body: const VyavahaarLoadingIndicator(),
       ),
       error: (err, stack) => Scaffold(
         backgroundColor: scaffoldBg,
@@ -4962,7 +4963,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Tick
                 const Divider(height: 1),
                 Expanded(
                   child: peopleAsync.when(
-                    loading: () => const Center(child: CircularProgressIndicator()),
+                    loading: () => const VyavahaarSkeletonList(itemCount: 4),
                     error: (e, _) => Center(child: Text('त्रुटि: $e')),
                     data: (people) {
                       final sorted = [...people]..sort((a, b) => a.fullName.compareTo(b.fullName));
@@ -5217,7 +5218,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Tick
       useRootNavigator: true,
       useSafeArea: true,
       builder: (ctx) => peopleAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const VyavahaarSkeletonList(itemCount: 4),
         error: (e, _) => Center(child: Text('त्रुटि: $e')),
         data: (people) => ListView.builder(
           itemCount: people.length,

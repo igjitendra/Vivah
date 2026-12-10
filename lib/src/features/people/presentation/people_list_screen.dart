@@ -12,6 +12,7 @@ import '../../../domain/enums/transaction_enums.dart';
 import '../../../shared/widgets/empty_detail_pane.dart';
 import '../../../shared/widgets/express_squish.dart';
 import '../../../shared/widgets/profile_share_actions.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../../app/app_providers.dart';
 import 'person_detail_screen.dart';
 import 'widgets/contact_import_sheet.dart';
@@ -471,7 +472,7 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
                     const Divider(height: 18),
                     Flexible(
                       child: peopleAsync.when(
-                        loading: () => const Center(child: CircularProgressIndicator()),
+                        loading: () => const VyavahaarSkeletonRows(count: 3),
                         error: (err, _) => Text('${l10n.errorGeneric}: $err'),
                         data: (people) {
                           final members = people.where((p) => p.familyId == family.id).toList();
@@ -1248,6 +1249,16 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
     );
   }
 
+  Future<void> _handleRefreshPeopleAndFamilies() => runVyavahaarRefresh(() async {
+        ref.invalidate(activePeopleListProvider);
+        ref.invalidate(activeFamiliesListProvider);
+        ref.invalidate(entriesListProvider(null));
+        await Future.wait([
+          ref.read(activePeopleListProvider.future),
+          ref.read(activeFamiliesListProvider.future),
+        ]);
+      });
+
   Widget _buildPeopleTab({
     required AsyncValue<List<Person>> peopleAsync,
     required Map<String, ({int totalMila, int totalDiya, int count})> personStats,
@@ -1260,9 +1271,15 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
     required bool isDark,
     required AppLocalizations l10n,
   }) {
-    return peopleAsync.when(
-      loading: () => Center(child: CircularProgressIndicator(color: primaryAccent)),
-      error: (err, stack) => Center(child: Text('${l10n.errorGeneric}: $err', style: const TextStyle(color: Colors.red))),
+    return VyavahaarReloadSwitcher(
+      child: peopleAsync.when(
+        loading: () => const VyavahaarSkeletonList(
+          key: ValueKey('people_loading'),
+        ),
+        error: (err, stack) => Center(
+          key: const ValueKey('people_error'),
+          child: Text('${l10n.errorGeneric}: $err', style: const TextStyle(color: Colors.red)),
+        ),
       data: (people) {
         var filtered = people.where((p) {
           // Search
@@ -1322,7 +1339,10 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
         }
 
         if (filtered.isEmpty) {
-          return Center(
+          return VyavahaarRefreshWrapper(
+            key: const ValueKey('people_empty'),
+            ensureScrollable: true,
+            onRefresh: _handleRefreshPeopleAndFamilies,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: Column(
@@ -1353,14 +1373,20 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
           );
         }
 
-        return ListView.builder(
-          padding: EdgeInsets.only(
-            left: AppSpacing.md,
-            right: AppSpacing.md,
-            top: AppSpacing.md,
-            bottom: wide ? AppSpacing.md : AppSpacing.floatingTabBottomPadding + 20,
-          ),
-          itemCount: filtered.length,
+        return VyavahaarRefreshWrapper(
+          key: ValueKey('people_list_${_activeFilter.name}_${filtered.length}'),
+          onRefresh: _handleRefreshPeopleAndFamilies,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: EdgeInsets.only(
+              left: AppSpacing.md,
+              right: AppSpacing.md,
+              top: AppSpacing.md,
+              bottom: wide ? AppSpacing.md : AppSpacing.floatingTabBottomPadding + 20,
+            ),
+            itemCount: filtered.length,
           itemBuilder: (context, index) {
             final p = filtered[index];
             final isSelected = wide && _selectedPersonId == p.id;
@@ -1637,8 +1663,10 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
               ),
             );
           },
+        ),
         );
       },
+    ),
     );
   }
 
@@ -1660,9 +1688,15 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
       }
     }
 
-    return familiesAsync.when(
-      loading: () => Center(child: CircularProgressIndicator(color: primaryAccent)),
-      error: (err, stack) => Center(child: Text('${l10n.errorGeneric}: $err', style: const TextStyle(color: Colors.red))),
+    return VyavahaarReloadSwitcher(
+      child: familiesAsync.when(
+        loading: () => const VyavahaarSkeletonList(
+          key: ValueKey('families_loading'),
+        ),
+        error: (err, stack) => Center(
+          key: const ValueKey('families_error'),
+          child: Text('${l10n.errorGeneric}: $err', style: const TextStyle(color: Colors.red)),
+        ),
       data: (families) {
         final filtered = families.where((f) {
           if (_searchQuery.isEmpty) return true;
@@ -1672,7 +1706,10 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
         }).toList();
 
         if (filtered.isEmpty) {
-          return Center(
+          return VyavahaarRefreshWrapper(
+            key: const ValueKey('families_empty'),
+            ensureScrollable: true,
+            onRefresh: _handleRefreshPeopleAndFamilies,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: Column(
@@ -1695,14 +1732,20 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
           );
         }
 
-        return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.floatingTabBottomPadding + 20,
-          ),
-          itemCount: filtered.length,
+        return VyavahaarRefreshWrapper(
+          key: ValueKey('families_list_${filtered.length}'),
+          onRefresh: _handleRefreshPeopleAndFamilies,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.floatingTabBottomPadding + 20,
+            ),
+            itemCount: filtered.length,
           itemBuilder: (context, index) {
             final f = filtered[index];
             final memberCount = memberCounts[f.id] ?? 0;
@@ -1795,8 +1838,10 @@ class _PeopleListScreenState extends ConsumerState<PeopleListScreen> {
               ),
             );
           },
+        ),
         );
       },
+    ),
     );
   }
 }

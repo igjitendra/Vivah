@@ -11,6 +11,7 @@ import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../../shared/widgets/express_shapes.dart';
 import '../../../shared/widgets/express_squish.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../budget/presentation/budget_providers.dart';
 import 'archive_providers.dart';
 
@@ -643,36 +644,46 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
           ),
           const SizedBox(height: 6),
           Expanded(
-            child: filtered.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ExpressBlob(
-                          size: 64,
-                          color: semantic.cardSubtleBg,
-                          shape: ExpressShape.cookie,
-                          child: Icon(
-                            Icons.inventory_2_outlined,
-                            size: 28,
-                            color: semantic.textSecondary,
+            child: VyavahaarRefreshWrapper(
+              ensureScrollable: filtered.isEmpty,
+              onRefresh: () => runVyavahaarRefresh(() async {
+                _invalidateAllArchiveAndActiveProviders();
+                await ref.read(archivedEntriesProvider.future);
+              }),
+              child: VyavahaarReloadSwitcher(
+                child: filtered.isEmpty
+                    ? Column(
+                        key: ValueKey('archive_empty_${_activeFilter.name}'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ExpressBlob(
+                            size: 64,
+                            color: semantic.cardSubtleBg,
+                            shape: ExpressShape.cookie,
+                            child: Icon(
+                              Icons.inventory_2_outlined,
+                              size: 28,
+                              color: semantic.textSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.tr('Archive Empty', 'आर्काइव खाली है', 'آرکائیو خالی ہے'),
-                          style: ExpressType.titleMedium(
-                            color: semantic.textPrimary,
-                            weight: FontWeight.w700,
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.tr('Archive Empty', 'आर्काइव खाली है', 'آرکائیو خالی ہے'),
+                            style: ExpressType.titleMedium(
+                              color: semantic.textPrimary,
+                              weight: FontWeight.w700,
+                            ),
                           ),
+                        ],
+                      )
+                    : ListView.separated(
+                        key: ValueKey('archive_list_${_activeFilter.name}_${filtered.length}'),
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
                         ),
-                      ],
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, 6, AppSpacing.md, 32),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 6, AppSpacing.md, 32),
+                        itemCount: filtered.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final rec = filtered[index];
                       final (icon, tint, containerBg) = _styleForRecord(rec, semantic);
@@ -853,6 +864,8 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
                       );
                     },
                   ),
+                    ),
+            ),
           ),
         ],
       ),

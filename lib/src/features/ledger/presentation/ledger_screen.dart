@@ -9,6 +9,7 @@ import '../../../core/utils/responsive.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../shared/widgets/empty_detail_pane.dart';
 import '../../../shared/widgets/express_squish.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../../app/app_providers.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../entries/presentation/entry_detail_screen.dart';
@@ -125,7 +126,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                 Text(l10n.filterByEvent, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 const SizedBox(height: 6),
                 eventsAsync.when(
-                  loading: () => const LinearProgressIndicator(),
+                  loading: () => const VyavahaarRefreshingStrip(visible: true),
                   error: (err, _) => const SizedBox.shrink(),
                   data: (events) => DropdownButtonFormField<String?>(
                     value: tempEventId,
@@ -487,18 +488,22 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
 
           // 4. Transactions List View
           Expanded(
-            child: entriesAsync.when(
-              loading: () => Center(child: CircularProgressIndicator(color: primaryAccent)),
-              error: (err, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Text(
-                    '${l10n.errorGeneric}: $err',
-                    style: const TextStyle(color: AppColors.diyaRed),
-                    textAlign: TextAlign.center,
+            child: VyavahaarReloadSwitcher(
+              child: entriesAsync.when(
+                loading: () => const VyavahaarSkeletonList(
+                  key: ValueKey('ledger_loading'),
+                ),
+                error: (err, _) => Center(
+                  key: const ValueKey('ledger_error'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Text(
+                      '${l10n.errorGeneric}: $err',
+                      style: const TextStyle(color: AppColors.diyaRed),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
-              ),
               data: (entries) {
                 // Apply Search & Advanced Filters
                 var filtered = entries.where((e) {
@@ -546,8 +551,18 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                     break;
                 }
 
+                Future<void> handleRefresh() => runVyavahaarRefresh(() async {
+                      ref.invalidate(entriesListProvider(_selectedDirection));
+                      ref.invalidate(dashboardSummaryProvider);
+                      ref.invalidate(activeEventsListProvider);
+                      await ref.read(entriesListProvider(_selectedDirection).future);
+                    });
+
                 if (filtered.isEmpty) {
-                  return Center(
+                  return VyavahaarRefreshWrapper(
+                    key: const ValueKey('ledger_empty'),
+                    ensureScrollable: true,
+                    onRefresh: handleRefresh,
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.xl),
                       child: Column(
@@ -601,40 +616,48 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                   );
                 }
 
-                return ListView.builder(
-                  padding: EdgeInsets.only(
-                    left: AppSpacing.md,
-                    right: AppSpacing.md,
-                    top: AppSpacing.md,
-                    bottom: wide ? AppSpacing.md : AppSpacing.floatingTabBottomPadding + 20,
+                return VyavahaarRefreshWrapper(
+                  key: ValueKey('ledger_list_${_selectedDirection?.name ?? 'all'}_${filtered.length}'),
+                  onRefresh: handleRefresh,
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    padding: EdgeInsets.only(
+                      left: AppSpacing.md,
+                      right: AppSpacing.md,
+                      top: AppSpacing.md,
+                      bottom: wide ? AppSpacing.md : AppSpacing.floatingTabBottomPadding + 20,
+                    ),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final entry = filtered[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: _TransactionCard(
+                          entry: entry,
+                          cardBg: cardBg,
+                          cardBorder: cardBorder,
+                          searchBg: searchBg,
+                          textPrimary: textPrimary,
+                          textSecondary: textSecondary,
+                          isDark: isDark,
+                          l10n: l10n,
+                          isSelected: wide && _selectedEntryId == entry.id,
+                          onTap: () {
+                            if (wide) {
+                              setState(() => _selectedEntryId = entry.id);
+                            } else {
+                              widget.onOpenEntryDetail?.call(entry.id);
+                            }
+                          },
+                        ),
+                      );
+                    },
                   ),
-                  itemCount: filtered.length,
-                  itemBuilder: (context, index) {
-                    final entry = filtered[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: _TransactionCard(
-                        entry: entry,
-                        cardBg: cardBg,
-                        cardBorder: cardBorder,
-                        searchBg: searchBg,
-                        textPrimary: textPrimary,
-                        textSecondary: textSecondary,
-                        isDark: isDark,
-                        l10n: l10n,
-                        isSelected: wide && _selectedEntryId == entry.id,
-                        onTap: () {
-                          if (wide) {
-                            setState(() => _selectedEntryId = entry.id);
-                          } else {
-                            widget.onOpenEntryDetail?.call(entry.id);
-                          }
-                        },
-                      ),
-                    );
-                  },
                 );
               },
+            ),
             ),
           ),
         ],

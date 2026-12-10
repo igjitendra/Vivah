@@ -12,6 +12,7 @@ import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../data/database/app_database.dart';
 import '../../../shared/widgets/express_squish.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../data/live_notification_notifier.dart';
 
 enum _ReminderFilter { all, pending, todayOrOverdue, done }
@@ -1048,8 +1049,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting &&
               !snapshot.hasData) {
-            return Center(
-              child: CircularProgressIndicator(color: semantic.primary),
+            return const VyavahaarSkeletonList(
+              key: ValueKey('reminders_loading'),
             );
           }
 
@@ -1131,45 +1132,55 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 ),
               ),
               Expanded(
-                child: visible.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.notifications_none_rounded,
-                              size: 60,
-                              color: semantic.textSecondary.withValues(alpha: 0.45),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.noReminders,
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: semantic.textPrimary,
-                                fontWeight: FontWeight.w800,
+                child: VyavahaarRefreshWrapper(
+                  ensureScrollable: visible.isEmpty,
+                  onRefresh: () => runVyavahaarRefresh(() async {
+                    ref.invalidate(pendingRemindersCountProvider);
+                    if (mounted) setState(() {});
+                  }),
+                  child: VyavahaarReloadSwitcher(
+                    child: visible.isEmpty
+                        ? Column(
+                            key: ValueKey('reminders_empty_${_filter.name}'),
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.notifications_none_rounded,
+                                size: 60,
+                                color: semantic.textSecondary.withValues(alpha: 0.45),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              l10n.noRemindersSubtitle,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: semantic.textSecondary,
+                              const SizedBox(height: 12),
+                              Text(
+                                l10n.noReminders,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: semantic.textPrimary,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.noRemindersSubtitle,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: semantic.textSecondary,
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView.separated(
+                            key: ValueKey('reminders_list_${_filter.name}_${visible.length}'),
+                            physics: const AlwaysScrollableScrollPhysics(
+                              parent: BouncingScrollPhysics(),
                             ),
-                          ],
-                        ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.md,
-                          AppSpacing.sm,
-                          AppSpacing.md,
-                          90,
-                        ),
-                        itemCount: visible.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              AppSpacing.sm,
+                              AppSpacing.md,
+                              90,
+                            ),
+                            itemCount: visible.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           final item = visible[index];
                           final isOverdue = !item.isCompleted &&
@@ -1362,6 +1373,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                           );
                         },
                       ),
+                        ),
+                ),
               ),
             ],
           );

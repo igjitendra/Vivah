@@ -13,6 +13,7 @@ import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../../shared/widgets/empty_detail_pane.dart';
 import '../../../shared/widgets/express_squish.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../../app/app_providers.dart';
 import 'event_detail_screen.dart';
 import 'widgets/event_banner_widget.dart';
@@ -348,14 +349,19 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
 
         // Main Content: List or Calendar
         Expanded(
-          child: eventsAsync.when(
-            loading: () => Center(child: CircularProgressIndicator(color: primaryAccent)),
-            error: (err, stack) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Text('${l10n.errorGeneric}: $err', style: const TextStyle(color: Colors.red)),
+          child: VyavahaarReloadSwitcher(
+            child: eventsAsync.when(
+              loading: () => const VyavahaarSkeletonList(
+                key: ValueKey('events_loading'),
+                showSummaryStrip: true,
               ),
-            ),
+              error: (err, stack) => Center(
+                key: const ValueKey('events_error'),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Text('${l10n.errorGeneric}: $err', style: const TextStyle(color: Colors.red)),
+                ),
+              ),
             data: (allEvents) {
               // Apply Filter
               var filtered = allEvents.where((e) {
@@ -444,9 +450,22 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                 );
               }
 
+              Future<void> handleRefresh() => runVyavahaarRefresh(() async {
+                    final targetProvider = _activeFilter == EventFilter.archived
+                        ? archivedEventsListProvider
+                        : activeEventsListProvider;
+                    ref.invalidate(targetProvider);
+                    ref.invalidate(entriesListProvider(null));
+                    ref.invalidate(dashboardSummaryProvider);
+                    await ref.read(targetProvider.future);
+                  });
+
               // List View
               if (filtered.isEmpty) {
-                return Center(
+                return VyavahaarRefreshWrapper(
+                  key: const ValueKey('events_empty'),
+                  ensureScrollable: true,
+                  onRefresh: handleRefresh,
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.xl),
                     child: Column(
@@ -490,45 +509,53 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
                 }
               }
 
-              return ListView.builder(
-                padding: EdgeInsets.only(
-                  left: AppSpacing.md,
-                  right: AppSpacing.md,
-                  top: AppSpacing.sm,
-                  bottom: wide ? AppSpacing.md : AppSpacing.floatingTabBottomPadding + 20,
-                ),
-                itemCount: filtered.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return _buildFilteredSummaryStrip(
-                      count: filtered.length,
-                      totalMila: totalFilteredMila,
-                      totalDiya: totalFilteredDiya,
+              return VyavahaarRefreshWrapper(
+                key: ValueKey('events_list_${_activeFilter.name}_${filtered.length}'),
+                onRefresh: handleRefresh,
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: EdgeInsets.only(
+                    left: AppSpacing.md,
+                    right: AppSpacing.md,
+                    top: AppSpacing.sm,
+                    bottom: wide ? AppSpacing.md : AppSpacing.floatingTabBottomPadding + 20,
+                  ),
+                  itemCount: filtered.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return _buildFilteredSummaryStrip(
+                        count: filtered.length,
+                        totalMila: totalFilteredMila,
+                        totalDiya: totalFilteredDiya,
+                        cardBg: cardBg,
+                        cardBorder: cardBorder,
+                        textPrimary: textPrimary,
+                        textSecondary: textSecondary,
+                        semantic: semantic,
+                        l10n: l10n,
+                      );
+                    }
+                    final ev = filtered[index - 1];
+                    return _buildEventCard(
+                      ev: ev,
+                      wide: wide,
                       cardBg: cardBg,
                       cardBorder: cardBorder,
+                      primaryAccent: primaryAccent,
                       textPrimary: textPrimary,
                       textSecondary: textSecondary,
-                      semantic: semantic,
+                      isDark: isDark,
                       l10n: l10n,
+                      semantic: semantic,
+                      stats: eventStats[ev.id],
                     );
-                  }
-                  final ev = filtered[index - 1];
-                  return _buildEventCard(
-                    ev: ev,
-                    wide: wide,
-                    cardBg: cardBg,
-                    cardBorder: cardBorder,
-                    primaryAccent: primaryAccent,
-                    textPrimary: textPrimary,
-                    textSecondary: textSecondary,
-                    isDark: isDark,
-                    l10n: l10n,
-                    semantic: semantic,
-                    stats: eventStats[ev.id],
-                  );
-                },
+                  },
+                ),
               );
             },
+          ),
           ),
         ),
       ],

@@ -14,6 +14,7 @@ import '../../../shared/widgets/express_button.dart';
 import '../../../shared/widgets/express_settings_kit.dart';
 import '../../../shared/widgets/express_shapes.dart';
 import '../../../shared/widgets/express_squish.dart';
+import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../printing/data/printer_settings_notifier.dart';
 import '../../printing/presentation/thermal_print_sheet.dart';
 import '../../printing/services/thermal_receipt_service.dart';
@@ -273,7 +274,7 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
       loading: () => Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(title: Text(l10n.budgetPlannerTitle)),
-        body: Center(child: CircularProgressIndicator(color: semantic.primary)),
+        body: const VyavahaarSkeletonList(showSummaryStrip: true),
       ),
       error: (err, _) => Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
@@ -387,12 +388,19 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
           ),
           body: Stack(
             children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 820),
-                  child: ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(
+              VyavahaarRefreshWrapper(
+                onRefresh: () => runVyavahaarRefresh(() async {
+                  ref.invalidate(budgetDashboardProvider);
+                  await ref.read(budgetDashboardProvider.future);
+                }),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 820),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(
                       18,
                       2,
                       18,
@@ -640,6 +648,7 @@ class _BudgetHubScreenState extends ConsumerState<BudgetHubScreen> {
                     ],
                   ),
                 ),
+              ),
               ),
 
               // Floating Split Pill Quick-Entry Dock

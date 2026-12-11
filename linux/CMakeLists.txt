@@ -46,6 +46,10 @@ set_target_properties(${BINARY_NAME}
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/intermediates_do_not_run"
 )
 
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wno-deprecated-literal-operator)
+endif()
+
 include(flutter/generated_plugins.cmake)
 
 set(BUILD_BUNDLE_DIR "${PROJECT_BINARY_DIR}/bundle")

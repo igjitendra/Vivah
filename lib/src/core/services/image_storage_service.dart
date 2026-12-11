@@ -125,7 +125,10 @@ class ImageStorageService {
   static Future<ImageSource?> showSourcePickerSheet({
     required BuildContext context,
     required AppLocalizations l10n,
-  }) {
+  }) async {
+    if (!supportsMobileCamera) {
+      return ImageSource.gallery;
+    }
     final theme = Theme.of(context);
     return showModalBottomSheet<ImageSource>(
       context: context,

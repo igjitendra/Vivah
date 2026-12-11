@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import 'theme/app_theme.dart';
 import '../core/constants/app_strings.dart';
 import '../core/services/native_platform_service.dart';
 import '../core/services/widget_sync_service.dart';
+import '../core/utils/platform_capabilities.dart';
 import '../core/theme/theme_notifier.dart';
 import '../core/theme/ui_preferences_notifier.dart';
 import '../core/localization/locale_notifier.dart';
@@ -113,6 +116,19 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
       case AppShortcut.escape:
         if (appRouter.canPop()) appRouter.pop();
         break;
+      case AppShortcut.refresh:
+        HapticFeedback.lightImpact();
+        ref.invalidate(dashboardSummaryProvider);
+        ref.invalidate(entriesListProvider(null));
+        ref.invalidate(activeEventsListProvider);
+        ref.invalidate(activePeopleListProvider);
+        ref.invalidate(activeFamiliesListProvider);
+        ref.invalidate(familyProfileProvider);
+        ref.invalidate(pendingRemindersCountProvider);
+        break;
+      case AppShortcut.toggleFullscreen:
+        DesktopWindowService.toggleFullscreen();
+        break;
     }
   }
 
@@ -129,6 +145,9 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
     return MaterialApp.router(
       title: activeLocale.languageCode == 'en' ? AppStrings.appNameEnglish : AppStrings.appName,
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: PointerDeviceKind.values.toSet(),
+      ),
       themeMode: themeState.themeMode,
       theme: AppTheme.fromPalette(themeState.lightPalette, locale: activeLocale),
       darkTheme: AppTheme.fromPalette(themeState.darkPalette, locale: activeLocale),

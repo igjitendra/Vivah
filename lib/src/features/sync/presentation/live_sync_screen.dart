@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_semantic_colors.dart';
+import '../../../core/utils/platform_capabilities.dart';
 import '../services/local_sync_notifier.dart';
 
 /// Offline multi-device live sync screen:
@@ -709,15 +710,25 @@ class _QrSyncScannerSheet extends StatefulWidget {
 }
 
 class _QrSyncScannerSheetState extends State<_QrSyncScannerSheet> {
-  final MobileScannerController _controller = MobileScannerController(
-    detectionSpeed: DetectionSpeed.normal,
-    formats: const [BarcodeFormat.qrCode],
-  );
+  MobileScannerController? _controller;
+  final TextEditingController _pasteCtrl = TextEditingController();
   bool _handled = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (PlatformCapabilities.supportsCameraQrScanner) {
+      _controller = MobileScannerController(
+        detectionSpeed: DetectionSpeed.normal,
+        formats: const [BarcodeFormat.qrCode],
+      );
+    }
+  }
+
+  @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
+    _pasteCtrl.dispose();
     super.dispose();
   }
 
@@ -735,6 +746,89 @@ class _QrSyncScannerSheetState extends State<_QrSyncScannerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
+    if (controller == null) {
+      final semantic = AppSemanticColors.of(context);
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.title,
+                    style: TextStyle(
+                      color: semantic.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _pasteCtrl,
+              maxLines: 3,
+              minLines: 2,
+              decoration: InputDecoration(
+                hintText: 'ws://192.168.x.x:port or Sync QR text',
+                filled: true,
+                fillColor: semantic.cardSubtleBg,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: semantic.cardBorder),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final data = await Clipboard.getData(Clipboard.kTextPlain);
+                      final txt = data?.text?.trim() ?? '';
+                      if (txt.isNotEmpty) {
+                        _pasteCtrl.text = txt;
+                      }
+                    },
+                    icon: const Icon(Icons.content_paste_rounded, size: 18),
+                    label: const Text('Paste'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      final val = _pasteCtrl.text.trim();
+                      if (val.isNotEmpty) {
+                        Navigator.of(context).pop(val);
+                      }
+                    },
+                    icon: const Icon(Icons.link_rounded, size: 18),
+                    label: const Text('Connect'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     final height = MediaQuery.sizeOf(context).height * 0.72;
     return SizedBox(
       height: height,
@@ -756,7 +850,7 @@ class _QrSyncScannerSheetState extends State<_QrSyncScannerSheet> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => _controller.toggleTorch(),
+                  onPressed: () => controller.toggleTorch(),
                   icon: const Icon(Icons.flash_on_rounded, color: Colors.white),
                 ),
                 IconButton(
@@ -768,7 +862,7 @@ class _QrSyncScannerSheetState extends State<_QrSyncScannerSheet> {
           ),
           Expanded(
             child: MobileScanner(
-              controller: _controller,
+              controller: controller,
               onDetect: _onDetect,
             ),
           ),

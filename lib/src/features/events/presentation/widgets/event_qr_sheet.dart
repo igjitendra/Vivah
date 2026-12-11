@@ -6,12 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/services/event_qr_service.dart';
 import '../../../../core/theme/app_semantic_colors.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../core/utils/desktop_share_helper.dart';
 import '../../../../domain/entities/entities.dart';
 import '../../../../shared/widgets/express_button.dart';
 
@@ -91,8 +91,10 @@ class _EventQrSheetState extends State<EventQrSheet> {
         )
         ..writeln(l10n.qrShareHint);
 
-      await Share.shareXFiles(
-        [XFile(file.path)],
+      await DesktopShareHelper.shareOrSaveFile(
+        file,
+        context: context,
+        dialogTitle: 'Save Event QR Card',
         text: shareCaption.toString().trim(),
       );
     } catch (err) {

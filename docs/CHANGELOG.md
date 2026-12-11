@@ -5,6 +5,21 @@
 
 ---
 
+## [1.4.38] — 2026-12-11
+
+### Added & Fixed (PC Desktop Software: Windows, Linux, macOS)
+- **Native Desktop Runners Cleanup (`windows/`, `linux/`, `macos/`):**
+  - Removed broken template `../desktop/scenes` CMake install steps from `windows/CMakeLists.txt` and `linux/CMakeLists.txt` and fixed Linux icon bundle path (`assets/brand/vyavahaar-icon-512.png`).
+  - Removed unused `video_scene` / `gstreamer-1.0` template bindings from `linux/runner/`, updated window titles & metadata (`Vyavahaar`, `Vyavahaar.exe`, `ProCSC Tools`), aligned `vyavahaar/window` fullscreen channel, and updated `windows/installer.iss`.
+- **Desktop Compatibility Layer (`platform_capabilities.dart`, `desktop_share_helper.dart`):**
+  - Added Desktop QR/Code & File Importer fallbacks inside `EventQrScannerScreen` and `LiveSyncScreen` (`_QrSyncScannerSheet`) when running on Windows/Linux PC without mobile camera support.
+  - Routed all file/text exports (`BackupService`, `CsvService`, `ContactsService`, `ThermalReceiptService`, `ShareReportCard`, `VyavahaarQrShareSheet`, `EventQrSheet`, `ProfileShareActions`, `EntryDetailScreen`, `PeopleOrganizeTab`, `EventDetailScreen`) through `DesktopShareHelper` for native PC `Save As` file dialogs & clipboard copy, and updated `ImageStorageService` to open PC file picker directly.
+  - Added desktop keyboard shortcuts `Ctrl/Cmd + R` / `F5` (Refresh Data) and `F11` (Fullscreen Window) plus mouse/trackpad drag scrolling in `VyavahaarApp`.
+- **Desktop CI/CD Build Workflow (`.github/workflows/build-desktop.yml`):**
+  - Added automated multi-OS GitHub Actions workflow building **Windows x64** (`Vyavahaar-windows-x64-setup.exe` via Inno Setup + `Vyavahaar-windows-x64-portable.zip`), **Linux x64** (`Vyavahaar-linux-x64.tar.gz`), and **macOS** (`Vyavahaar-macos.zip`), publishing binaries to GitHub Releases on version tags (`v*`).
+
+---
+
 ## [1.4.37] — 2026-12-10
 
 ### Added & Improved

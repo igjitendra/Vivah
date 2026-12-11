@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/utils/desktop_share_helper.dart';
 import '../../../domain/entities/entities.dart';
 
 /// Comprehensive Offline Service for Phone Contacts Import, vCard Parsing,
@@ -328,8 +328,9 @@ class ContactsService {
     final file = File('${tempDir.path}/$fileName');
     await file.writeAsString(buffer.toString());
 
-    await Share.shareXFiles(
-      [XFile(file.path)],
+    await DesktopShareHelper.shareOrSaveFile(
+      file,
+      dialogTitle: 'Save Contacts (vCard)',
       subject: 'व्यवहार संपर्क सूची (vCard)',
       text: '${people.length} संपर्क व्यवहार ऐप से निर्यात किए गए।',
     );
@@ -388,8 +389,9 @@ class ContactsService {
     final file = File('${tempDir.path}/$fileName');
     await file.writeAsString(csvContent);
 
-    await Share.shareXFiles(
-      [XFile(file.path)],
+    await DesktopShareHelper.shareOrSaveFile(
+      file,
+      dialogTitle: 'Save Contacts (CSV)',
       subject: 'व्यवहार संपर्क सूची (CSV)',
       text: '${people.length} संपर्क व्यवहार ऐप से CSV में निर्यात किए गए।',
     );
@@ -482,7 +484,7 @@ class ContactsService {
     }
     buffer.writeln('\n— व्यवहार (Vyavahaar) डिजिटल फैमिली लेजर');
 
-    await Share.share(
+    await DesktopShareHelper.shareOrCopyText(
       buffer.toString(),
       subject: 'संपर्क: ${p.fullName}',
     );

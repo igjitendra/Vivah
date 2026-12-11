@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:csv/csv.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/utils/desktop_share_helper.dart';
 import '../../../domain/entities/entities.dart';
 
 /// Service for generating Excel-compatible CSV exports with UTF-8 BOM
@@ -66,8 +66,12 @@ class CsvService {
     return file;
   }
 
-  /// Share CSV file via native share sheet
+  /// Share CSV file via native share sheet (or native Save As on Desktop)
   static Future<void> shareCsv(File file, {String? shareText}) async {
-    await Share.shareXFiles([XFile(file.path)], text: shareText ?? 'Vyavahaar CSV Ledger');
+    await DesktopShareHelper.shareOrSaveFile(
+      file,
+      dialogTitle: 'Save Vyavahaar CSV Ledger',
+      text: shareText ?? 'Vyavahaar CSV Ledger',
+    );
   }
 }

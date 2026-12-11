@@ -6,7 +6,6 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
-#include "video_scene.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -51,12 +50,13 @@ static void set_window_icon(GtkWindow* window) {
   }
   g_autofree gchar* directory = g_path_get_dirname(executable);
   g_autofree gchar* icon = g_build_filename(
-      directory, "data", "flutter_assets", "assets", "icon.png", nullptr);
+      directory, "data", "flutter_assets", "assets", "brand",
+      "vyavahaar-icon-512.png", nullptr);
   gtk_window_set_icon_from_file(window, icon, nullptr);
 }
 
 static gchar* window_state_path() {
-  return g_build_filename(g_get_user_config_dir(), "streak", "window.ini",
+  return g_build_filename(g_get_user_config_dir(), "vyavahaar", "window.ini",
                           nullptr);
 }
 
@@ -170,12 +170,11 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
-  video_scene_register(view);
 
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   self->window_channel = fl_method_channel_new(
       fl_engine_get_binary_messenger(fl_view_get_engine(view)),
-      "streak/window", FL_METHOD_CODEC(codec));
+      "vyavahaar/window", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       self->window_channel, window_method_call, window, nullptr);
 

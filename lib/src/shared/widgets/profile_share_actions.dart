@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/profile_qr_service.dart';
 import '../../core/theme/app_semantic_colors.dart';
 import '../../core/utils/currency_utils.dart';
+import '../../core/utils/desktop_share_helper.dart';
 import '../../domain/entities/entities.dart';
 import '../../features/people/services/contacts_service.dart';
 import 'vyavahaar_qr_share_sheet.dart';
@@ -54,7 +54,11 @@ class ProfileShareActions {
       secondaryActionIcon: Icons.text_snippet_outlined,
       onSecondaryAction: () async {
         await Clipboard.setData(ClipboardData(text: formattedText));
-        await Share.share(formattedText, subject: cardTitle);
+        await DesktopShareHelper.shareOrCopyText(
+          formattedText,
+          context: context,
+          subject: cardTitle,
+        );
       },
     );
   }
@@ -290,7 +294,11 @@ class ProfileShareActions {
                     ];
                     buf.writeln('${i + 1}. ${p.displayName}${details.isNotEmpty ? " (${details.join(" • ")})" : ""}');
                   }
-                  Share.share(buf.toString().trim(), subject: '${selectedPeople.length} ${l10n.tabPeople}');
+                  DesktopShareHelper.shareOrCopyText(
+                    buf.toString().trim(),
+                    context: context,
+                    subject: '${selectedPeople.length} ${l10n.tabPeople}',
+                  );
                 },
               ),
               ListTile(
@@ -312,7 +320,11 @@ class ProfileShareActions {
                     final diya = CurrencyUtils.formatPaise(st?.totalDiya ?? 0);
                     buf.writeln('${i + 1}. ${p.displayName} — ${l10n.received}: $mila | ${l10n.given}: $diya');
                   }
-                  Share.share(buf.toString().trim(), subject: l10n.appName);
+                  DesktopShareHelper.shareOrCopyText(
+                    buf.toString().trim(),
+                    context: context,
+                    subject: l10n.appName,
+                  );
                 },
               ),
               ListTile(

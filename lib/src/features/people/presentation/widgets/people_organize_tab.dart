@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/app_providers.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_semantic_colors.dart';
+import '../../../../core/utils/desktop_share_helper.dart';
 import '../../../../domain/entities/entities.dart';
 import '../../data/people_organizer_repository.dart';
 
@@ -664,7 +664,7 @@ class _PeopleOrganizeTabState extends ConsumerState<PeopleOrganizeTab> {
       title: title,
       orderedPeople: list,
     );
-    Share.share(text, subject: title);
+    DesktopShareHelper.shareOrCopyText(text, context: context, subject: title);
   }
 
   @override
@@ -996,7 +996,7 @@ class _PeopleOrganizeTabState extends ConsumerState<PeopleOrganizeTab> {
                               for (final i in f.items) i.personId: i.stopNote,
                             },
                           );
-                          Share.share(txt, subject: f.name);
+                          DesktopShareHelper.shareOrCopyText(txt, context: context, subject: f.name);
                         },
                       ),
                     ],

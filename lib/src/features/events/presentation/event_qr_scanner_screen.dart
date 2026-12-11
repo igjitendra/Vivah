@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +15,7 @@ import '../../../core/services/profile_qr_service.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/app_nav_utils.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/platform_capabilities.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../../shared/widgets/express_button.dart';
@@ -26,22 +29,26 @@ class EventQrScannerScreen extends ConsumerStatefulWidget {
 }
 
 class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
-  late final MobileScannerController _controller;
+  MobileScannerController? _controller;
+  final TextEditingController _desktopCodeCtrl = TextEditingController();
   bool _isProcessingScan = false;
   DateTime? _lastInvalidToastAt;
 
   @override
   void initState() {
     super.initState();
-    _controller = MobileScannerController(
-      detectionSpeed: DetectionSpeed.normal,
-      formats: const [BarcodeFormat.qrCode],
-    );
+    if (PlatformCapabilities.supportsCameraQrScanner) {
+      _controller = MobileScannerController(
+        detectionSpeed: DetectionSpeed.normal,
+        formats: const [BarcodeFormat.qrCode],
+      );
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
+    _desktopCodeCtrl.dispose();
     super.dispose();
   }
 
@@ -56,7 +63,8 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
   }
 
   Future<void> _pickAndAnalyzeGalleryImage() async {
-    if (_isProcessingScan || !mounted) return;
+    final controller = _controller;
+    if (controller == null || _isProcessingScan || !mounted) return;
     setState(() => _isProcessingScan = true);
 
     try {
@@ -67,7 +75,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
         return;
       }
 
-      final capture = await _controller.analyzeImage(path);
+      final capture = await controller.analyzeImage(path);
       final rawValue = capture?.barcodes
           .map((b) => b.rawValue)
           .firstWhere((v) => v != null && v.trim().isNotEmpty, orElse: () => null);
@@ -111,7 +119,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
 
     // Pause live camera while user reviews the preview sheet
     try {
-      await _controller.stop();
+      await _controller?.stop();
     } catch (_) {}
 
     if (!mounted) return;
@@ -224,8 +232,44 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
     // User dismissed preview sheet -> resume scanning
     _isProcessingScan = false;
     try {
-      await _controller.start();
+      await _controller?.start();
     } catch (_) {}
+  }
+
+  Future<void> _pasteFromClipboardAndSubmit() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text?.trim() ?? '';
+    if (text.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.invalidVyavahaarQr)),
+        );
+      }
+      return;
+    }
+    _desktopCodeCtrl.text = text;
+    await _processRawQrString(text);
+  }
+
+  Future<void> _pickDesktopQrTextFile() async {
+    try {
+      final res = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['txt', 'json', 'vyavahaar'],
+      );
+      final path = res?.files.singleOrNull?.path;
+      if (path == null || path.isEmpty) return;
+      final content = await File(path).readAsString();
+      if (content.trim().isEmpty) return;
+      _desktopCodeCtrl.text = content.trim();
+      await _processRawQrString(content.trim());
+    } catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${context.l10n.errorGeneric}: $err')),
+        );
+      }
+    }
   }
 
   void _showInvalidQrFeedback() {
@@ -249,6 +293,134 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
     final theme = Theme.of(context);
     final semantic = AppSemanticColors.of(context);
     final l10n = context.l10n;
+    final controller = _controller;
+
+    if (controller == null) {
+      return Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        appBar: AppBar(
+          title: Text(l10n.scanVyavahaarQr),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => AppNavUtils.safePop(context),
+          ),
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: semantic.cardBg,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: semantic.cardBorder),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: semantic.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(
+                            Icons.qr_code_2_rounded,
+                            color: semantic.primary,
+                            size: 26,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.scanVyavahaarQr,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: semantic.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                l10n.isEnglish
+                                    ? 'Paste a shared Vyavahaar QR link/code or import from file on PC'
+                                    : 'PC पर शेयर किया गया Vyavahaar QR कोड/लिंक पेस्ट करें या फ़ाइल चुनें',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: semantic.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: _desktopCodeCtrl,
+                      maxLines: 4,
+                      minLines: 3,
+                      decoration: InputDecoration(
+                        hintText: 'vyavahaar://event/... or JSON payload',
+                        filled: true,
+                        fillColor: semantic.cardSubtleBg,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: semantic.cardBorder),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ExpressButton(
+                            label: l10n.isEnglish ? 'Paste & Open' : 'पेस्ट करके खोलें',
+                            icon: Icons.content_paste_go_rounded,
+                            tone: ExpressTone.tonal,
+                            expand: true,
+                            isLoading: _isProcessingScan,
+                            onPressed: _pasteFromClipboardAndSubmit,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ExpressButton(
+                            label: l10n.isEnglish ? 'Import Code' : 'कोड खोलें',
+                            icon: Icons.check_circle_outline_rounded,
+                            tone: ExpressTone.filled,
+                            expand: true,
+                            isLoading: _isProcessingScan,
+                            onPressed: () =>
+                                _processRawQrString(_desktopCodeCtrl.text.trim()),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _isProcessingScan ? null : _pickDesktopQrTextFile,
+                      icon: const Icon(Icons.folder_open_rounded, size: 18),
+                      label: Text(
+                        l10n.isEnglish
+                            ? 'Open QR Code File (.txt / .json)'
+                            : 'QR फ़ाइल चुनें (.txt / .json)',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.overlayStyleFor(
@@ -262,7 +434,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
         children: [
           // Live Camera Viewfinder
           MobileScanner(
-            controller: _controller,
+            controller: controller,
             tapToFocus: true,
             onDetect: _handleBarcodeCapture,
             errorBuilder: (ctx, error) => _CameraErrorFallback(
@@ -270,7 +442,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
               semantic: semantic,
               l10n: l10n,
               onPickFromGallery: _pickAndAnalyzeGalleryImage,
-              onRetryCamera: () => _controller.start(),
+              onRetryCamera: () => controller.start(),
             ),
           ),
 
@@ -327,7 +499,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     ValueListenableBuilder<MobileScannerState>(
-                      valueListenable: _controller,
+                      valueListenable: controller,
                       builder: (context, state, _) {
                         final torchOn = state.torchState == TorchState.on;
                         return Row(
@@ -340,7 +512,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
                                 color: torchOn ? semantic.heroHighlight : semantic.onHero,
                                 bgColor: semantic.heroStart.withValues(alpha: 0.72),
                                 borderColor: semantic.onHero.withValues(alpha: 0.22),
-                                onTap: () => _controller.toggleTorch(),
+                                onTap: () => controller.toggleTorch(),
                               ),
                             const SizedBox(width: 8),
                             _ScannerCircleButton(
@@ -349,7 +521,7 @@ class _EventQrScannerScreenState extends ConsumerState<EventQrScannerScreen> {
                               color: semantic.onHero,
                               bgColor: semantic.heroStart.withValues(alpha: 0.72),
                               borderColor: semantic.onHero.withValues(alpha: 0.22),
-                              onTap: () => _controller.switchCamera(),
+                              onTap: () => controller.switchCamera(),
                             ),
                           ],
                         );

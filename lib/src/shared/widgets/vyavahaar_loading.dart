@@ -288,11 +288,11 @@ class VyavahaarSkeletonRows extends StatelessWidget {
         children: List.generate(count, (i) {
           return Padding(
             padding: EdgeInsets.only(bottom: i == count - 1 ? 0 : 10),
-            child: Row(
+            child: const Row(
               children: [
-                const _SkeletonBox(width: 34, height: 34, radius: 10),
-                const SizedBox(width: 10),
-                const Expanded(
+                _SkeletonBox(width: 34, height: 34, radius: 10),
+                SizedBox(width: 10),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -302,8 +302,8 @@ class VyavahaarSkeletonRows extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                const _SkeletonBox(width: 48, height: 16, radius: 8),
+                SizedBox(width: 8),
+                _SkeletonBox(width: 48, height: 16, radius: 8),
               ],
             ),
           );

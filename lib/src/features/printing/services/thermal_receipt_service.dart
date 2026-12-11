@@ -12,11 +12,11 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:printing/printing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/desktop_share_helper.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../budget/domain/budget_models.dart';
@@ -796,8 +796,9 @@ class ThermalReceiptService {
     final dir = await getTemporaryDirectory();
     final file = File(p.join(dir.path, 'vyavahaar_${receipt.docId}.png'));
     await file.writeAsBytes(pngBytes, flush: true);
-    await Share.shareXFiles(
-      [XFile(file.path)],
+    await DesktopShareHelper.shareOrSaveFile(
+      file,
+      dialogTitle: 'Save Receipt Image',
       text: '${receipt.familyHeader} • ${receipt.title} (${receipt.primaryValue})',
     );
   }
@@ -813,8 +814,9 @@ class ThermalReceiptService {
     final dir = await getTemporaryDirectory();
     final file = File(p.join(dir.path, 'vyavahaar_${receipt.docId}.pdf'));
     await file.writeAsBytes(pdfBytes, flush: true);
-    await Share.shareXFiles(
-      [XFile(file.path)],
+    await DesktopShareHelper.shareOrSaveFile(
+      file,
+      dialogTitle: 'Save Receipt PDF',
       text: '${receipt.familyHeader} • ${receipt.title}',
     );
   }

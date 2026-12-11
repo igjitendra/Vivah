@@ -7,7 +7,7 @@ class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
-    self.title = "Streak"
+    self.title = "व्यवहार (Vyavahaar)"
     self.minSize = NSSize(width: 360, height: 560)
     self.collectionBehavior.insert(.fullScreenPrimary)
 
@@ -21,12 +21,12 @@ class MainFlutterWindow: NSWindow {
       height: height
     )
     self.setFrame(frame, display: true)
-    self.setFrameAutosaveName("StreakMainWindow")
+    self.setFrameAutosaveName("VyavahaarMainWindow")
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
     let channel = FlutterMethodChannel(
-      name: "streak/window",
+      name: "vyavahaar/window",
       binaryMessenger: flutterViewController.engine.binaryMessenger
     )
     channel.setMethodCallHandler { [weak self] call, result in

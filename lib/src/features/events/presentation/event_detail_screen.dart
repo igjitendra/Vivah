@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 import 'package:printing/printing.dart';
@@ -14,6 +13,7 @@ import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/app_nav_utils.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/desktop_share_helper.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../../app/app_providers.dart';
@@ -3180,15 +3180,11 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> with Tick
   Future<void> _shareOrCopyPersonalizedInvite(Event event, EventGuest guest) async {
     final inviteText = _buildPersonalizedInviteText(event, guest);
     await Clipboard.setData(ClipboardData(text: inviteText));
-    try {
-      await Share.share(inviteText);
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${guest.name} के लिए व्यक्तिगत निमंत्रण कॉपी किया गया')),
-        );
-      }
-    }
+    await DesktopShareHelper.shareOrCopyText(
+      inviteText,
+      context: context,
+      copiedMessage: '${guest.name} के लिए व्यक्तिगत निमंत्रण कॉपी किया गया',
+    );
   }
 
   Future<void> _sendWhatsAppInviteToGuest(Event event, EventGuest guest) async {

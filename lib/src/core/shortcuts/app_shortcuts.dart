@@ -12,6 +12,8 @@ enum AppShortcut {
   settings,
   shortcutsHelp,
   escape,
+  refresh,
+  toggleFullscreen,
 }
 
 /// PC Desktop Keyboard Shortcuts Service directly adapted from InlitX/streak
@@ -60,6 +62,18 @@ class AppShortcuts {
     // F1 or Ctrl+/ -> Shortcuts Help
     if (key == LogicalKeyboardKey.f1 || (primary && key == LogicalKeyboardKey.slash)) {
       _dispatch(AppShortcut.shortcutsHelp);
+      return true;
+    }
+
+    // F11 -> Toggle Desktop Fullscreen
+    if (key == LogicalKeyboardKey.f11 && !primary && !alt) {
+      _dispatch(AppShortcut.toggleFullscreen);
+      return true;
+    }
+
+    // F5 or Ctrl/Cmd + R -> Refresh Current Data
+    if (key == LogicalKeyboardKey.f5 || (primary && !alt && key == LogicalKeyboardKey.keyR)) {
+      _dispatch(AppShortcut.refresh);
       return true;
     }
 

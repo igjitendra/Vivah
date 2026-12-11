@@ -2,13 +2,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/image_storage_service.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/desktop_share_helper.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../../app/app_providers.dart';
@@ -356,7 +356,11 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
                                   if (entry.notes != null && entry.notes!.trim().isNotEmpty) {
                                     buf.writeln(entry.notes!.trim());
                                   }
-                                  Share.share(buf.toString().trim(), subject: l10n.appName);
+                                  DesktopShareHelper.shareOrCopyText(
+                                    buf.toString().trim(),
+                                    context: context,
+                                    subject: l10n.appName,
+                                  );
                                 },
                               ),
                               IconButton(

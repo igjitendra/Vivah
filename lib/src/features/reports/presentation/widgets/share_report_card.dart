@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_semantic_colors.dart';
 import '../../../../core/utils/currency_utils.dart';
+import '../../../../core/utils/desktop_share_helper.dart';
 import '../../../../domain/entities/entities.dart';
 import '../../../../shared/widgets/express_button.dart';
 import '../../data/vyavahaar_stats.dart';
@@ -57,8 +57,10 @@ class _ShareReportSummaryCardState extends State<ShareReportSummaryCard> {
       await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
 
       final l10n = context.l10n;
-      await Share.shareXFiles(
-        [XFile(file.path)],
+      await DesktopShareHelper.shareOrSaveFile(
+        file,
+        context: context,
+        dialogTitle: 'Save Vyavahaar Report Card',
         text: '${l10n.appName} — ${widget.periodLabel}',
       );
     } catch (err) {

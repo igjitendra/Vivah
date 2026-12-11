@@ -1,0 +1,170 @@
+name: Build Vyavahaar Desktop (Windows, Linux, macOS)
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (EXE Installer & Portable ZIP)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.41.9'
+          cache: true
+
+      - name: Enable Windows Desktop & Install Dependencies
+        shell: pwsh
+        run: |
+          flutter config --enable-windows-desktop
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Build Windows Release Binary
+        shell: pwsh
+        run: flutter build windows --release
+
+      - name: Package Portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build/desktop-dist | Out-Null
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "build/desktop-dist/Vyavahaar-windows-x64-portable.zip" -Force
+
+      - name: Build Inno Setup Installer (.exe)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+            if ($cmd) {
+              $iscc = $cmd.Source
+            } else {
+              choco install innosetup -y --no-progress
+              $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+              if ($cmd) { $iscc = $cmd.Source }
+            }
+          }
+          $match = Select-String -Path "pubspec.yaml" -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)'
+          $appVersion = if ($match) { $match.Matches[0].Groups[1].Value } else { "1.0.15" }
+          & $iscc "/DAppVersion=$appVersion" "windows\installer.iss"
+          Copy-Item "build\installer\Vyavahaar-windows-x64-setup.exe" "build\desktop-dist\Vyavahaar-windows-x64-setup.exe" -Force
+
+      - name: Upload Windows Setup Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyavahaar-windows-x64-setup
+          path: build/desktop-dist/Vyavahaar-windows-x64-setup.exe
+
+      - name: Upload Windows Portable ZIP Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyavahaar-windows-x64-portable
+          path: build/desktop-dist/Vyavahaar-windows-x64-portable.zip
+
+  build-linux:
+    name: Build Linux x64 Desktop (.tar.gz)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux GTK & SQLite Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsqlite3-dev libsecret-1-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.41.9'
+          cache: true
+
+      - name: Enable Linux Desktop & Install Dependencies
+        run: |
+          flutter config --enable-linux-desktop
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Build Linux Release Bundle
+        run: flutter build linux --release
+
+      - name: Package Linux Tarball
+        run: |
+          mkdir -p build/desktop-dist build/linux/stage
+          rm -rf build/linux/stage/Vyavahaar
+          cp -r build/linux/x64/release/bundle build/linux/stage/Vyavahaar
+          tar -C build/linux/stage -czf build/desktop-dist/Vyavahaar-linux-x64.tar.gz Vyavahaar
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyavahaar-linux-x64
+          path: build/desktop-dist/Vyavahaar-linux-x64.tar.gz
+
+  build-macos:
+    name: Build macOS Universal/Arm64 Desktop (.zip)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.41.9'
+          cache: true
+
+      - name: Enable macOS Desktop & Install Dependencies
+        run: |
+          flutter config --enable-macos-desktop
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Build macOS Release App
+        run: flutter build macos --release
+
+      - name: Package macOS ZIP
+        run: |
+          mkdir -p build/desktop-dist
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -n 1)
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" build/desktop-dist/Vyavahaar-macos.zip
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyavahaar-macos
+          path: build/desktop-dist/Vyavahaar-macos.zip
+
+  publish-desktop-release:
+    name: Publish Desktop Binaries to GitHub Release
+    needs: [build-windows, build-linux, build-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download All Desktop Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-desktop
+
+      - name: Flatten Release Assets
+        run: |
+          mkdir -p dist
+          find release-desktop -type f \( -name "*.exe" -o -name "*.zip" -o -name "*.tar.gz" \) -exec cp {} dist/ \;
+          ls -lh dist/
+
+      - name: Attach Desktop Binaries to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

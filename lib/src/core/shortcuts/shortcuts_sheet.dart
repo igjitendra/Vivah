@@ -38,6 +38,8 @@ class ShortcutsSheet extends StatelessWidget {
       _ShortcutItem('$cmd + 5', l10n.shortcutSettings),
       _ShortcutItem('$cmd + N', l10n.shortcutNewEntry),
       _ShortcutItem('$cmd + F', l10n.shortcutSearch),
+      _ShortcutItem('$cmd + R / F5', l10n.isEnglish ? 'Refresh / Reload Data' : 'डेटा रीफ़्रेश करें'),
+      _ShortcutItem('F11', l10n.isEnglish ? 'Toggle Fullscreen Window' : 'फ़ुलस्क्रीन विंडो'),
       _ShortcutItem('F1 / $cmd + /', l10n.shortcutGuide),
       _ShortcutItem('Esc', l10n.shortcutClose),
     ];
@@ -60,30 +62,37 @@ class ShortcutsSheet extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.terracotta.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(10),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.terracotta.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.keyboard_outlined,
+                            size: 20,
+                            color: AppColors.terracotta,
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.keyboard_outlined,
-                          size: 20,
-                          color: AppColors.terracotta,
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            l10n.shortcutGuide,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ExpressType.titleMedium(
+                              color: textPrimary,
+                              weight: FontWeight.w800,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        l10n.shortcutGuide,
-                        style: ExpressType.titleMedium(
-                          color: textPrimary,
-                          weight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   ExpressIconButton(
                     icon: Icons.close,
                     size: 32,
@@ -118,6 +127,7 @@ class ShortcutsSheet extends StatelessWidget {
                               ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(

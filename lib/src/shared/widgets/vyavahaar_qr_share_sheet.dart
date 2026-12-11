@@ -5,10 +5,10 @@ import 'package:flutter/rendering.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_semantic_colors.dart';
+import '../../core/utils/desktop_share_helper.dart';
 import '../widgets/express_button.dart';
 
 /// Reusable modal bottom sheet rendering a high-contrast offline QR card
@@ -117,8 +117,10 @@ class _VyavahaarQrShareSheetState extends State<VyavahaarQrShareSheet> {
       final file = File(filePath);
       await file.writeAsBytes(byteData.buffer.asUint8List(), flush: true);
 
-      await Share.shareXFiles(
-        [XFile(file.path)],
+      await DesktopShareHelper.shareOrSaveFile(
+        file,
+        context: context,
+        dialogTitle: 'Save QR Card',
         text: widget.shareCaption.trim(),
       );
     } catch (err) {

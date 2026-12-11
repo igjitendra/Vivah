@@ -7,7 +7,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+import '../../../core/utils/desktop_share_helper.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/database/migrations/schema_migrations.dart';
 
@@ -674,9 +674,13 @@ class BackupService {
     );
   }
 
-  /// Share backup file via native share sheet
+  /// Share backup file via native share sheet (or native Save As on Desktop)
   static Future<void> shareBackup(File file) async {
-    await Share.shareXFiles([XFile(file.path)], text: 'Vyavahaar Backup (.zip)');
+    await DesktopShareHelper.shareOrSaveFile(
+      file,
+      dialogTitle: 'Save Vyavahaar Backup (.zip)',
+      text: 'Vyavahaar Backup (.zip)',
+    );
   }
 
   Future<List<Map<String, dynamic>>> _safeSelectTable(String table) async {

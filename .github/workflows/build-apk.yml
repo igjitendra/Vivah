@@ -111,7 +111,9 @@ jobs:
           mkdir -p build/app/outputs/bundle/release/
           RELEASE_AAB=$(find build/app/outputs/bundle -name "*.aab" | head -n 1)
           if [ -n "$RELEASE_AAB" ] && [ -f "$RELEASE_AAB" ]; then
-            cp -f "$RELEASE_AAB" build/app/outputs/bundle/release/app-release.aab
+            if [ "$RELEASE_AAB" != "build/app/outputs/bundle/release/app-release.aab" ]; then
+              cp -f "$RELEASE_AAB" build/app/outputs/bundle/release/app-release.aab
+            fi
             jarsigner -verify -verbose build/app/outputs/bundle/release/app-release.aab
             ls -lh build/app/outputs/bundle/release/app-release.aab
             echo "✅ Play Store Release AAB verified successfully!"

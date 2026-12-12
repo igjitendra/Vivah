@@ -5,7 +5,7 @@ configure-android-sdk.py
 Configures Android compileSdk to 36, signing configuration, and native library packaging across the generated Android project:
 1. Updates android/gradle.properties with:
    - android.suppressUnsupportedCompileSdk=36
-2. Configures compileSdk = 36, targetSdk = 35, minSdk = 21 in android/app/build.gradle.kts or android/app/build.gradle
+2. Configures compileSdk = 36, targetSdk = 36, minSdk = 21 in android/app/build.gradle.kts or android/app/build.gradle
    and ensures applicationId & namespace match com.procsctools.vyavahaar
 3. Injects safe v1 + v2 signingConfigs into release buildType (falls back to debug signing if no key.properties)
    so release APK is ALWAYS SIGNED and installable on all Android versions.
@@ -63,7 +63,7 @@ if os.path.isfile(app_gradle_kts):
     with open(app_gradle_kts, "r", encoding="utf-8") as f:
         content = f.read()
     content = re.sub(r"\bcompileSdk\s*=\s*(?:flutter\.compileSdkVersion|\d+)\b", "compileSdk = 36", content)
-    content = re.sub(r"\btargetSdk\s*=\s*(?:flutter\.targetSdkVersion|\d+)\b", "targetSdk = 35", content)
+    content = re.sub(r"\btargetSdk\s*=\s*(?:flutter\.targetSdkVersion|\d+)\b", "targetSdk = 36", content)
     content = re.sub(r"\bminSdk\s*=\s*(?:flutter\.minSdkVersion|\d+)\b", "minSdk = 21", content)
     content = re.sub(r'applicationId\s*=\s*["\'][^"\']+["\']', 'applicationId = "com.procsctools.vyavahaar"', content)
     content = re.sub(r'namespace\s*=\s*["\'][^"\']+["\']', 'namespace = "com.procsctools.vyavahaar"', content)
@@ -82,7 +82,7 @@ if os.path.isfile(app_gradle_groovy):
         content = f.read()
     content = re.sub(r"\bcompileSdkVersion\s+(?:flutter\.compileSdkVersion|\d+)\b", "compileSdkVersion 36", content)
     content = re.sub(r"\bcompileSdk\s*=\s*(?:flutter\.compileSdkVersion|\d+)\b", "compileSdk = 36", content)
-    content = re.sub(r"\btargetSdkVersion\s+(?:flutter\.targetSdkVersion|\d+)\b", "targetSdkVersion 35", content)
+    content = re.sub(r"\btargetSdkVersion\s+(?:flutter\.targetSdkVersion|\d+)\b", "targetSdkVersion 36", content)
     content = re.sub(r"\bminSdkVersion\s+(?:flutter\.minSdkVersion|\d+)\b", "minSdkVersion 21", content)
     content = re.sub(r'applicationId\s+["\'][^"\']+["\']', 'applicationId "com.procsctools.vyavahaar"', content)
     content = re.sub(r'namespace\s+["\'][^"\']+["\']', 'namespace "com.procsctools.vyavahaar"', content)

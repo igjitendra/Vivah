@@ -25,7 +25,7 @@ class BackupMetadata {
 
   const BackupMetadata({
     this.backupVersion = 5,
-    this.appVersion = '1.0.15',
+    this.appVersion = '1.0.16',
     required this.createdAt,
     required this.isEncrypted,
     required this.peopleCount,
@@ -333,7 +333,7 @@ class BackupService {
 
     final metadata = BackupMetadata(
       backupVersion: 5,
-      appVersion: '1.0.14',
+      appVersion: '1.0.16',
       createdAt: now,
       isEncrypted: isEncrypted,
       peopleCount: peopleCount,

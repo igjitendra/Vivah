@@ -5,6 +5,16 @@
 
 ---
 
+## [1.4.40] — Release `v1.0.16` (Build 17) — 2026-12-12
+
+### Added & Updated (Play Store Release Readiness & Unified Version `1.0.16+17`)
+- **Synchronized Version `1.0.16+17` (`v1.0.16`):** Updated `pubspec.yaml`, `kVyavahaarAppVersion`, `BackupService` backup metadata, `build-desktop.yml`, `website/index.html`, and `website/changelog.html`.
+- **Google Play Store Policy & Technical Compliance (`build.gradle.kts`, `configure-android-sdk.py`, `build-apk.yml`):**
+  - Updated `targetSdk = 36` (`compileSdk = 36`) and enabled `packaging.jniLibs.useLegacyPackaging = false` for 16 KB page-size native library alignment.
+  - Added signed **Android App Bundle (`flutter build appbundle --release`)** build, `jarsigner` verification, artifact upload (`vyavahaar-release-aab`), and unified `Vyavahaar-v1.0.16-playstore.aab` + `Vyavahaar-v1.0.16.apk` + Desktop GitHub Release publishing on tag `v1.0.16`.
+
+---
+
 ## [1.4.39] — 2026-12-12
 
 ### Added (Desktop Power UI/UX Upgrades)

@@ -64,7 +64,7 @@ jobs:
             }
           }
           $match = Select-String -Path "pubspec.yaml" -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)'
-          $appVersion = if ($match) { $match.Matches[0].Groups[1].Value } else { "1.0.15" }
+          $appVersion = if ($match) { $match.Matches[0].Groups[1].Value } else { "1.0.16" }
           & $iscc "/DAppVersion=$appVersion" "windows\installer.iss"
           Copy-Item "build\installer\Vyavahaar-windows-x64-setup.exe" "build\desktop-dist\Vyavahaar-windows-x64-setup.exe" -Force
 

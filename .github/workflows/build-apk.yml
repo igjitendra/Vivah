@@ -105,6 +105,21 @@ jobs:
             fi
           fi
 
+      - name: Build Signed Play Store App Bundle (.aab)
+        run: |
+          flutter build appbundle --release --verbose --android-skip-build-dependency-validation || (cd android && ./gradlew bundleRelease -Pandroid.skipBuildDependencyValidation=true && cd ..)
+          mkdir -p build/app/outputs/bundle/release/
+          RELEASE_AAB=$(find build/app/outputs/bundle -name "*.aab" | head -n 1)
+          if [ -n "$RELEASE_AAB" ] && [ -f "$RELEASE_AAB" ]; then
+            cp -f "$RELEASE_AAB" build/app/outputs/bundle/release/app-release.aab
+            jarsigner -verify -verbose build/app/outputs/bundle/release/app-release.aab
+            ls -lh build/app/outputs/bundle/release/app-release.aab
+            echo "✅ Play Store Release AAB verified successfully!"
+          else
+            echo "ERROR: No Release AAB generated!"
+            exit 1
+          fi
+
       - name: Sign & Verify APKs with apksigner (V1 + V2 + V3 Schemes)
         run: |
           echo "=== Locating apksigner and zipalign in Android SDK ==="
@@ -182,6 +197,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyavahaar-release-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Persist Keystore in Repository
         run: |
           if [ -f "scripts/upload-keystore.b64" ] && [ -n "$(git status --porcelain scripts/upload-keystore.b64)" ]; then
@@ -195,11 +218,17 @@ jobs:
       - name: Prepare Release Assets
         run: |
           mkdir -p release-assets/
+          VER_TAG="${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.16' }}"
           if [ -f "build/app/outputs/flutter-apk/app-debug.apk" ]; then
             cp -f "build/app/outputs/flutter-apk/app-debug.apk" release-assets/
           fi
           if [ -f "build/app/outputs/flutter-apk/app-release.apk" ]; then
             cp -f "build/app/outputs/flutter-apk/app-release.apk" release-assets/
+            cp -f "build/app/outputs/flutter-apk/app-release.apk" "release-assets/Vyavahaar-${VER_TAG}.apk"
+          fi
+          if [ -f "build/app/outputs/bundle/release/app-release.aab" ]; then
+            cp -f "build/app/outputs/bundle/release/app-release.aab" release-assets/
+            cp -f "build/app/outputs/bundle/release/app-release.aab" "release-assets/Vyavahaar-${VER_TAG}-playstore.aab"
           fi
           ls -lh release-assets/
 
@@ -207,29 +236,26 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0-preview' }}
-          name: "व्यवहार (Vyavahaar) ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0 Preview' }}"
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.16-preview' }}
+          name: "व्यवहार (Vyavahaar) ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.16 Preview' }}"
           body: |
-            ### 📱 व्यवहार (Vyavahaar) — Digital Family Ledger
+            ### 📱 व्यवहार (Vyavahaar) — Digital Family Ledger & Desktop Software
             *रिश्तों का हिसाब, हमेशा याद।*
 
-            #### ⚠️ इंस्टॉलेशन निर्देश (Installation & Fix for 'App not installed'):
-            1. **पुराना ऐप अनइंस्टॉल करें**: यदि आपके फ़ोन में पहले से "व्यवहार" या कोई पुराना टेस्ट APK इंस्टॉल है, तो कृपया नए APK को इंस्टॉल करने से पहले **Settings ➔ Apps** से पुराना ऐप अनइंस्टॉल (Uninstall) अवश्य कर दें। Android सुरक्षा कारणों से अलग सिग्नेचर वाले ऐप को ओवरराइट नहीं करने देता।
-            2. **साइंड APK (Signed APKs)**: नीचे दिए गए दोनों APK पूरी तरह हस्ताक्षरित (Signed with v1 + v2 certificates) हैं।
-            3. **Google Play Protect**: यदि इंस्टॉल करते समय "Play Protect has blocked this app" या चेतावनी आए, तो **"More details"** (अधिक विवरण) पर टैप करके **"Install anyway"** (फिर भी इंस्टॉल करें) चुनें।
+            #### 📥 Android Downloads (Play Store & Sideload):
+            - **`Vyavahaar-v1.0.16-playstore.aab` / `app-release.aab`** — Google Play Console upload bundle (R8 minified, targetSdk 36, 16KB aligned, signed)
+            - **`Vyavahaar-v1.0.16.apk` / `app-release.apk`** — Signed Universal Release APK (v1 + v2 + v3 schemes)
+            - **`app-debug.apk`** — Signed Debug APK
 
-            #### ✨ प्रमुख विशेषताएं (Features):
-            - **100% ऑफ़लाइन व सुरक्षित SQLite** (AES-256-GCM एन्क्रिप्टेड बैकअप)
-            - **हिंदी एवं 22 भारतीय भाषाएँ** (Zero Hardcoded strings)
-            - **लाइट व डार्क मोड** (18+ सुंदर थीम पैलेट्स)
-            - **PDF बही खाता प्रिंटिंग (A4) एवं Excel CSV निर्यात**
-            - **मिला / दिया शगुन स्पष्टता** (Mila व Diya हमेशा अलग)
-            - **InlitX/streak टैक्टाइल स्प्रिंग बटन एवं डेस्कटॉप स्प्लिट-व्यू**
+            #### 💻 PC Desktop Software (Windows, Linux, macOS):
+            - **`Vyavahaar-windows-x64-setup.exe`** — Windows 10/11 Inno Setup Installer
+            - **`Vyavahaar-windows-x64-portable.zip`** — Windows 10/11 Portable App
+            - **`Vyavahaar-linux-x64.tar.gz`** — Linux GTK+ Desktop Bundle
+            - **`Vyavahaar-macos.zip`** — macOS Universal App Bundle
 
-            #### 📥 Direct APK Downloads:
-            - **`app-release.apk`** — प्रोडक्शन ऑप्टिमाइज़्ड हस्ताक्षरित (Signed Universal Release APK)
-            - **`app-debug.apk`** — यूनिवर्सल डीबग बिल्ड (Signed Debug APK)
-          files: release-assets/*.apk
+            #### ⚠️ इंस्टॉलेशन निर्देश (Installation):
+            - नया Play Store-compatible signing होने पर यदि पुराना टेस्ट APK अलग कुंजी से हो तो पहले अनइंस्टॉल करें।
+          files: release-assets/*
           prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
           generate_release_notes: false
         env:

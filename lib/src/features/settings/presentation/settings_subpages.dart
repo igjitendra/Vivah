@@ -28,7 +28,7 @@ import '../services/backup_service.dart';
 import '../services/desktop_auto_backup_service.dart';
 import 'widgets/app_style_picker.dart';
 
-const String kVyavahaarAppVersion = 'v1.0.15+16';
+const String kVyavahaarAppVersion = 'v1.0.16+17';
 
 /// Renders either a segmented [ExpressGroup] or a divider-separated [ClassicCard].
 class SettingsAdaptiveGroup extends StatelessWidget {

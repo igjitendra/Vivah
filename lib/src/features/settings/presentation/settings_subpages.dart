@@ -25,6 +25,7 @@ import '../../security/presentation/app_lock_settings_sheet.dart';
 import '../../legal/presentation/legal_content.dart';
 import '../../legal/presentation/legal_and_support_screens.dart';
 import '../services/backup_service.dart';
+import '../services/desktop_auto_backup_service.dart';
 import 'widgets/app_style_picker.dart';
 
 const String kVyavahaarAppVersion = 'v1.0.15+16';
@@ -537,6 +538,14 @@ class _DataBackupSettingsPageState
             ),
           ],
         ),
+        ExpressSectionLabel(
+          l10n.tr(
+            'Auto-Backup Folder (PC & Local)',
+            'ऑटो-बैकअप फ़ोल्डर (PC / लोकल)',
+            'آٹو بیک اپ فولڈر',
+          ),
+        ),
+        _AutoBackupFolderCard(isExpress: isExpress),
         ExpressSectionLabel(l10n.privacySecurity),
         ExpressSquish(
           onTap: () => showStreakInfoSheet(
@@ -1033,6 +1042,93 @@ class AboutVyavahaarPage extends ConsumerWidget {
               ).copyWith(letterSpacing: 2.2),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+class _AutoBackupFolderCard extends ConsumerWidget {
+  final bool isExpress;
+
+  const _AutoBackupFolderCard({required this.isExpress});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final semantic = AppSemanticColors.of(context);
+    final autoState = ref.watch(desktopAutoBackupProvider);
+    final notifier = ref.read(desktopAutoBackupProvider.notifier);
+
+    return SettingsAdaptiveGroup(
+      isExpress: isExpress,
+      children: [
+        SettingsAdaptiveRow(
+          isExpress: isExpress,
+          icon: Icons.create_new_folder_outlined,
+          tint: semantic.primary,
+          title: l10n.tr('Backup Folder', 'बैकअप फ़ोल्डर', 'بیک اپ فولڈر'),
+          value: (autoState.folderPath != null && autoState.folderPath!.isNotEmpty)
+              ? autoState.folderPath!
+              : l10n.tr('Not selected', 'चयनित नहीं', 'منتخب نہیں'),
+          onTap: () => notifier.pickBackupFolder(
+            dialogTitle: l10n.tr(
+              'Choose Auto-Backup Folder',
+              'ऑटो-बैकअप फ़ोल्डर चुनें',
+              'آٹو بیک اپ فولڈر منتخب کریں',
+            ),
+          ),
+        ),
+        SettingsAdaptiveRow(
+          isExpress: isExpress,
+          icon: Icons.autorenew_rounded,
+          tint: semantic.mila,
+          title: l10n.tr(
+            'Daily Auto-Backup',
+            'दैनिक ऑटो-बैकअप',
+            'روزانہ آٹو بیک اپ',
+          ),
+          value: autoState.enabled
+              ? l10n.tr('On', 'चालू', 'آن')
+              : l10n.tr('Off', 'बंद', 'آف'),
+          onTap: () async {
+            if (!autoState.enabled &&
+                (autoState.folderPath == null || autoState.folderPath!.isEmpty)) {
+              await notifier.pickBackupFolder();
+              return;
+            }
+            await notifier.setEnabled(!autoState.enabled);
+          },
+        ),
+        SettingsAdaptiveRow(
+          isExpress: isExpress,
+          icon: autoState.isRunning ? Icons.sync_rounded : Icons.save_alt_rounded,
+          tint: semantic.warning,
+          title: autoState.isRunning
+              ? l10n.tr('Creating backup...', 'बैकअप बन रहा है...', 'بیک اپ بن رہا ہے...')
+              : l10n.tr('Backup Now to Folder', 'अभी फ़ोल्डर में सेव करें', 'ابھی فولڈر میں محفوظ کریں'),
+          value: autoState.lastBackupIso != null
+              ? autoState.lastBackupIso!.split('T').first
+              : '—',
+          onTap: () async {
+            if (autoState.folderPath == null || autoState.folderPath!.isEmpty) {
+              final picked = await notifier.pickBackupFolder();
+              if (picked == null) return;
+            }
+            final saved = await notifier.runBackupNow();
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    saved != null
+                        ? '${l10n.tr("Saved", "सेव हुआ", "محفوظ")}: $saved'
+                        : (autoState.lastError ?? l10n.errorGeneric),
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+          },
         ),
       ],
     );

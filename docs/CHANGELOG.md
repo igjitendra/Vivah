@@ -5,6 +5,15 @@
 
 ---
 
+## [1.4.39] — 2026-12-12
+
+### Added (Desktop Power UI/UX Upgrades)
+- **Desktop Top Command Bar (`DesktopCommandBar`):** Added a sleek theme-adaptive toolbar across all desktop & wide-screen (`>= 640dp`) tabs with 1-click `+ Received`, `+ Given`, `+ Event`, `Live Sync`, `Auto-Backup` status pill, `Search (Ctrl+F)`, `Refresh (F5)`, `Fullscreen (F11)`, `Shortcuts (F1)`, and `Settings`.
+- **Desktop Bahi DataGrid Table View (`DesktopBahiTable` & `LedgerScreen`):** Added a multi-column sortable Bahi Table mode (`Date`, `Relative & Village`, `Event`, `Direction`, `Cash`, `Gifts`, `Status`) with totals summary strip, 1-click CSV export, and Card/Table view toggle (defaulting to Table on Desktop, with optional side detail pane).
+- **PC Auto-Backup Folder (`DesktopAutoBackupNotifier` & `DataBackupSettingsPage`):** Added configurable local/PC auto-backup folder picker, daily automatic backup scheduling on desktop startup, manual `Backup Now to Folder` action, and automatic 10-backup rotation pruning.
+
+---
+
 ## [1.4.38] — 2026-12-11
 
 ### Added & Fixed (PC Desktop Software: Windows, Linux, macOS)

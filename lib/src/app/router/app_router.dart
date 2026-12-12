@@ -37,6 +37,7 @@ import '../../features/legal/presentation/legal_and_support_screens.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/shortcuts/shortcuts_sheet.dart';
 import '../../shared/navigation/express_nav_rail.dart';
+import '../../shared/widgets/desktop_command_bar.dart';
 import '../app_providers.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -199,7 +200,14 @@ final GoRouter appRouter = GoRouter(
                   },
                   onOpenShortcuts: () => ShortcutsSheet.show(context),
                 ),
-                Expanded(child: child),
+                Expanded(
+                  child: Column(
+                    children: [
+                      DesktopCommandBar(currentPath: state.uri.path),
+                      Expanded(child: child),
+                    ],
+                  ),
+                ),
               ],
             ),
           );

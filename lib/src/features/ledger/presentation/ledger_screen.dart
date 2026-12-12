@@ -5,6 +5,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/platform_capabilities.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../shared/widgets/empty_detail_pane.dart';
@@ -13,6 +14,8 @@ import '../../../shared/widgets/vyavahaar_loading.dart';
 import '../../../app/app_providers.dart';
 import '../../../domain/enums/transaction_enums.dart';
 import '../../entries/presentation/entry_detail_screen.dart';
+import '../../reports/services/csv_service.dart';
+import 'widgets/desktop_bahi_table.dart';
 
 /// Modern Material 3 Ledger (बही) Screen with Advanced Filters
 /// Fully theme-adaptive with search pill, direction segment filters, and tactile cards.
@@ -38,6 +41,7 @@ class LedgerScreen extends ConsumerStatefulWidget {
 
 class _LedgerScreenState extends ConsumerState<LedgerScreen> {
   TransactionDirection? _selectedDirection;
+  bool _isTableView = PlatformCapabilities.isDesktop;
 
   @override
   void initState() {
@@ -617,44 +621,59 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                 }
 
                 return VyavahaarRefreshWrapper(
-                  key: ValueKey('ledger_list_${_selectedDirection?.name ?? 'all'}_${filtered.length}'),
+                  key: ValueKey('ledger_list_${_selectedDirection?.name ?? 'all'}_${_isTableView ? 'tbl' : 'card'}_${filtered.length}'),
                   onRefresh: handleRefresh,
-                  child: ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    padding: EdgeInsets.only(
-                      left: AppSpacing.md,
-                      right: AppSpacing.md,
-                      top: AppSpacing.md,
-                      bottom: wide ? AppSpacing.md : AppSpacing.floatingTabBottomPadding + 20,
-                    ),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) {
-                      final entry = filtered[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: _TransactionCard(
-                          entry: entry,
-                          cardBg: cardBg,
-                          cardBorder: cardBorder,
-                          searchBg: searchBg,
-                          textPrimary: textPrimary,
-                          textSecondary: textSecondary,
-                          isDark: isDark,
-                          l10n: l10n,
-                          isSelected: wide && _selectedEntryId == entry.id,
-                          onTap: () {
-                            if (wide) {
-                              setState(() => _selectedEntryId = entry.id);
-                            } else {
-                              widget.onOpenEntryDetail?.call(entry.id);
-                            }
+                  child: wide && _isTableView
+                      ? DesktopBahiTable(
+                          entries: filtered,
+                          selectedEntryId: _selectedEntryId,
+                          sortBy: _sortBy,
+                          onSortByChanged: (next) => setState(() => _sortBy = next),
+                          onSelectEntry: (entry) => setState(() => _selectedEntryId = entry.id),
+                          onExportCsv: () async {
+                            final file = await CsvService.exportEntriesCsv(
+                              filtered,
+                              l10n: l10n,
+                            );
+                            await CsvService.shareCsv(file);
+                          },
+                        )
+                      : ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          padding: EdgeInsets.only(
+                            left: AppSpacing.md,
+                            right: AppSpacing.md,
+                            top: AppSpacing.md,
+                            bottom: wide ? AppSpacing.md : AppSpacing.floatingTabBottomPadding + 20,
+                          ),
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) {
+                            final entry = filtered[index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                              child: _TransactionCard(
+                                entry: entry,
+                                cardBg: cardBg,
+                                cardBorder: cardBorder,
+                                searchBg: searchBg,
+                                textPrimary: textPrimary,
+                                textSecondary: textSecondary,
+                                isDark: isDark,
+                                l10n: l10n,
+                                isSelected: wide && _selectedEntryId == entry.id,
+                                onTap: () {
+                                  if (wide) {
+                                    setState(() => _selectedEntryId = entry.id);
+                                  } else {
+                                    widget.onOpenEntryDetail?.call(entry.id);
+                                  }
+                                },
+                              ),
+                            );
                           },
                         ),
-                      );
-                    },
-                  ),
                 );
               },
             ),
@@ -679,6 +698,36 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         shape: const Border(),
+        actions: wide
+            ? [
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment<bool>(
+                        value: false,
+                        icon: const Icon(Icons.view_agenda_outlined, size: 16),
+                        label: Text(l10n.tr('Cards', 'कार्ड', 'کارڈ')),
+                      ),
+                      ButtonSegment<bool>(
+                        value: true,
+                        icon: const Icon(Icons.table_chart_outlined, size: 16),
+                        label: Text(l10n.tr('Table', 'टेबल', 'جدول')),
+                      ),
+                    ],
+                    selected: {_isTableView},
+                    onSelectionChanged: (s) {
+                      setState(() => _isTableView = s.first);
+                    },
+                    style: ButtonStyle(
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                ),
+              ]
+            : null,
       ),
       floatingActionButton: wide
           ? null
@@ -750,30 +799,48 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               ),
             ),
       body: wide
-          ? Row(
-              children: [
-                SizedBox(
-                  width: 440,
-                  child: masterList,
-                ),
-                VerticalDivider(width: 1, thickness: 1, color: cardBorder),
-                Expanded(
-                  child: _selectedEntryId != null
-                      ? EntryDetailScreen(
+          ? (_isTableView
+              ? Row(
+                  children: [
+                    Expanded(child: masterList),
+                    if (_selectedEntryId != null) ...[
+                      VerticalDivider(width: 1, thickness: 1, color: cardBorder),
+                      SizedBox(
+                        width: 400,
+                        child: EntryDetailScreen(
                           key: ValueKey(_selectedEntryId),
                           entryId: _selectedEntryId!,
                           showBackButton: false,
                           onClose: () => setState(() => _selectedEntryId = null),
-                        )
-                      : EmptyDetailPane(
-                          title: l10n.selectEntryToViewDetails,
-                          icon: Icons.receipt_long_outlined,
-                          actionLabel: l10n.newTransaction,
-                          onAction: widget.onNewEntry,
                         ),
-                ),
-              ],
-            )
+                      ),
+                    ],
+                  ],
+                )
+              : Row(
+                  children: [
+                    SizedBox(
+                      width: 440,
+                      child: masterList,
+                    ),
+                    VerticalDivider(width: 1, thickness: 1, color: cardBorder),
+                    Expanded(
+                      child: _selectedEntryId != null
+                          ? EntryDetailScreen(
+                              key: ValueKey(_selectedEntryId),
+                              entryId: _selectedEntryId!,
+                              showBackButton: false,
+                              onClose: () => setState(() => _selectedEntryId = null),
+                            )
+                          : EmptyDetailPane(
+                              title: l10n.selectEntryToViewDetails,
+                              icon: Icons.receipt_long_outlined,
+                              actionLabel: l10n.newTransaction,
+                              onAction: widget.onNewEntry,
+                            ),
+                    ),
+                  ],
+                ))
           : masterList,
     );
   }

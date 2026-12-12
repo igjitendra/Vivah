@@ -21,6 +21,7 @@ import '../core/shortcuts/shortcuts_sheet.dart';
 import '../features/reminders/data/live_notification_notifier.dart';
 import '../features/security/data/app_lock_notifier.dart';
 import '../features/security/presentation/app_lock_screen.dart';
+import '../features/settings/services/desktop_auto_backup_service.dart';
 
 /// Root Application Widget for व्यवहार (Vyavahaar) with dynamic Light/Dark/Auto theme support,
 /// complete Indian Multilingual Localization (English + 22 Scheduled Languages), and PC desktop shortcuts.
@@ -56,6 +57,9 @@ class _VyavahaarAppState extends ConsumerState<VyavahaarApp>
       ref
           .read(notificationPrefsProvider.notifier)
           .applyPendingNativeSnoozes(ref.read(databaseProvider));
+      if (PlatformCapabilities.isDesktop) {
+        ref.read(desktopAutoBackupProvider.notifier).maybeRunScheduledAutoBackup();
+      }
     });
   }
 

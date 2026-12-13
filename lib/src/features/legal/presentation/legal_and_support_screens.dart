@@ -433,7 +433,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                 onPressed: () =>
                     _launchExternalLink(context, Uri.parse(doc.webUrl), l10n),
                 icon: const Icon(Icons.language_rounded, size: 18),
-                label: Text('${l10n.onlineHelpLabel} (procsctools.in)'),
+                label: Text('${l10n.onlineHelpLabel} (vyavahaar.procsctools.in)'),
               ),
             ],
           ),
@@ -503,7 +503,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
               icon: Icons.menu_book_outlined,
               tint: semantic.info,
               title: l10n.onlineHelpLabel,
-              subtitle: 'procsctools.in/tutorials.html',
+              subtitle: 'vyavahaar.procsctools.in/tutorials.html',
               onTap: () => _launchExternalLink(
                 context,
                 Uri.parse(LegalPublisherInfo.tutorialsUrl),

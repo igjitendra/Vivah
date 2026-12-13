@@ -1,6 +1,6 @@
 import '../../../core/localization/app_localizations.dart';
 
-/// Official Publisher & Support constants aligned with Play Store & procsctools.in.
+/// Official Publisher & Support constants aligned with Play Store & vyavahaar.procsctools.in.
 class LegalPublisherInfo {
   LegalPublisherInfo._();
 
@@ -10,12 +10,12 @@ class LegalPublisherInfo {
   static const String supportEmail = 'jitendraeditiz@gmail.com';
   static const String supportPhoneDisplay = '+91 6387617678';
   static const String supportPhoneTel = '+916387617678';
-  static const String websiteUrl = 'https://procsctools.in';
-  static const String privacyUrl = 'https://procsctools.in/privacy.html';
-  static const String termsUrl = 'https://procsctools.in/terms.html';
-  static const String disclaimerUrl = 'https://procsctools.in/disclaimer.html';
-  static const String contactUrl = 'https://procsctools.in/contact.html';
-  static const String tutorialsUrl = 'https://procsctools.in/tutorials.html';
+  static const String websiteUrl = 'https://vyavahaar.procsctools.in';
+  static const String privacyUrl = 'https://vyavahaar.procsctools.in/privacy.html';
+  static const String termsUrl = 'https://vyavahaar.procsctools.in/terms.html';
+  static const String disclaimerUrl = 'https://vyavahaar.procsctools.in/disclaimer.html';
+  static const String contactUrl = 'https://vyavahaar.procsctools.in/contact.html';
+  static const String tutorialsUrl = 'https://vyavahaar.procsctools.in/tutorials.html';
   static const String githubIssuesUrl = 'https://github.com/igjitendra/Vivah/issues';
   static const String effectiveDate = 'December 12, 2026';
 }
@@ -102,9 +102,9 @@ class LegalDocumentContent {
             LegalSectionItem(
               title: l10n.tr('1. Offline-First & Zero Collection', '1. ऑफ़लाइन-फर्स्ट और शून्य डेटा संग्रह', '1. آف لائن اور صفر ڈیٹا جمع کاری'),
               body: l10n.tr(
-                'Developed by Jitendra Kumar at procsctools (procsctools.in). We do not run remote servers, accounts, analytics SDKs, or cloud storage for your family ledger.',
-                'निर्माता: जितेंद्र कुमार (procsctools.in)। हम आपका कोई भी व्यक्तिगत बही डेटा, नाम, नंबर या लेन-देन किसी सर्वर पर अपलोड या साझा नहीं करते।',
-                'ڈویلپر: جتیندر کمار (procsctools.in)۔ ہم آپ کا کوئی ذاتی بہی ڈیٹا یا رابطے کسی سرور پر اپ لوڈ یا شیئر نہیں کرتے۔',
+                'Developed by Jitendra Kumar at procsctools (vyavahaar.procsctools.in). We do not run remote servers, accounts, analytics SDKs, or cloud storage for your family ledger.',
+                'निर्माता: जितेंद्र कुमार (vyavahaar.procsctools.in)। हम आपका कोई भी व्यक्तिगत बही डेटा, नाम, नंबर या लेन-देन किसी सर्वर पर अपलोड या साझा नहीं करते।',
+                'ڈویلپر: جتیندر کمار (vyavahaar.procsctools.in)۔ ہم آپ کا کوئی ذاتی بہی ڈیٹا یا رابطے کسی سرور پر اپ لوڈ یا شیئر نہیں کرتے۔',
               ),
               bullets: [
                 l10n.tr(

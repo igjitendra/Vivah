@@ -25,7 +25,7 @@
     });
   }
 
-  /* Sticky Top Bar Border State */
+  /* Sticky Top Bar Border State & Responsive Mobile Menu */
   var bar = document.querySelector('.bar');
   if (bar) {
     var onScroll = function () {
@@ -33,6 +33,36 @@
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    var barEnd = bar.querySelector('.bar__end');
+    var nav = bar.querySelector('.nav');
+    if (barEnd && nav) {
+      var menuBtn = document.createElement('button');
+      menuBtn.type = 'button';
+      menuBtn.className = 'nav-toggle';
+      menuBtn.setAttribute('aria-label', 'Toggle navigation');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+      barEnd.appendChild(menuBtn);
+
+      var setMenuOpen = function (open) {
+        bar.classList.toggle('is-open', open);
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      menuBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        setMenuOpen(!bar.classList.contains('is-open'));
+      });
+
+      nav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () { setMenuOpen(false); });
+      });
+
+      document.addEventListener('click', function (ev) {
+        if (!bar.contains(ev.target)) setMenuOpen(false);
+      });
+    }
   }
 
   /* Animated Shimmer Grid behind Hero Phones (#heat) */

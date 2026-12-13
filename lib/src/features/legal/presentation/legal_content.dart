@@ -17,7 +17,7 @@ class LegalPublisherInfo {
   static const String contactUrl = 'https://vyavahaar.procsctools.in/contact.html';
   static const String tutorialsUrl = 'https://vyavahaar.procsctools.in/tutorials.html';
   static const String githubIssuesUrl = 'https://github.com/igjitendra/Vivah/issues';
-  static const String effectiveDate = 'December 12, 2026';
+  static const String effectiveDate = 'December 13, 2026';
 }
 
 enum LegalDocKind {

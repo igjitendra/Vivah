@@ -5,6 +5,19 @@
 
 ---
 
+## [1.4.41] — Release `v1.0.17` (Build 18) — 2026-12-13
+
+### Added & Updated (In-App Play Store Review Popup, Remote Update System & `vyavahaar.procsctools.in`)
+- **Post-Work Google Play Review System (`AppEngagementNotifier` + `VyavahaarReviewBottomSheet` + Android Play Core `review-ktx`):**
+  - Tracks meaningful work completed (`entries + events + people + budget` actions) and shows a bilingual rating sheet on Home only after completing `>= 3` actions (with 14-day snooze cooldown and permanent completion when rated or feedback is given).
+  - Invokes native Google Play `ReviewManagerFactory` (`requestInAppReview`) with seamless Play Store URL fallback.
+- **App Update Popup (`VyavahaarUpdateDialog` + Android Play Core `app-update-ktx` + `website/version.json`):**
+  - Checks Google Play `AppUpdateManagerFactory` and remote `https://vyavahaar.procsctools.in/version.json` on launch (non-blocking offline-safe) and manually via **Settings → About → Check for App Updates**.
+- **Domain Alignment & Mobile Responsive Website (`vyavahaar.procsctools.in`):**
+  - Migrated all legal/support links across app (`legal_content.dart`, `legal_and_support_screens.dart`), Windows installer (`installer.iss`), and Cloudflare Workers (`wrangler.jsonc`, `website/`), fixed horizontal overflow on mobile, and added responsive mobile menu drawer.
+
+---
+
 ## [1.4.40] — Release `v1.0.16` (Build 17) — 2026-12-12
 
 ### Added & Updated (Play Store Release Readiness & Unified Version `1.0.16+17`)

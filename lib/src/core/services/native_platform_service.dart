@@ -455,4 +455,31 @@ class NativePlatformService {
       });
     } catch (_) {}
   }
+
+  /// Launches Google Play's native In-App Review sheet when available.
+  /// Returns `true` if Play Core launched cleanly, `false` to trigger Store URL fallback.
+  static Future<bool> requestPlayInAppReview() async {
+    if (kIsWeb || !Platform.isAndroid) return false;
+    try {
+      return await _channel.invokeMethod<bool>('requestInAppReview') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Checks Google Play Store In-App Update availability and starts the official
+  /// Play update flow when an update is published for the installed signature.
+  /// Returns `'started'`, `'completed'`, `'available'`, `'none'`, or `'unavailable'`.
+  static Future<String> checkPlayInAppUpdate({bool immediate = false}) async {
+    if (kIsWeb || !Platform.isAndroid) return 'unavailable';
+    try {
+      return await _channel.invokeMethod<String>(
+            'checkPlayInAppUpdate',
+            {'immediate': immediate},
+          ) ??
+          'unavailable';
+    } catch (_) {
+      return 'unavailable';
+    }
+  }
 }

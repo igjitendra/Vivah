@@ -15,6 +15,8 @@ class PlatformCapabilities {
   static bool get isWindowsOrLinux =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux);
 
+  static bool get isAndroid => !kIsWeb && Platform.isAndroid;
+
   static bool get isMobile =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 

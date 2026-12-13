@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/app_providers.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/locale_notifier.dart';
+import '../../../core/services/app_engagement_service.dart';
 import '../../../core/services/image_storage_service.dart';
 import '../../../core/shortcuts/shortcuts_sheet.dart';
 import '../../../core/theme/app_semantic_colors.dart';
@@ -12,6 +13,7 @@ import '../../../core/theme/theme_notifier.dart';
 import '../../../core/theme/ui_preferences_notifier.dart';
 import '../../../data/database/app_database.dart';
 import '../../../domain/entities/family_profile.dart';
+import '../../../shared/widgets/app_engagement_dialogs.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/express_settings_kit.dart';
 import '../../../shared/widgets/express_shapes.dart';
@@ -28,7 +30,7 @@ import '../services/backup_service.dart';
 import '../services/desktop_auto_backup_service.dart';
 import 'widgets/app_style_picker.dart';
 
-const String kVyavahaarAppVersion = 'v1.0.16+17';
+export '../../../core/services/app_engagement_service.dart' show kVyavahaarAppVersion;
 
 /// Renders either a segmented [ExpressGroup] or a divider-separated [ClassicCard].
 class SettingsAdaptiveGroup extends StatelessWidget {
@@ -943,6 +945,84 @@ class AboutVyavahaarPage extends ConsumerWidget {
                 description: l10n.offlineGuaranteeSubtitle,
                 badgeValue: l10n.offlineGuaranteed,
                 tint: semantic.info,
+              ),
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.system_update_rounded,
+              tint: semantic.mila,
+              title: l10n.tr(
+                'Check for App Updates',
+                'नया अपडेट जांचें',
+                'ایپ اپ ڈیٹ چیک کریں',
+              ),
+              subtitle: l10n.tr(
+                'Checks Play Store & vyavahaar.procsctools.in',
+                'Play Store व सर्वर से नया संस्करण देखें',
+                'Play Store اور سرور سے نیا ورژن دیکھیں',
+              ),
+              onTap: () async {
+                final notifier = ref.read(appEngagementProvider.notifier);
+                final update = await notifier.checkForUpdates(manual: true);
+                if (!context.mounted) return;
+                if (update != null && update.isUpdateAvailableFor(kVyavahaarBuildNumber)) {
+                  notifier.consumeUpdatePopupTrigger();
+                  await VyavahaarUpdateDialog.show(
+                    context,
+                    update: update,
+                    currentVersionLabel: kVyavahaarAppVersion,
+                    onUpdateNow: () => launchVyavahaarUpdateDestination(update),
+                    onLater: update.isMandatoryFor(kVyavahaarBuildNumber)
+                        ? null
+                        : () => notifier.skipUpdateBuild(update.latestBuild),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        l10n.tr(
+                          'You are on the latest version ($kVyavahaarAppVersion).',
+                          'आप नवीनतम संस्करण ($kVyavahaarAppVersion) उपयोग कर रहे हैं।',
+                          'آپ تازہ ترین ورژن ($kVyavahaarAppVersion) استعمال کر رہے ہیں۔',
+                        ),
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+            ),
+            SettingsAdaptiveRow(
+              isExpress: isExpress,
+              icon: Icons.star_rate_rounded,
+              tint: semantic.warning,
+              title: l10n.tr(
+                'Rate Vyavahaar on Google Play',
+                'Google Play पर रेटिंग दें',
+                'Google Play پر ریٹنگ دیں',
+              ),
+              subtitle: l10n.tr(
+                'Share a 5-star review or send feedback',
+                'ऐप को 5-स्टार रेटिंग दें या सुझाव भेजें',
+                'ایپ کو ریٹنگ دیں یا تجویز بھیجیں',
+              ),
+              onTap: () => VyavahaarReviewBottomSheet.show(
+                context,
+                onRateNow: () async {
+                  await ref
+                      .read(appEngagementProvider.notifier)
+                      .markReviewOutcome(ReviewPromptStatus.rated);
+                  await openVyavahaarPlayStoreReview();
+                },
+                onSendFeedback: () async {
+                  await ref
+                      .read(appEngagementProvider.notifier)
+                      .markReviewOutcome(ReviewPromptStatus.feedback);
+                  if (context.mounted) context.push('/support');
+                },
+                onLater: () => ref
+                    .read(appEngagementProvider.notifier)
+                    .markReviewOutcome(ReviewPromptStatus.later),
               ),
             ),
           ],

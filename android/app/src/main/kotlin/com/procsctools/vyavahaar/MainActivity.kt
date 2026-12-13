@@ -17,6 +17,12 @@ import android.os.CancellationSignal
 import android.speech.RecognizerIntent
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.android.play.core.review.ReviewManagerFactory
 import com.procsctools.vyavahaar.widgets.VyavahaarWidgetData
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -28,6 +34,7 @@ class MainActivity : FlutterActivity() {
         private const val REQ_NOTIFICATIONS = 1041
         private const val REQ_VOICE = 1042
         private const val REQ_KEYGUARD = 1043
+        private const val REQ_PLAY_UPDATE = 1044
     }
 
     private var pendingPermissionResult: MethodChannel.Result? = null
@@ -391,6 +398,72 @@ class MainActivity : FlutterActivity() {
                         langCode = langCode
                     )
                     result.success(true)
+                }
+                "requestInAppReview" -> {
+                    try {
+                        val manager = ReviewManagerFactory.create(this)
+                        manager.requestReviewFlow().addOnCompleteListener { requestTask ->
+                            if (requestTask.isSuccessful) {
+                                val reviewInfo = requestTask.result
+                                manager.launchReviewFlow(this, reviewInfo)
+                                    .addOnCompleteListener {
+                                        result.success(true)
+                                    }
+                            } else {
+                                result.success(false)
+                            }
+                        }
+                    } catch (_: Throwable) {
+                        result.success(false)
+                    }
+                }
+                "checkPlayInAppUpdate" -> {
+                    val forceImmediate = call.argument<Boolean>("immediate") ?: false
+                    try {
+                        val appUpdateManager = AppUpdateManagerFactory.create(this)
+                        appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+                            if (info.installStatus() == InstallStatus.DOWNLOADED) {
+                                try {
+                                    appUpdateManager.completeUpdate()
+                                    result.success("completed")
+                                } catch (_: Throwable) {
+                                    result.success("available")
+                                }
+                                return@addOnSuccessListener
+                            }
+                            val available = info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                            val updateType = when {
+                                forceImmediate && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ->
+                                    AppUpdateType.IMMEDIATE
+                                info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) ->
+                                    AppUpdateType.FLEXIBLE
+                                info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ->
+                                    AppUpdateType.IMMEDIATE
+                                else -> -1
+                            }
+                            if (available && updateType != -1) {
+                                try {
+                                    appUpdateManager.startUpdateFlowForResult(
+                                        info,
+                                        this,
+                                        AppUpdateOptions.newBuilder(updateType).build(),
+                                        REQ_PLAY_UPDATE
+                                    )
+                                    result.success("started")
+                                } catch (_: Throwable) {
+                                    result.success("available")
+                                }
+                            } else if (available) {
+                                result.success("available")
+                            } else {
+                                result.success("none")
+                            }
+                        }.addOnFailureListener {
+                            result.success("unavailable")
+                        }
+                    } catch (_: Throwable) {
+                        result.success("unavailable")
+                    }
                 }
                 else -> result.notImplemented()
             }

@@ -71,14 +71,21 @@
     <article class="post">
       <a class="post__back" href="index.html">← <span class="en">Back to home</span><span class="hi">मुख्य पृष्ठ पर वापस</span></a>
       <div class="post__meta">
-        <span class="badge">v1.0.16</span>
+        <span class="badge">v1.0.17</span>
         <span>com.procsctools.vyavahaar</span>
       </div>
       <h1 class="post__title"><span class="en">Release Changelog</span><span class="hi">रिलीज़ इतिहास (Changelog)</span></h1>
       <p class="post__lede"><span class="en">Verified APK builds and feature updates published by procsctools.</span><span class="hi">Vyavahaar ऐप के नवीनतम अपडेट और सुधार।</span></p>
 
       <div class="prose">
-        <h2>v1.0.16 (Build 17) · Current Release (Android Play Store + PC Desktop)</h2>
+        <h2>v1.0.17 (Build 18) · Current Release (In-App Review &amp; Update Prompts + Website Sync)</h2>
+        <ul>
+          <li><strong>Post-Work Play Store Rating Popup:</strong> After users complete real Shagun/event/budget work (3+ actions), a respectful bilingual bottom sheet invites them to rate Vyavahaar via Google Play's native <strong>In-App Review API</strong> or send direct feedback.</li>
+          <li><strong>Smart App Update Alert System:</strong> Checks both Google Play's native <strong>In-App Update API</strong> and <code>https://vyavahaar.procsctools.in/version.json</code> so whenever a new build is published, users get a clean <strong>Update Available</strong> popup (plus manual <em>Check for App Updates</em> and <em>Rate on Google Play</em> buttons in <strong>Settings → About</strong>).</li>
+          <li><strong>Full Play Store Domain Alignment:</strong> Updated in-app legal links, website, Cloudflare Workers config (<code>wrangler.jsonc</code>), and mobile responsive navigation to <code>vyavahaar.procsctools.in</code>.</li>
+        </ul>
+
+        <h2>v1.0.16 (Build 17) · Play Store AAB &amp; PC Desktop Launch</h2>
         <ul>
           <li><strong>PC Desktop Software (Windows .exe, Linux, macOS):</strong> Top Command Bar, sortable Bahi DataGrid Table View, Auto-Backup Folder, Desktop QR/Code importer, native Save As dialogs, and <code>Ctrl+R / F5 / F11</code> shortcuts.</li>
           <li><strong>Refresh &amp; Shimmer Reloading Animations:</strong> Smooth Pull-to-Refresh, theme-adaptive skeleton loaders, and crossfade reload transitions across Home, Bahi, Events, People, Reminders, Reports, Budget, Archive, and Detail views.</li>

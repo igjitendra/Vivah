@@ -1,0 +1,10 @@
+{
+  "latestVersion": "1.0.17",
+  "latestBuild": 18,
+  "minSupportedBuild": 1,
+  "forceUpdate": false,
+  "playStoreUrl": "https://play.google.com/store/apps/details?id=com.procsctools.vyavahaar",
+  "desktopReleaseUrl": "https://github.com/igjitendra/Vivah/releases/latest",
+  "releaseNotesEn": "Vyavahaar v1.0.17: Added post-work Play Store rating prompt, remote update notifications via vyavahaar.procsctools.in, and synced Play Store legal links.",
+  "releaseNotesHi": "व्यवहार v1.0.17: काम पूरा होने पर स्मार्ट Play Store रेटिंग पॉपअप, नया ऐप अपडेट अलर्ट सिस्टम और vyavahaar.procsctools.in के साथ पूर्ण Play Store रेडी बिल्ड।"
+}
